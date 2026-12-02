@@ -1,3 +1,4 @@
+import { watch } from 'node:fs';
 import path from 'node:path';
 import * as vscode from 'vscode';
 import { SpriteCache } from './host/sprites.ts';
@@ -52,8 +53,21 @@ function viewConfig(overrides: Record<string, Override>): ViewConfig {
   };
 }
 
+/** Run from the repository with `--extensionDevelopmentPath`: reloads the window when `npm run watch` writes a new build. */
+function reloadOnBuild(extensionUri: vscode.Uri): vscode.Disposable {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const watcher = watch(vscode.Uri.joinPath(extensionUri, 'dist').fsPath, (_event, file) => {
+    if (!/^(extension\.cjs|webview\.(js|css))$/.test(String(file))) return;
+    // a build writes several files: reload once the last one is there
+    clearTimeout(timer);
+    timer = setTimeout(() => void vscode.commands.executeCommand('workbench.action.reloadWindow'), 500);
+  });
+  return { dispose: () => (clearTimeout(timer), watcher.close()) };
+}
+
 export function activate(context: vscode.ExtensionContext): void {
-  const sprites = new SpriteCache(path.join(context.globalStorageUri.fsPath, 'sprites'));
+  if (context.extensionMode === vscode.ExtensionMode.Development) context.subscriptions.push(reloadOnBuild(context.extensionUri));
+  const sprites =new SpriteCache(path.join(context.globalStorageUri.fsPath, 'sprites'));
   const overrides = () => context.globalState.get<Record<string, Override>>(OVERRIDES, {});
   const postConfig = () => view.post({ type: 'config', config: viewConfig(overrides()) });
 

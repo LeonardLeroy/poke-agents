@@ -91,9 +91,14 @@ npm install
 npm run check     # typecheck
 npm test          # unit tests (node:test)
 npm run build     # bundle into dist/
+npm run watch     # bundle again on every change
 npm run preview   # browser harness at http://localhost:8777/dev/
 npm run package   # build a .vsix
 ```
+
+To see changes in VS Code as you make them, keep `npm run watch` running and open a window
+that runs the extension from this folder: `code --extensionDevelopmentPath=<this folder>`.
+That window reloads by itself whenever a new build lands in `dist/`.
 
 The browser harness replays a scripted team session through the real parser. URL
 parameters mirror the settings: `effect=ball`, `mode=random`, `shiny=1`, `names=0`,
