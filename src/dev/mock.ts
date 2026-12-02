@@ -4,7 +4,8 @@
  * Sprites come straight from Sprite Collab; overrides live in localStorage. Settings come from the URL:
  * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`,
  * `reduced`, `time=day|night`, `lang=fr`, `type=<agent type>:<species>` and `gen=<n>` (both repeatable).
- * `?sheet` overlays the bitmap font and bubble icons for visual checks.
+ * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
+ * seconds in, with every Pokémon already at its spot.
  */
 import { promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';
@@ -63,6 +64,7 @@ function script(store: AgentStore): Step[] {
       end(nested, 23.5, 'Tokens refresh in the HTTP client.');
     }, sub);
     tool(sub, 25, 2, 'Read', { file_path: '/work/app/src/auth/session.ts' });
+    tool(sub, 27.5, 1.5, 'Read', { file_path: '/work/app/package.json' });
     end(sub, 29.5, 'Session and token modules mapped.');
   });
   spawn(9, 27, 'general-purpose', 'Research provider docs', (sub) => {
@@ -207,7 +209,7 @@ window.mockHost = {
     } else console.info('open', m.path);
   },
 };
-restart(Date.now());
+restart(Date.now() - (Number(params.get('at')) || 0) * 1000);
 setInterval(publish, 500);
 
 function sheet(): void {
@@ -218,12 +220,12 @@ function sheet(): void {
     'éèêëàâäçîïôöùûü ÉÈÀÇ ♀♂ ’“”',
     'Pikachu ♂ · Nidoran♀ · Évoli, Florizarre',
   ];
-  const icons = ['book', 'pencil', 'terminal', 'magnifier', 'globe', 'checklist', 'ball', 'split', 'alert', 'maybe', 'sleep', 'check', 'cross', 'wrench', 'heart', 'star', 'dots'];
-  const [canvas, ctx] = makeCanvas(260, lines.length * (LINE_HEIGHT + 1) + 20);
+  const icons = ['book', 'pencil', 'terminal', 'magnifier', 'globe', 'checklist', 'ball', 'split', 'alert', 'maybe', 'sleep', 'check', 'cross', 'wrench', 'heart', 'star', 'scroll', 'gear', 'potion', 'map', 'dots'];
+  const [canvas, ctx] = makeCanvas(260, lines.length * (LINE_HEIGHT + 1) + 36);
   const p = new Pix(ctx);
   p.rect(0, 0, canvas.width, canvas.height, C.pa2);
   lines.forEach((line, i) => drawText(p, line, 3, 3 + i * (LINE_HEIGHT + 1), C.ink));
-  icons.forEach((icon, i) => drawBubble(p, 3 + i * 15, canvas.height - 16, icon, 1000));
+  icons.forEach((icon, i) => drawBubble(p, 3 + (i % 16) * 15, canvas.height - 32 + Math.floor(i / 16) * 16, icon, 1000));
   canvas.style.cssText = `position:fixed;left:8px;top:8px;width:${canvas.width * 3}px;image-rendering:pixelated;z-index:9;outline:2px solid #000`;
   document.body.append(canvas);
 }

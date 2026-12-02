@@ -1,10 +1,11 @@
 /** Pokémon actors: one per agent, walking to workstations and animating what their agent does. */
+import { type Item, itemOf } from '../core/activity.ts';
 import { animMs, frameAt } from '../core/animdata.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
 import { evolveTo } from '../core/progress.ts';
 import { findSpecies, type Fx, nocturnal, ofGenerations, pickSpecies, type Species, spriteKey, TYPE_FX } from '../core/species.ts';
 import { type Activity, type AgentView, DEFAULT_CONFIG, type SpawnEffect, type ViewConfig } from '../shared/protocol.ts';
-import { drawBubble, type IconName, label } from './font.ts';
+import { drawBubble, drawIcon, type IconName, label } from './font.ts';
 import { ACTIVITY_LABEL } from './panel.ts';
 import { C, hash, makeCanvas, type Pix } from './pix.ts';
 import { COLS, DIR, type Dir, H, type Piece, ROWS, type Scene, TILE, W } from './scene.ts';
@@ -378,6 +379,9 @@ export class Actors {
       const head = this.setOf(a).headroom;
       const bob = this.config.reducedMotion ? 0 : Math.round(Math.sin(now / 320 + a.born));
       if (icon) drawBubble(p, Math.round(a.look.x) - 6, Math.round(a.look.y) - head - 15 + bob, icon, now);
+      // held up beside the bubble, or alone above the head on the way to work
+      const item = this.config.bubbles ? this.held(a) : undefined;
+      if (item) drawIcon(p, Math.round(a.look.x) + (icon ? 8 : -3), Math.round(a.look.y) - head - (icon ? 9 : 10) + bob, item);
       // the focused team always shows its names; otherwise only orchestrators do, so a busy floor stays readable
       const named = a.agent.sessionId === focus?.agent.sessionId || (a.agent.kind === 'orchestrator' && this.config.names);
       if (!named) continue;
@@ -688,6 +692,13 @@ export class Actors {
       look.white = Math.max(look.white, k < 0.5 ? (1 - Math.cos(7 * Math.PI * (k * 2) ** 2)) / 2 : 1 - ((k - 0.5) * 2) ** 2);
     }
     return look;
+  }
+
+  /** The item for the tool at work, kept while the Pokémon thinks over its result. */
+  private held(actor: Actor): Item | undefined {
+    if (actor.leaving || !WORKING.has(this.doing(actor))) return undefined;
+    const last = actor.agent.tool ? actor.agent : actor.agent.history.at(-1);
+    return last?.tool ? itemOf(last.tool, last.detail ?? '') : undefined;
   }
 
   private iconOf(actor: Actor, now: number): IconName | undefined {

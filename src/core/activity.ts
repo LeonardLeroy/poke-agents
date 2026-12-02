@@ -72,6 +72,23 @@ export function detailOf(tool: string, input: Record<string, unknown>): string {
   return clip(text.split('\n')[0] ?? '', 60);
 }
 
+/** What a Pokémon holds up while it works: a map to search, a scroll for docs, a gear for config files, a potion for tests. */
+export type Item = 'map' | 'scroll' | 'gear' | 'potion';
+
+const DOCS = /\.(md|mdx|markdown|rst|adoc|txt)$/;
+const CONFIG = /\.(json|jsonc|ya?ml|toml|ini|cfg|conf|env|lock)$|^\.env|^\.[\w.-]+rc$|\.config\.[cm]?[jt]s$|^(dockerfile|makefile)$/;
+const TESTS = /(^|[\s./_:-])(tests?|specs?|__tests__)([\s./_:-]|$)|\b(jest|vitest|pytest|mocha|playwright)\b/;
+
+/** The item for a tool call, from the tool and its detail (a file name, a command...). */
+export function itemOf(tool: string, detail: string): Item | undefined {
+  if (activityOf(tool) === 'searching' || /search/i.test(tool)) return 'map';
+  const d = detail.toLowerCase();
+  if (DOCS.test(d)) return 'scroll';
+  if (CONFIG.test(d)) return 'gear';
+  if (TESTS.test(d)) return 'potion';
+  return undefined;
+}
+
 /** Planning tools carry their list as `todos` or `items` of `{ content, status }`. */
 export function todoList(input: Record<string, unknown>): unknown[] | undefined {
   const list = Array.isArray(input.todos) ? input.todos : Array.isArray(input.items) ? input.items : undefined;

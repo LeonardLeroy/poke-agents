@@ -34,7 +34,9 @@ touch and when they wait for you.
   for each sub-agent. Finished sub-agents celebrate and fly back to their parent as light.
 - **Faithful animation.** Walk cycles in eight directions, idle, sleep, hurt and gesture
   animations from the PMD Sprite Collab sheets, with ground shadows.
-- **Details at a glance.** Activity bubbles, a hover card, and a details card for the
+- **Details at a glance.** Activity bubbles, held items for what a Pokémon works on (a
+  scroll for docs, a gear for config files, a potion for tests, a map to search), a hover
+  card, and a details card for the
   selected agent: task, todo list, files touched, recent actions with durations, tokens,
   model, branch and timers.
 - **Make it yours.** Pick any species for any agent, toggle shiny colors, give nicknames,
@@ -95,7 +97,8 @@ npm run package   # build a .vsix
 The browser harness replays a scripted team session through the real parser. URL
 parameters mirror the settings: `effect=ball`, `mode=random`, `shiny=1`, `names=0`,
 `bubbles=0`, `links=0`, `evolution=0`, `reduced`, `time=night`, `lang=fr`,
-`type=Explore:Abra`, `gen=1`, plus `hour=21` to force the clock and `sheet` to show the bitmap font.
+`type=Explore:Abra`, `gen=1`, plus `hour=21` to force the clock, `at=40` to start the session
+40 seconds in and `sheet` to show the bitmap font and icons.
 
 The roster is generated with `node scripts/build-roster.mjs <generation...>` from the
 PokeAPI data and the Sprite Collab tracker. It also rewrites `CREDITS.md`.
