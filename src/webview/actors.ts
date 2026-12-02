@@ -1,6 +1,7 @@
 /** Pokémon actors: one per agent, walking to workstations and animating what their agent does. */
 import { animMs, frameAt } from '../core/animdata.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
+import { evolveTo } from '../core/progress.ts';
 import { findSpecies, pickSpecies, type Species, spriteKey } from '../core/species.ts';
 import { type Activity, type AgentView, DEFAULT_CONFIG, type SpawnEffect, type ViewConfig } from '../shared/protocol.ts';
 import { drawBubble, type IconName, label } from './font.ts';
@@ -17,6 +18,8 @@ const FADE_MS = 500;
 const HURT_MS = 2500;
 /** Thinking for longer than this sends an agent to the meditation corner; most pauses between two tools are shorter. */
 const THINK_MS = 8000;
+/** White pulses quicken for the first half, the new form shows, then the white fades. */
+const EVOLVE_MS = 1600;
 const TEAM = [C.y3, C.b4, C.pk, C.g5, C.r4, C.p3, C.s4, C.w6];
 const SHADOW = [[4, 2], [7, 3], [10, 4]] as const;
 const OVERFLOW = [[-15, 9], [15, 9], [0, 15], [-20, -2], [20, -2], [-12, 20], [12, 20]] as const;
@@ -97,6 +100,8 @@ interface Actor {
   entry: SpawnEffect | 'door' | 'instant';
   from: Point;
   flashAt?: number;
+  /** Evolution under way: the species it grows into, swapped in halfway. */
+  evolution?: { start: number; species: Species; shiny: boolean };
   leaving?: { start: number; kind: 'recall' | 'done' | 'exit' };
   /** Latest tool error seen (transcript clock) and until when the cross bubble shows. */
   hurtAt: number;
@@ -158,6 +163,7 @@ export class Actors {
       }
       const actor = this.actors.get(agent.id) ?? this.spawn(agent, now);
       actor.agent = agent;
+      this.grow(actor, now);
       if ((agent.lastErrorAt ?? 0) > actor.hurtAt) {
         actor.hurtAt = agent.lastErrorAt!;
         actor.hurtUntil = now + HURT_MS;
@@ -177,6 +183,8 @@ export class Actors {
     this.config = config;
     for (const actor of this.actors.values()) {
       if (actor.leaving) continue;
+      // a settings change wins over an evolution under way; the next update starts it again if it still applies
+      actor.evolution = undefined;
       const parent = actor.agent.parentId ? this.actors.get(actor.agent.parentId) : undefined;
       if (parent) actor.parentSpecies = parent.species;
       const [species, shiny] = this.choose(actor.agent, actor.parentSpecies);
@@ -188,10 +196,11 @@ export class Actors {
     }
   }
 
-  /** Species, shiny state and sprites of an agent's Pokémon, for the panel. */
-  info(id: string): { species: Species; shiny: boolean; set: SpriteSet; nickname?: string } | undefined {
+  /** Species, shiny state, sprites and level of an agent's Pokémon, for the panel. */
+  info(id: string): { species: Species; shiny: boolean; set: SpriteSet; nickname?: string; level?: number } | undefined {
     const actor = this.actors.get(id);
-    return actor && { species: actor.species, shiny: actor.shiny, set: this.setOf(actor), nickname: this.config.overrides[id]?.nickname };
+    const level = this.config.evolution ? actor?.agent.level : undefined;
+    return actor && { species: actor.species, shiny: actor.shiny, set: this.setOf(actor), nickname: this.config.overrides[id]?.nickname, level };
   }
 
   /** Where an agent's Pokémon stands, for the camera. */
@@ -228,6 +237,13 @@ export class Actors {
         actor.popped = true;
         this.burst(actor.x, actor.y - 10, 14, [C.white, C.y4, C.r4], now);
       }
+      const evo = actor.evolution;
+      if (evo && now >= evo.start + EVOLVE_MS / 2 && (actor.species !== evo.species || actor.shiny !== evo.shiny)) {
+        actor.species = evo.species;
+        actor.shiny = evo.shiny;
+        this.burst(actor.x, actor.y - 12, 18, [C.white, C.b4, C.y4], now);
+      }
+      if (evo && now >= evo.start + EVOLVE_MS) actor.evolution = undefined;
       if (actor.entry !== 'instant' && now < actor.born + SPAWN_MS) continue;
       this.move(actor, dt, now);
       if (actor.thinkAt !== undefined && now > actor.thinkAt) {
@@ -332,12 +348,15 @@ export class Actors {
       const named = a.agent.sessionId === focus?.agent.sessionId || (a.agent.kind === 'orchestrator' && this.config.names);
       if (!named) continue;
       const tag = label(clip(this.config.overrides[a.id]?.nickname ?? a.agent.title, a.agent.kind === 'orchestrator' ? 24 : 18), a.team);
-      const x = Math.round(Math.min(W - tag.width - 1, Math.max(1, a.look.x - tag.width / 2)));
+      const lv = this.config.evolution ? label(`Lv${a.agent.level}`, C.pa3) : undefined;
+      const w = tag.width + (lv ? lv.width + 2 : 0);
+      const x = Math.round(Math.min(W - w - 1, Math.max(1, a.look.x - w / 2)));
       let y = Math.round(a.look.y) + 3;
       // ponytail: greedy downward nudge, enough for a handful of tags
-      while (placed.some(([tx, ty, tw, th]) => x < tx + tw && tx < x + tag.width && y < ty + th && ty < y + tag.height)) y += tag.height;
-      placed.push([x, y, tag.width, tag.height]);
+      while (placed.some(([tx, ty, tw, th]) => x < tx + tw && tx < x + w && y < ty + th && ty < y + tag.height)) y += tag.height;
+      placed.push([x, y, w, tag.height]);
       p.ctx.drawImage(tag, x, y);
+      if (lv) p.ctx.drawImage(lv, x + tag.width + 2, y);
     }
     if (hovered) this.drawCard(p, hovered);
   }
@@ -378,20 +397,36 @@ export class Actors {
     return actor;
   }
 
-  /** Override first, then the species set for the agent type, then the automatic pick. */
+  /** Override first, then the species set for the agent type, then the automatic pick, grown to the agent's level. */
   private choose(agent: AgentView, parent?: Species): [Species, boolean] {
     const seed = hash(agent.id);
     const usable = (s?: Species) => (s?.sprite ? s : undefined);
     const own = this.config.overrides[agent.id];
     const typed = this.config.typeSpecies[agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? '')];
+    const evolve = this.config.evolution;
+    const auto = pickSpecies(this.roster, seed, parent, this.config.speciesMode, evolve);
     const species =
       usable(own?.species === undefined ? undefined : findSpecies(this.roster, own.species)) ??
       usable(typed === undefined ? undefined : findSpecies(this.roster, typed)) ??
-      pickSpecies(this.roster, seed, parent, this.config.speciesMode) ??
+      (auto && evolve ? evolveTo(this.roster, auto, agent.level, seed >>> 12) : auto) ??
       this.roster[0]!;
     const rate = this.config.shinyRate;
     const shiny = own?.shiny ?? (rate > 0 && (seed >>> 9) % rate === 0);
     return [species, shiny && species.shiny];
+  }
+
+  /** A level up that reaches a new stage starts the evolution; the species swaps halfway through it in step(). */
+  private grow(actor: Actor, now: number): void {
+    if (actor.evolution || actor.leaving) return;
+    const parent = actor.agent.parentId ? this.actors.get(actor.agent.parentId) : undefined;
+    if (parent) actor.parentSpecies = parent.species;
+    const [species, shiny] = this.choose(actor.agent, actor.parentSpecies);
+    if (species === actor.species && shiny === actor.shiny) return;
+    if (this.config.reducedMotion) {
+      actor.species = species;
+      actor.shiny = shiny;
+      actor.flashAt = now;
+    } else actor.evolution = { start: now, species, shiny };
   }
 
   private retarget(actor: Actor, now: number): void {
@@ -606,6 +641,11 @@ export class Actors {
       }
     }
     if (actor.flashAt !== undefined && now - actor.flashAt < 320) look.white = Math.max(look.white, 1 - (now - actor.flashAt) / 320);
+    if (actor.evolution && !actor.leaving) {
+      // three and a half pulses, quicker and quicker, end fully white when the species swaps
+      const k = Math.min(1, (now - actor.evolution.start) / EVOLVE_MS);
+      look.white = Math.max(look.white, k < 0.5 ? (1 - Math.cos(7 * Math.PI * (k * 2) ** 2)) / 2 : 1 - ((k - 0.5) * 2) ** 2);
+    }
     return look;
   }
 
@@ -694,8 +734,9 @@ export class Actors {
     const { agent, species } = actor;
     const nickname = this.config.overrides[actor.id]?.nickname;
     const detail = agent.detail ? `: ${clip(agent.detail, 26)}` : '';
+    const lv = this.config.evolution ? ` Lv${agent.level}` : '';
     const lines: [string, string][] = [
-      [`${this.speciesName(species)}${actor.shiny ? ' (shiny)' : ''}${nickname ? ` "${nickname}"` : ''} · ${agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? 'sub-agent')}`, actor.team],
+      [`${this.speciesName(species)}${actor.shiny ? ' (shiny)' : ''}${nickname ? ` "${nickname}"` : ''}${lv} · ${agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? 'sub-agent')}`, actor.team],
       [clip(agent.title, 34), C.pa3],
       [`${agent.maybeWaiting ? 'Waiting for approval?' : ACTIVITY_LABEL[agent.activity]}${detail}`, C.y4],
     ];

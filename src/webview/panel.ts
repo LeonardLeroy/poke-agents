@@ -1,3 +1,4 @@
+import { xpFor } from '../core/progress.ts';
 import type { Species } from '../core/species.ts';
 import type { Activity, AgentView } from '../shared/protocol.ts';
 import { drawFrame, type SpriteSet } from './sprites.ts';
@@ -79,6 +80,8 @@ export interface Pokemon {
   shiny: boolean;
   set: SpriteSet;
   nickname?: string;
+  /** Only while evolution is on. */
+  level?: number;
 }
 
 export interface PanelHooks {
@@ -189,7 +192,8 @@ export class TeamPanel {
     const top = el('div', 'row-top');
     top.append(el('span', 'name', mon?.nickname ?? agent.title), el('span', 'badge', agent.maybeWaiting ? 'Waiting?' : ACTIVITY_LABEL[agent.activity]));
     row.append(top);
-    const line = [mon && `${this.hooks.speciesName(mon.species)}${mon.shiny ? ' ★' : ''}`, agent.detail && `${agent.tool}: ${agent.detail}`].filter(Boolean).join(' · ');
+    const lv = mon?.level === undefined ? '' : ` Lv${mon.level}`;
+    const line = [mon && `${this.hooks.speciesName(mon.species)}${mon.shiny ? ' ★' : ''}${lv}`, agent.detail && `${agent.tool}: ${agent.detail}`].filter(Boolean).join(' · ');
     if (line) row.append(el('div', 'detail', line));
     return row;
   }
@@ -206,6 +210,16 @@ export class TeamPanel {
       const sub = el('div', 'sub', `#${String(mon.species.id).padStart(3, '0')} ${this.hooks.speciesName(mon.species)} `);
       sub.append(typeChips(mon.species));
       who.append(sub);
+    }
+    if (mon?.level !== undefined) {
+      // experience bar toward the next level
+      const [from, next] = [xpFor(mon.level), xpFor(mon.level + 1)];
+      const bar = el('div', 'xp');
+      const fill = el('div');
+      fill.style.width = `${mon.level >= 100 ? 100 : Math.min(100, Math.round(((agent.xp - from) / (next - from)) * 100))}%`;
+      bar.append(fill);
+      bar.title = mon.level >= 100 ? 'Top level' : `Level ${mon.level + 1} at ${next} XP`;
+      who.append(el('div', 'sub', `Lv ${mon.level} · ${agent.xp} XP`), bar);
     }
     const kind = agent.kind === 'orchestrator' ? 'Orchestrator' : (agent.agentType ?? 'Sub-agent');
     who.append(el('div', 'sub', [kind, agent.model, agent.branch && `branch ${agent.branch}`].filter(Boolean).join(' · ')));

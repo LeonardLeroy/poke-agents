@@ -139,6 +139,11 @@
           "minimum": 0,
           "markdownDescription": "One agent in this many is shiny. `0` turns automatic shinies off."
         },
+        "pokemonAgents.evolution": {
+          "type": "boolean",
+          "default": true,
+          "description": "Pokémon gain levels from their agent's work (tool calls, finished todos and finished sub-agents) and evolve at levels 6 and 12. When off, orchestrators appear fully evolved and no level is shown. Species picked in the lab or set by agent type never evolve."
+        },
         "pokemonAgents.showNames": {
           "type": "boolean",
           "default": true,

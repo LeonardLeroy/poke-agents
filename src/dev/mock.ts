@@ -155,6 +155,7 @@ function config(): ViewConfig {
     reducedMotion: params.has('reduced'),
     timeOfDay: pick('time', ['clock', 'day', 'night'], 'clock'),
     language: pick('lang', ['en', 'fr'], 'en'),
+    evolution: flag('evolution'),
     overrides: overrides(),
   };
 }

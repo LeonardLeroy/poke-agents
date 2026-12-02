@@ -39,6 +39,7 @@ function viewConfig(overrides: Record<string, Override>): ViewConfig {
     reducedMotion: config.get<boolean>('reducedMotion', false),
     timeOfDay: config.get<'clock' | 'day' | 'night'>('timeOfDay', 'clock'),
     language: names === 'french' || (names === 'auto' && vscode.env.language.startsWith('fr')) ? 'fr' : 'en',
+    evolution: config.get<boolean>('evolution', true),
     overrides,
   };
 }

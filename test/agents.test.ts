@@ -60,6 +60,22 @@ test('planning tools fill the task list', () => {
   ]);
 });
 
+test('experience comes from tools, finished todos and finished sub-agents, and never drops', () => {
+  const { id, feed, get } = setup();
+  const todos = (...status: string[]) => ({ todos: status.map((s, i) => ({ content: `T${i}`, status: s })) });
+  feed(id, toolLine('p1', 'TodoWrite', todos('completed', 'in_progress'), T));
+  assert.equal(get(id, T)?.xp, 1 + 5);
+  feed(id, toolLine('p2', 'TodoWrite', todos('completed', 'completed'), T + 10));
+  assert.equal(get(id, T + 10)?.xp, 2 + 10);
+  feed(id, toolLine('p3', 'TodoWrite', todos('pending'), T + 20));
+  assert.equal(get(id, T + 20)?.xp, 3 + 10, 'a new list takes nothing back');
+  feed(id, toolLine('a1', 'Agent', { description: 'Explore', prompt: 'Look' }, T + 30), resultLine('a1', T + 40));
+  assert.equal(get(id, T + 40)?.xp, 4 + 10 + 10);
+  assert.equal(get(id, T + 40)?.level, 4);
+  assert.equal(get(id, T + 40 + LINGER_MS + 1)?.xp, 24, 'the sub-agent left the lab, its experience stays');
+  assert.equal(get('s1/a1', T + 40)?.xp, 0);
+});
+
 test('sub-agents are spawned by the orchestrator, work, and finish', () => {
   const { store, id, feed, get } = setup();
   feed(id, toolLine('spawn1', 'Agent', { description: 'Explore repo', subagent_type: 'Explore', prompt: 'Find the parser' }, T));
