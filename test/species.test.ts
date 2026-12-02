@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { findSpecies, matchSpecies, ofGenerations, pickSpecies, type Species, spriteKey, TYPE_FX } from '../src/core/species.ts';
+import { findSpecies, matchSpecies, nocturnal, ofGenerations, pickSpecies, type Species, spriteKey, TYPE_FX } from '../src/core/species.ts';
 import { cleanOverride } from '../src/shared/protocol.ts';
 
 const sp = (id: number, chain: number, stage: number, extra: Partial<Species> = {}): Species => ({
@@ -72,6 +72,13 @@ test('babies are kept for sub-agents of sub-agents', () => {
   assert.equal(pickSpecies(family, 7, raichu, 'family', false, true)?.id, 172, 'sub-agents of sub-agents get the baby');
   assert.equal(pickSpecies(family, 7, pikachu, 'family', false, true)?.id, 172);
   assert.equal(pickSpecies(roster, 7, roster[2], 'family', false, true)?.id, 1, 'or the first stage of a family without one');
+});
+
+test('owls, ghosts and dark types stay up at night', () => {
+  assert.ok(nocturnal(sp(164, 80, 1, { types: ['normal', 'flying'] })), 'Noctowl');
+  assert.ok(nocturnal(sp(94, 40, 2, { types: ['ghost', 'poison'] })), 'Gengar');
+  assert.ok(nocturnal(sp(197, 67, 1, { types: ['dark'] })), 'Umbreon');
+  assert.ok(!nocturnal(sp(25, 10, 1, { types: ['electric'] })), 'Pikachu sleeps at night');
 });
 
 test('species are found by number or by name in either language', () => {

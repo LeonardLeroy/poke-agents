@@ -82,6 +82,7 @@ export class Lab {
     const p = this.pix;
     const date = this.clock();
     const dark = darkness(date);
+    this.actors.night = dark >= 0.75;
     const busy = this.actors.busy();
     p.ctx.drawImage(this.scene.background, 0, 0);
     this.scene.drawWall(p, t, date, dark, busy);
