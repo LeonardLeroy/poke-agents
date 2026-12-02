@@ -157,6 +157,106 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 149 | Dragonite | CHUNSOFT, SethY, Deeshura | Deeshura |
 | 150 | Mewtwo | CHUNSOFT, JFain | El_Pangoro_Parse, JFain |
 | 151 | Mew | CHUNSOFT, JFain | Anonymous, Emboarger |
+| 152 | Chikorita | CHUNSOFT | lokatts |
+| 153 | Bayleef | CHUNSOFT | Emmuffin |
+| 154 | Meganium | CHUNSOFT | Deeshura |
+| 155 | Cyndaquil | CHUNSOFT | lokatts |
+| 156 | Quilava | CHUNSOFT, JFain | lokatts, JFain |
+| 157 | Typhlosion | CHUNSOFT, Emmuffin | ◥θ┴θ◤, Emmuffin |
+| 158 | Totodile | CHUNSOFT | Moo |
+| 159 | Croconaw | CHUNSOFT | Audino |
+| 160 | Feraligatr | CHUNSOFT | Audino |
+| 161 | Sentret | CHUNSOFT, Emmuffin, Neat_Neato | none |
+| 162 | Furret | CHUNSOFT, Neat_Neato | none |
+| 163 | Hoothoot | CHUNSOFT | Lovi, Noo |
+| 164 | Noctowl | CHUNSOFT, Emmuffin | Pencil, Noo, Emmuffin |
+| 165 | Ledyba | CHUNSOFT, JFain | Pokejavi. |
+| 166 | Ledian | CHUNSOFT | Tacocoa |
+| 167 | Spinarak | CHUNSOFT | Emmuffin |
+| 168 | Ariados | CHUNSOFT | Prismatic |
+| 169 | Crobat | CHUNSOFT | Chi |
+| 170 | Chinchou | CHUNSOFT | Prismatic |
+| 171 | Lanturn | CHUNSOFT, JFain | none |
+| 172 | Pichu | CHUNSOFT, Spikey-Valentine | Lovi, Spikey-Valentine |
+| 173 | Cleffa | CHUNSOFT | Anonymous |
+| 174 | Igglybuff | CHUNSOFT | Anonymous |
+| 175 | Togepi | CHUNSOFT | RaoKurai |
+| 176 | Togetic | CHUNSOFT, Emmuffin | Emmuffin |
+| 177 | Natu | CHUNSOFT, Hanbei | El_Pangoro_Parse, Hanbei |
+| 178 | Xatu | CHUNSOFT | Morei |
+| 179 | Mareep | CHUNSOFT, Emmuffin | Anonymous, Emmuffin |
+| 180 | Flaaffy | CHUNSOFT, Emmuffin | Anonymous, Emmuffin |
+| 181 | Ampharos | CHUNSOFT | Anonymous, Noo |
+| 182 | Bellossom | CHUNSOFT | Morei |
+| 183 | Marill | CHUNSOFT, JFain | Tacocoa, JFain |
+| 184 | Azumarill | CHUNSOFT | Lovi, Noo |
+| 185 | Sudowoodo | CHUNSOFT | Prismatic, Noo |
+| 186 | Politoed | CHUNSOFT | Tacocoa |
+| 187 | Hoppip | CHUNSOFT | Reppamon, bwappi |
+| 188 | Skiploom | CHUNSOFT | Anonymous, Morei |
+| 189 | Jumpluff | CHUNSOFT | Anonymous |
+| 190 | Aipom | CHUNSOFT, JFain | Prismatic, Noo, JFain |
+| 191 | Sunkern | CHUNSOFT, Emboarger | none |
+| 192 | Sunflora | CHUNSOFT | Tacocoa |
+| 193 | Yanma | CHUNSOFT | Moo |
+| 194 | Wooper | CHUNSOFT, Anon, Uni | Prismatic, Caitemis, Uni |
+| 195 | Quagsire | CHUNSOFT | Anonymous |
+| 196 | Espeon | CHUNSOFT | Lovi, Noo, baronessfaron |
+| 197 | Umbreon | CHUNSOFT, Emmuffin | Emmuffin |
+| 198 | Murkrow | CHUNSOFT, Smalusion, Caitemis | Scizivire, Smalusion, Caitemis |
+| 199 | Slowking | CHUNSOFT | Lovi |
+| 200 | Misdreavus | CHUNSOFT, Emboarger | Emmuffin |
+| 201 | Unown | CHUNSOFT | Tacocoa |
+| 202 | Wobbuffet | CHUNSOFT | Tacocoa, Noo |
+| 203 | Girafarig | CHUNSOFT, JFain | none |
+| 204 | Pineco | CHUNSOFT | Tacocoa |
+| 205 | Forretress | CHUNSOFT | G〜, Tacocoa |
+| 206 | Dunsparce | CHUNSOFT, G〜, Hanbei | G〜 |
+| 207 | Gligar | CHUNSOFT, JFain | Prismatic, JFain |
+| 208 | Steelix | CHUNSOFT | Lovi |
+| 209 | Snubbull | CHUNSOFT, Emmuffin | Emmuffin |
+| 210 | Granbull | CHUNSOFT | Chi |
+| 211 | Qwilfish | CHUNSOFT | Prismatic |
+| 212 | Scizor | CHUNSOFT | Anonymous |
+| 213 | Shuckle | CHUNSOFT | Anonymous, Noo |
+| 214 | Heracross | CHUNSOFT | Prismatic |
+| 215 | Sneasel | CHUNSOFT, JFain, Grimlin | none |
+| 216 | Teddiursa | CHUNSOFT, Emmuffin | El_Pangoro_Parse, Emmuffin |
+| 217 | Ursaring | CHUNSOFT | El_Pangoro_Parse |
+| 218 | Slugma | CHUNSOFT | Chi, ShyStarryRain |
+| 219 | Magcargo | CHUNSOFT | Lovi |
+| 220 | Swinub | CHUNSOFT, Caitemis | Tacocoa, Caitemis |
+| 221 | Piloswine | CHUNSOFT | Scizivire |
+| 222 | Corsola | CHUNSOFT | Noo |
+| 223 | Remoraid | CHUNSOFT | Avery |
+| 224 | Octillery | CHUNSOFT | Morei |
+| 225 | Delibird | CHUNSOFT, G〜, FlowerSnek | none |
+| 226 | Mantine | CHUNSOFT | Prismatic, Emmuffin |
+| 227 | Skarmory | CHUNSOFT | Morei |
+| 228 | Houndour | CHUNSOFT, JFain | Anonymous, Morei |
+| 229 | Houndoom | CHUNSOFT | Morei |
+| 230 | Kingdra | CHUNSOFT | Chi |
+| 231 | Phanpy | CHUNSOFT | Prismatic, ShyStarryRain |
+| 232 | Donphan | CHUNSOFT, Emmuffin | Lovi, Emmuffin |
+| 233 | Porygon2 | CHUNSOFT | bwappi |
+| 234 | Stantler | CHUNSOFT | Emmuffin |
+| 235 | Smeargle | CHUNSOFT, Emmuffin | Tacocoa, Emmuffin |
+| 236 | Tyrogue | CHUNSOFT, Caitemis | Prismatic, Caitemis, Emmuffin |
+| 237 | Hitmontop | CHUNSOFT | Prismatic |
+| 238 | Smoochum | CHUNSOFT, baronessfaron | Lovi, baronessfaron |
+| 239 | Elekid | CHUNSOFT | G〜 |
+| 240 | Magby | CHUNSOFT, Emboarger | Lovi, Emboarger |
+| 241 | Miltank | CHUNSOFT | Lovi |
+| 242 | Blissey | CHUNSOFT | Lovi |
+| 243 | Raikou | CHUNSOFT | Emmuffin |
+| 244 | Entei | CHUNSOFT | Emmuffin |
+| 245 | Suicune | CHUNSOFT | Lovi |
+| 246 | Larvitar | CHUNSOFT, JFain | Lovi, JFain |
+| 247 | Pupitar | CHUNSOFT | Tacocoa |
+| 248 | Tyranitar | CHUNSOFT | Prismatic |
+| 249 | Lugia | CHUNSOFT | Audino |
+| 250 | Ho-Oh | CHUNSOFT | El_Pangoro_Parse, Deeshura |
+| 251 | Celebi | CHUNSOFT, Smalusion, Emmuffin | CHUNSOFT, Emmuffin |
 
 ## Lab scenery
 
