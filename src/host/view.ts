@@ -1,26 +1,36 @@
 import { randomBytes } from 'node:crypto';
 import * as vscode from 'vscode';
+import type { HostMessage, ViewMessage } from '../shared/protocol.ts';
 
 /** Hosts the pixel lab webview in the bottom panel. */
 export class LabViewProvider implements vscode.WebviewViewProvider {
   static readonly id = 'pokemonAgents.lab';
   private view?: vscode.WebviewView;
   private readonly extensionUri: vscode.Uri;
+  private readonly onMessage: (message: ViewMessage) => void;
+  private readonly roots: () => vscode.Uri[];
 
-  constructor(extensionUri: vscode.Uri) {
+  constructor(extensionUri: vscode.Uri, onMessage: (message: ViewMessage) => void, roots: () => vscode.Uri[] = () => []) {
     this.extensionUri = extensionUri;
+    this.onMessage = onMessage;
+    this.roots = roots;
   }
 
   resolveWebviewView(view: vscode.WebviewView): void {
     this.view = view;
     view.webview.options = {
       enableScripts: true,
-      localResourceRoots: [vscode.Uri.joinPath(this.extensionUri, 'dist')],
+      localResourceRoots: [vscode.Uri.joinPath(this.extensionUri, 'dist'), ...this.roots()],
     };
+    view.webview.onDidReceiveMessage((m: ViewMessage) => this.onMessage(m));
     view.webview.html = this.html(view.webview);
   }
 
-  post(message: unknown): void {
+  get webview(): vscode.Webview | undefined {
+    return this.view?.webview;
+  }
+
+  post(message: HostMessage): void {
     void this.view?.webview.postMessage(message);
   }
 

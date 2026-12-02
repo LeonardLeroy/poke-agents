@@ -51,7 +51,39 @@
         "title": "Show Lab",
         "category": "Pokémon Agents"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Pokémon Agents",
+      "properties": {
+        "pokemonAgents.sessionRoots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Extra folders holding agent session transcripts laid out as `<root>/<project>/<session>.jsonl`. Hidden folders of your home directory with that layout (`~/.<agent>/projects`) are detected automatically."
+        },
+        "pokemonAgents.scope": {
+          "type": "string",
+          "enum": [
+            "workspace",
+            "all"
+          ],
+          "enumDescriptions": [
+            "Only sessions started in the open workspace folders.",
+            "Every session found on this machine."
+          ],
+          "default": "workspace",
+          "description": "Which agent sessions to show."
+        },
+        "pokemonAgents.activeMinutes": {
+          "type": "number",
+          "default": 20,
+          "minimum": 1,
+          "description": "Hide sessions whose transcript has not changed for this many minutes."
+        }
+      }
+    }
   },
   "scripts": {
     "build": "node scripts/build.mjs",
