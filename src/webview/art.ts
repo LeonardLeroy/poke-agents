@@ -2,7 +2,7 @@
  * Original procedural pixel art for the lab: floors, walls and furniture.
  * Static pieces render once into canvases; animated details are drawn every frame.
  */
-import { C, hash, makeCanvas, pick, Pix, rng } from './pix.ts';
+import { BAYER, C, hash, makeCanvas, pick, Pix, rng } from './pix.ts';
 
 export function sprite(w: number, h: number, draw: (p: Pix) => void): HTMLCanvasElement {
   const [canvas, ctx] = makeCanvas(w, h);
@@ -154,21 +154,38 @@ export function windowFrame(p: Pix, x: number, y: number): void {
   }
 }
 
-/** Sky seen through a window: changes with darkness (0 day, 1 night). */
-export function sky(p: Pix, x: number, y: number, w: number, h: number, dark: number, t: number): void {
+const DAY_SKY = [C.b3, '#73b4ef', C.b4];
+const DAWN_SKY = [C.p3, C.pk2, C.y4];
+const DUSK_SKY = [C.p2, C.r4, C.y3];
+const NIGHT_SKY = [C.b0, '#18224f', C.p0];
+
+/**
+ * Sky seen through a window (dark 0 day, 1 night): day colors turn into pink at dawn or orange at
+ * dusk, then night, each change dithered in. With `sun`, the sun rises or sets in this window.
+ */
+export function sky(p: Pix, x: number, y: number, w: number, h: number, dark: number, dawn: boolean, sun: boolean, t: number): void {
   const ctx = p.ctx;
-  const bands = dark < 0.25 ? [C.b3, '#73b4ef', C.b4] : dark < 0.75 ? [C.p2, C.r4, C.y3] : [C.b0, '#18224f', C.p0];
+  const low = dawn ? DAWN_SKY : DUSK_SKY;
+  const [from, to, k] = dark < 0.5 ? [DAY_SKY, low, dark * 2] : [low, NIGHT_SKY, dark * 2 - 1];
   for (let j = 0; j < h; j++) {
-    const k = (j / h) * 3;
-    const band = Math.floor(k);
-    const next = Math.min(2, band + 1);
-    p.h(x, y + j, w, bands[band]!);
-    if (k - band > 0.65 && band < 2) for (let i = (j % 2); i < w; i += 2) p.px(x + i, y + j, bands[next]!);
+    const v = (j / h) * 3;
+    const band = Math.floor(v);
+    const edge = v - band > 0.65 && band < 2;
+    for (let i = 0; i < w; i++) {
+      const bands = BAYER[(j % 4) * 4 + (i % 4)]! < k * 16 ? to : from;
+      p.px(x + i, y + j, bands[edge && (i + j) % 2 === 0 ? band + 1 : band]!);
+    }
   }
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.clip();
+  if (sun && dark > 0 && dark < 1) {
+    // low over the horizon, higher as the day comes
+    const sy = y + h + 1 - Math.round((1 - dark) * (h - 2));
+    p.ellipse(x + w - 8, sy, 3, 3, dawn ? C.y3 : C.y2);
+    p.ellipse(x + w - 8, sy, 2, 2, C.y4);
+  }
   if (dark >= 0.75) {
     for (let i = 0; i < 9; i++) {
       const sx = x + (hash(`star${i}`) % w);
@@ -176,15 +193,16 @@ export function sky(p: Pix, x: number, y: number, w: number, h: number, dark: nu
       if ((Math.floor(t / 700) + i) % 5 !== 0) p.px(sx, sy, i % 3 ? C.y4 : C.white);
     }
     p.ellipse(x + w - 7, y + 4, 2, 2, C.pa3);
-    p.ellipse(x + w - 6, y + 3, 2, 2, bands[0]!);
+    p.ellipse(x + w - 6, y + 3, 2, 2, to[0]!);
   } else {
     for (let i = 0; i < 2; i++) {
       const cx = x - 10 + ((t / (1800 + i * 900) + i * 17) % (w + 14));
       const cy = y + 3 + i * 6;
-      const cloud = dark < 0.25 ? C.white : C.pk2;
+      // lit from below by a low sun
+      const [cloud, under] = dark < 0.25 ? [C.white, C.b4] : dawn ? [C.pa3, C.pk] : [C.pk2, C.r4];
       p.rect(cx + 1, cy, 6, 2, cloud);
       p.rect(cx, cy + 1, 9, 2, cloud);
-      p.h(cx + 1, cy + 3, 8, dark < 0.25 ? C.b4 : C.r4);
+      p.h(cx + 1, cy + 3, 8, under);
     }
   }
   ctx.restore();

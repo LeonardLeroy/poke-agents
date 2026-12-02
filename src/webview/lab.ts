@@ -96,7 +96,7 @@ export class Lab {
       if (piece && (!actor || piece.y + piece.h <= actor.look.y)) this.scene.drawPiece(p, pieces[i++]!, t, busy.has(piece));
       else this.actors.drawActor(p, actors[j++]!, t);
     }
-    this.scene.light(p.ctx, dark, busy, t);
+    this.scene.light(p.ctx, date, dark, busy, t);
     this.actors.drawOverlay(p, t);
     if (this.hover && !this.actors.hover) this.drawHover(this.hover);
 

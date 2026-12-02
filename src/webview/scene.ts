@@ -1,7 +1,7 @@
 /** The lab layout: background, furniture, workstations with their slots, and lighting. */
 import type { Activity } from '../shared/protocol.ts';
 import * as art from './art.ts';
-import { C, type Pix } from './pix.ts';
+import { BAYER, C, type Pix } from './pix.ts';
 
 export const TILE = 16;
 export const COLS = 30;
@@ -72,7 +72,7 @@ function furniture(): Piece[] {
     shadow: 'round',
     solid: [2, 6, 4, 6],
     slots: [{ x: 24, y: 104, face: DIR.right }, { x: 88, y: 104, face: DIR.left }, up(56, 122)],
-    lights: [{ x: 65, y: 91, r: 34, rgb: WARM, a: 0.5 }],
+    lights: [{ x: 65, y: 96, r: 34, rgb: WARM, a: 0.5 }],
   });
   list.push({ sprite: art.plant(3), x: 140, y: 16, w: 20, h: 32, shadow: 'round', solid: [8, 2, 9, 2], slots: [] });
   list.push({
@@ -141,7 +141,7 @@ function furniture(): Piece[] {
         h: 26,
         solid: [c0, row, c1, row],
         slots: [up(x + 16, y + 38)],
-        lights: [{ x: x + 16, y: y + 6, r: 20, rgb: SCREEN, a: 0.3 }],
+        lights: [{ x: x + 16, y: y + 9, r: 20, rgb: SCREEN, a: 0.3 }],
         animate: (p, t, busy) => art.deskScreen(p, x, y, s, t, busy),
       });
       list.push({ sprite: seats[s % 3], x: x + 9, y: y + 30, w: 14, h: 13, shadow: 'round', slots: [] });
@@ -266,7 +266,7 @@ function furniture(): Piece[] {
     h: 72,
     slots: [{ x: 34, y: 184, face: DIR.downRight }, { x: 76, y: 186, face: DIR.down }, { x: 104, y: 228, face: DIR.left }, { x: 36, y: 232, face: DIR.right }],
   });
-  list.push({ sprite: art.floorLamp(), x: 4, y: 122, w: 12, h: 38, shadow: 'round', solid: [0, 9, 0, 9], slots: [], lights: [{ x: 10, y: 128, r: 48, rgb: WARM, a: 0.55 }] });
+  list.push({ sprite: art.floorLamp(), x: 4, y: 122, w: 12, h: 38, shadow: 'round', solid: [0, 9, 0, 9], slots: [], lights: [{ x: 10, y: 136, r: 48, rgb: WARM, a: 0.55 }] });
   list.push({ sprite: art.plant(21), x: 452, y: 236, w: 20, h: 32, shadow: 'round', solid: [28, 16, 29, 16], slots: [] });
   list.push({ sprite: art.plant(8), x: 162, y: 236, w: 20, h: 32, shadow: 'round', solid: [10, 16, 11, 16], slots: [] });
   return list;
@@ -317,13 +317,38 @@ export function darkness(date: Date): number {
   return (h - 18) / 2;
 }
 
-function tint(dark: number): string {
-  const mix = (a: readonly number[], b: readonly number[], k: number) => a.map((v, i) => Math.round(v + (b[i]! - v) * k));
-  const day = [255, 255, 255];
-  const dusk = [255, 212, 176];
-  const night = [84, 94, 162];
-  const c = dark < 0.5 ? mix(day, dusk, dark * 2) : mix(dusk, night, (dark - 0.5) * 2);
+const mix = (a: readonly number[], b: readonly number[], k: number) => a.map((v, i) => Math.round(v + (b[i]! - v) * k));
+
+/** The whole lab dims through pink at dawn or orange at dusk into night blue. */
+function tint(dark: number, dawn: boolean): string {
+  const low = dawn ? [255, 210, 222] : [255, 198, 156];
+  const c = dark < 0.5 ? mix([255, 255, 255], low, dark * 2) : mix(low, [84, 94, 162], dark * 2 - 1);
   return `rgb(${c.join(', ')})`;
+}
+
+const pools = new Map<string, HTMLCanvasElement>();
+
+/** A pool of light: an ellipse brightest in its middle, falling off in four dithered steps. */
+function poolOf({ r, rgb }: Light): HTMLCanvasElement {
+  const key = `${r}:${rgb}`;
+  let pool = pools.get(key);
+  if (!pool) {
+    const [w, h] = [r * 2, Math.round(r * 0.7) * 2];
+    const [red, green, blue] = rgb.split(',').map(Number) as [number, number, number];
+    pool = art.sprite(w, h, (p) => {
+      const img = p.ctx.createImageData(w, h);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const d = Math.hypot((x + 0.5) / r - 1, (y + 0.5) / (h / 2) - 1);
+          const step = Math.floor((1 - d) * 4 + BAYER[(y % 4) * 4 + (x % 4)]! / 16);
+          if (step > 0) img.data.set([red, green, blue, step * 64 - 1], (y * w + x) * 4);
+        }
+      }
+      p.ctx.putImageData(img, 0, 0);
+    });
+    pools.set(key, pool);
+  }
+  return pool;
 }
 
 export class Scene {
@@ -355,7 +380,9 @@ export class Scene {
   }
 
   drawWall(p: Pix, t: number, date: Date, dark: number, busy: ReadonlySet<Piece>): void {
-    for (const x of WINDOWS) art.sky(p, x + 2, 6, 28, 16, dark, t);
+    // the sun rises in the right window and sets in the left one
+    const dawn = date.getHours() < 12;
+    WINDOWS.forEach((x, i) => art.sky(p, x + 2, 6, 28, 16, dark, dawn, i === (dawn ? 1 : 0), t));
     art.clockHands(p, CLOCK[0], CLOCK[1], date);
     for (const piece of this.pieces) if (piece.layer === 'wall') piece.animate?.(p, t, busy.has(piece));
   }
@@ -369,34 +396,38 @@ export class Scene {
     piece.animate?.(p, t, busy);
   }
 
-  /** Daylight shafts, dusk and night tint, then lamp and screen glows. */
-  light(g: CanvasRenderingContext2D, dark: number, busy: ReadonlySet<Piece>, t: number): void {
+  /** Daylight shafts, the dawn, dusk or night tint, then pools of light under lamps and screens. */
+  light(g: CanvasRenderingContext2D, date: Date, dark: number, busy: ReadonlySet<Piece>, t: number): void {
+    const hour = date.getHours() + date.getMinutes() / 60;
+    const dawn = hour < 12;
     g.globalCompositeOperation = 'lighter';
     if (dark < 1) {
+      // the sun shines from the right in the morning, from the left in the evening, longer when low
+      const sun = Math.max(-1, Math.min(1, (hour - 13) / 7));
+      const len = Math.round(60 + 30 * Math.abs(sun));
+      const rgb = mix([255, 244, 214], dawn ? [255, 200, 220] : [255, 180, 120], Math.min(1, dark * 2)).join(', ');
       for (const x of WINDOWS) {
-        for (let j = 0; j < 72; j++) {
-          const a = Math.ceil((1 - j / 72) * 4) / 4;
-          g.fillStyle = `rgba(255, 244, 214, ${(0.11 * a * (1 - dark)).toFixed(3)})`;
-          g.fillRect(x + 3 + Math.floor(j * 0.6), 26 + j, 26, 1);
+        for (let j = 0; j < len; j++) {
+          const a = Math.ceil((1 - j / len) * 4) / 4;
+          g.fillStyle = `rgba(${rgb}, ${(0.11 * a * (1 - dark)).toFixed(3)})`;
+          g.fillRect(x + 3 + Math.floor(j * 0.9 * sun), 26 + j, 26, 1);
         }
       }
     }
     if (dark > 0) {
       g.globalCompositeOperation = 'multiply';
-      g.fillStyle = tint(dark);
+      g.fillStyle = tint(dark, dawn);
       g.fillRect(0, 0, W, H);
       g.globalCompositeOperation = 'lighter';
       const flicker = 0.96 + Math.sin(t / 130) * 0.02 + Math.sin(t / 47) * 0.02;
       for (const piece of this.pieces) {
         for (const l of piece.lights ?? []) {
-          const a = l.a * dark * (busy.has(piece) ? 1.3 : 1) * (l.rgb === WARM ? flicker : 1);
-          const grad = g.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r);
-          grad.addColorStop(0, `rgba(${l.rgb}, ${a.toFixed(3)})`);
-          grad.addColorStop(1, `rgba(${l.rgb}, 0)`);
-          g.fillStyle = grad;
-          g.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+          const pool = poolOf(l);
+          g.globalAlpha = Math.min(1, l.a * dark * (busy.has(piece) ? 1.3 : 1) * (l.rgb === WARM ? flicker : 1));
+          g.drawImage(pool, l.x - l.r, l.y - pool.height / 2);
         }
       }
+      g.globalAlpha = 1;
     }
     g.globalCompositeOperation = 'source-over';
   }
