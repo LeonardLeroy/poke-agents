@@ -118,3 +118,4 @@ await fs.mkdir(path.dirname(out), { recursive: true });
 await fs.writeFile(out, `{\n  "species": [\n${all.map((e) => `    ${JSON.stringify(e)}`).join(',\n')}\n  ]\n}\n`);
 const missing = entries.filter((e) => !e.sprite).map((e) => e.name);
 console.log(`${entries.length} species for generation ${gens.join(', ')}, ${all.length} in total.${missing.length ? ` No sprite: ${missing.join(', ')}` : ''}`);
+await import('./build-credits.mjs');

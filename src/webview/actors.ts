@@ -686,7 +686,6 @@ export class Actors {
       [`${this.speciesName(species)}${actor.shiny ? ' (shiny)' : ''}${nickname ? ` "${nickname}"` : ''} · ${agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? 'sub-agent')}`, actor.team],
       [clip(agent.title, 34), C.pa3],
       [`${agent.maybeWaiting ? 'Waiting for approval?' : ACTIVITY_LABEL[agent.activity]}${detail}`, C.y4],
-      [`Sprite: ${clip((actor.shiny && species.shinyCredit) || species.credit || 'PMD Sprite Collab', 30)}`, C.t2],
     ];
     const tags = lines.map(([text, color]) => label(text, color));
     const w = Math.max(...tags.map((t) => t.width)) + 6;

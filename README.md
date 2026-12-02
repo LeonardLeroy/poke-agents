@@ -82,7 +82,7 @@ parameters mirror the settings: `effect=ball`, `mode=random`, `shiny=1`, `names=
 `hour=21` to force the clock and `sheet` to show the bitmap font.
 
 The roster is generated with `node scripts/build-roster.mjs <generation...>` from the
-PokeAPI data and the Sprite Collab tracker.
+PokeAPI data and the Sprite Collab tracker. It also rewrites `CREDITS.md`.
 
 ## Legal
 
@@ -92,5 +92,6 @@ trademarks of their respective owners.
 
 No Pokémon artwork is stored in this repository. Sprites are downloaded at runtime from
 the [PMD Sprite Collab](https://github.com/PMDCollab/SpriteCollab) community project and
-remain under its license (CC BY-NC 4.0, credits shown in the extension). The lab scenery
-is original procedural pixel art. Source code is MIT licensed.
+remain under its license (CC BY-NC 4.0). Every sprite artist is credited in
+[CREDITS.md](CREDITS.md). The lab scenery is original procedural pixel art. Source code is
+MIT licensed.

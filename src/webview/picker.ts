@@ -161,8 +161,7 @@ export class SpeciesPicker {
     this.shiny.disabled = !s.shiny;
     const rare = s.legendary ? ' · legendary' : s.mythical ? ' · mythical' : '';
     const title = el('div', 'title', `#${String(s.id).padStart(3, '0')} ${this.name(s)}`);
-    const credit = el('div', 'dim', `Sprite by ${(this.shiny.checked && s.shinyCredit) || s.credit || 'unknown artist'}`);
-    this.about.replaceChildren(title, typeChips(s), el('div', 'dim', `Generation ${ROMAN[s.gen - 1] ?? s.gen}${rare}`), credit);
+    this.about.replaceChildren(title, typeChips(s), el('div', 'dim', `Generation ${ROMAN[s.gen - 1] ?? s.gen}${rare}`));
   }
 
   private readonly animate = (t: number): void => {
