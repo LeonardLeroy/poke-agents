@@ -225,6 +225,17 @@ canvas.dragging {
   color: var(--muted);
 }
 
+.xp {
+  height: 3px;
+  margin: 1px 0 2px;
+  background: var(--line);
+}
+
+.xp > div {
+  height: 100%;
+  background: #5fd0ff;
+}
+
 .types {
   display: inline-flex;
   gap: 3px;

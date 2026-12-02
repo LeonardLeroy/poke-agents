@@ -1,5 +1,6 @@
 import type { Action, Activity, AgentView, FileTouch, Todo } from '../shared/protocol.ts';
 import { activityOf, detailOf, isSpawnTool, mayAskPermission, todoList } from './activity.ts';
+import { levelOf, xpOf } from './progress.ts';
 import { cleanText, type TranscriptEvent } from './transcript.ts';
 
 /** A pending tool older than this, with no other activity, may be a permission prompt. */
@@ -27,12 +28,14 @@ interface Pending {
   action: Action;
 }
 
-interface Agent extends Omit<AgentView, 'activity' | 'maybeWaiting' | 'tool' | 'detail'> {
+interface Agent extends Omit<AgentView, 'activity' | 'maybeWaiting' | 'tool' | 'detail' | 'xp' | 'level'> {
   pending: Map<string, Pending>;
   turnEnded: boolean;
   lastUsageId?: string;
   background: boolean;
   promptSeen: boolean;
+  /** Todos seen turning completed, over every todo list of the agent. */
+  todosDone: number;
 }
 
 const MAX_HISTORY = 25;
@@ -64,6 +67,7 @@ export class AgentStore {
       lastEventAt: t,
       toolCount: 0,
       errorCount: 0,
+      todosDone: 0,
       pending: new Map(),
       turnEnded: false,
       background: false,
@@ -176,10 +180,14 @@ export class AgentStore {
 
     const list = todoList(e.input);
     if (list) {
+      const completed = () => a.todos.filter((t) => t.status === 'completed').length;
+      const before = completed();
       a.todos = list.map((i) => {
         const item = i as Record<string, unknown>;
         return { text: clip(cleanText(String(item.content ?? item.activeForm ?? '')), 120), status: todoStatus(item.status) };
       });
+      // a fresh list with fewer completed items takes nothing back
+      a.todosDone += Math.max(0, completed() - before);
     }
 
     if (isSpawnTool(e.name)) {
@@ -228,18 +236,22 @@ export class AgentStore {
   }
 
   snapshot(now = Date.now()): AgentView[] {
+    // finished sub-agents stay in the map after they leave the lab, so their parents keep the experience
+    const kids = new Map<string, number>();
+    for (const a of this.agents.values()) if (a.parentId && a.doneAt !== undefined) kids.set(a.parentId, (kids.get(a.parentId) ?? 0) + 1);
     const out: AgentView[] = [];
     for (const a of this.agents.values()) {
       if (a.kind === 'subagent' && a.doneAt === undefined && now - a.lastEventAt > ORPHAN_MS) a.doneAt = a.lastEventAt;
       if (a.doneAt !== undefined && now - a.doneAt > LINGER_MS) continue;
-      out.push(view(a, now));
+      out.push(view(a, now, kids.get(a.id) ?? 0));
     }
     return out;
   }
 }
 
-function view(a: Agent, now: number): AgentView {
-  const { pending, turnEnded, lastUsageId, background, promptSeen, ...rest } = a;
+function view(a: Agent, now: number, kidsDone: number): AgentView {
+  const { pending, turnEnded, lastUsageId, background, promptSeen, todosDone, ...rest } = a;
+  const xp = xpOf({ toolCount: a.toolCount, todosDone, kidsDone });
   let activity: Activity = 'thinking';
   let maybeWaiting = false;
   let current: Pending | undefined;
@@ -254,6 +266,8 @@ function view(a: Agent, now: number): AgentView {
   }
   return {
     ...rest,
+    xp,
+    level: levelOf(xp),
     activity,
     maybeWaiting,
     tool: current?.name,

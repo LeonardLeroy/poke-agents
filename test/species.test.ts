@@ -22,6 +22,14 @@ test('orchestrators get the last stage of a family, never a species without spri
   }
 });
 
+test('evolving orchestrators start at the first stage of the same family', () => {
+  for (let seed = 1; seed < 400; seed++) {
+    const first = pickSpecies(roster, seed * 2654435761, undefined, 'family', true)!;
+    assert.ok([1, 133, 143, 150].includes(first.id), `seed ${seed} gave ${first.id}`);
+    assert.equal(first.chain, pickSpecies(roster, seed * 2654435761)!.chain);
+  }
+});
+
 test('sub-agents in family mode step down the family', () => {
   const venusaur = roster[2]!;
   assert.equal(pickSpecies(roster, 7, venusaur)?.id, 2);

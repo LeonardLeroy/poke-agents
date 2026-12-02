@@ -35,8 +35,8 @@ function anySpecies(usable: readonly Species[], seed: number): Species {
   return at(rare.length && seed % RARE_ONE_IN === 0 ? rare : common.length ? common : usable, seed >>> 6);
 }
 
-/** Orchestrators are the last stage of a family; sub-agents follow `mode`. */
-export function pickSpecies(roster: readonly Species[], seed: number, parent?: Species, mode: SpeciesMode = 'family'): Species | undefined {
+/** Orchestrators are the last stage of a family, or its first with `first` (they evolve later); sub-agents follow `mode`. */
+export function pickSpecies(roster: readonly Species[], seed: number, parent?: Species, mode: SpeciesMode = 'family', first = false): Species | undefined {
   const usable = roster.filter((s) => s.sprite);
   if (!usable.length) return undefined;
   if (parent && mode === 'parent') return parent;
@@ -50,8 +50,9 @@ export function pickSpecies(roster: readonly Species[], seed: number, parent?: S
   const base = anySpecies(usable, seed);
   if (parent) return base;
   const family = usable.filter((s) => s.chain === base.chain);
-  const top = Math.max(...family.map((s) => s.stage));
-  return at(family.filter((s) => s.stage === top), seed >>> 3);
+  const stages = family.map((s) => s.stage);
+  const stage = first ? Math.min(...stages) : Math.max(...stages);
+  return at(family.filter((s) => s.stage === stage), seed >>> 3);
 }
 
 /** Lowercase, no accents, letters and digits only (gender signs kept for the Nidoran pair). */

@@ -65,6 +65,9 @@ export interface AgentView {
   lastEventAt: number;
   toolCount: number;
   errorCount: number;
+  /** Experience from tool calls, finished todos and finished sub-agents; it never goes down. */
+  xp: number;
+  level: number;
   doneAt?: number;
 }
 
@@ -92,6 +95,8 @@ export interface ViewConfig {
   reducedMotion: boolean;
   timeOfDay: 'clock' | 'day' | 'night';
   language: 'en' | 'fr';
+  /** Levels are shown and automatic picks start at the first stage, then evolve. */
+  evolution: boolean;
   /** Keyed by agent id. */
   overrides: Record<string, Override>;
 }
@@ -107,6 +112,7 @@ export const DEFAULT_CONFIG: ViewConfig = {
   reducedMotion: false,
   timeOfDay: 'clock',
   language: 'en',
+  evolution: true,
   overrides: {},
 };
 

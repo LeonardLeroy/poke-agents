@@ -16,9 +16,11 @@ touch and when they wait for you.
 - **A living lab.** Library, desks, server racks, map table, radio, workbench, help desk,
   teleporter pad, a meditation corner for long thoughts and a lounge, with daylight through
   the windows and lamps at night.
-- **One Pokémon per agent.** Orchestrators get the last stage of an evolution family and
-  their sub-agents a younger stage of the same family. Legendary and mythical Pokémon are
-  rare, shinies show up from time to time.
+- **One Pokémon per agent.** Orchestrators start at the first stage of an evolution family
+  and their sub-agents a younger stage of the same family. Legendary and mythical Pokémon
+  are rare, shinies show up from time to time.
+- **Levels and evolution.** Tool calls, finished todos and finished sub-agents earn
+  experience. Pokémon evolve at levels 6 and 12, with a flash of light.
 - **Delegation you can see.** The orchestrator splits into a glowing copy or throws a ball
   for each sub-agent. Finished sub-agents celebrate and fly back to their parent as light.
 - **Faithful animation.** Walk cycles in eight directions, idle, sleep, hurt and gesture
@@ -58,6 +60,7 @@ generation and type, and previews the walk cycle before you apply it.
 | `pokemonAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |
 | `pokemonAgents.speciesByAgentType` | `{}` | For example `{ "orchestrator": "Pikachu", "Explore": "Abra", "Plan": 65 }` |
 | `pokemonAgents.shinyRate` | `32` | One agent in this many is shiny, `0` for never |
+| `pokemonAgents.evolution` | `true` | Levels and evolution; when off, orchestrators appear fully evolved |
 | `pokemonAgents.showNames` | `true` | Orchestrator names under their Pokémon |
 | `pokemonAgents.showBubbles` | `true` | Activity bubbles |
 | `pokemonAgents.showTeamLinks` | `true` | Links between an agent and its sub-agents on hover or selection |
@@ -80,8 +83,8 @@ npm run package   # build a .vsix
 
 The browser harness replays a scripted team session through the real parser. URL
 parameters mirror the settings: `effect=ball`, `mode=random`, `shiny=1`, `names=0`,
-`bubbles=0`, `links=0`, `reduced`, `time=night`, `lang=fr`, `type=Explore:Abra`, plus
-`hour=21` to force the clock and `sheet` to show the bitmap font.
+`bubbles=0`, `links=0`, `evolution=0`, `reduced`, `time=night`, `lang=fr`,
+`type=Explore:Abra`, plus `hour=21` to force the clock and `sheet` to show the bitmap font.
 
 The roster is generated with `node scripts/build-roster.mjs <generation...>` from the
 PokeAPI data and the Sprite Collab tracker. It also rewrites `CREDITS.md`.
