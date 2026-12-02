@@ -120,7 +120,7 @@
             "parent"
           ],
           "enumDescriptions": [
-            "Sub-agents are a younger stage of their orchestrator's evolution family.",
+            "Sub-agents are a younger stage of their orchestrator's evolution family, and their own sub-agents its first stage, a baby when it has one.",
             "Every sub-agent gets its own species.",
             "Sub-agents share their orchestrator's species."
           ],

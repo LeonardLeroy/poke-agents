@@ -17,8 +17,9 @@ touch and when they wait for you.
   teleporter pad, a meditation corner for long thoughts and a lounge, with daylight through
   the windows and lamps at night.
 - **One Pokémon per agent.** Orchestrators start at the first stage of an evolution family
-  and their sub-agents a younger stage of the same family. Legendary and mythical Pokémon
-  are rare, shinies show up from time to time.
+  and their sub-agents a younger stage of the same family. Babies are kept for sub-agents of
+  sub-agents, so nesting shows at a glance. Legendary and mythical Pokémon are rare, shinies
+  show up from time to time.
 - **Type affinities.** Pokémon give off particles of their type while they work: sparks,
   embers, drops, leaves, glows or dust. When several workstations are free they take the
   one closest to the furniture their type likes, Electric types by the server racks,

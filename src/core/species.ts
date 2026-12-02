@@ -69,16 +69,21 @@ export function ofGenerations(roster: readonly Species[], gens: readonly number[
   return pool.length ? pool : roster;
 }
 
-/** Orchestrators are the last stage of a family, or its first with `first` (they evolve later); sub-agents follow `mode`. */
-export function pickSpecies(roster: readonly Species[], seed: number, parent?: Species, mode: SpeciesMode = 'family', first = false): Species | undefined {
-  const usable = roster.filter((s) => s.sprite);
+/**
+ * Orchestrators are the last stage of a family, or its first with `first` (they evolve later); sub-agents follow `mode`.
+ * Babies are kept for `nested` sub-agents, the sub-agents of sub-agents: in family mode they get the first stage of
+ * their family, a baby when it has one, where direct sub-agents step down a single stage.
+ */
+export function pickSpecies(roster: readonly Species[], seed: number, parent?: Species, mode: SpeciesMode = 'family', first = false, nested = false): Species | undefined {
+  const usable = roster.filter((s) => s.sprite && (nested || !s.baby));
   if (!usable.length) return undefined;
   if (parent && mode === 'parent') return parent;
   if (parent && mode === 'family') {
     const family = usable.filter((s) => s.chain === parent.chain);
     const younger = family.filter((s) => s.stage < parent.stage);
     if (!younger.length) return parent;
-    const stage = Math.max(...younger.map((s) => s.stage));
+    const stages = younger.map((s) => s.stage);
+    const stage = nested ? Math.min(...stages) : Math.max(...stages);
     return at(younger.filter((s) => s.stage === stage), seed);
   }
   const base = anySpecies(usable, seed);

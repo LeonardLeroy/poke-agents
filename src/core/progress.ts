@@ -16,10 +16,11 @@ export const xpFor = (level: number): number => 2 * (level - 1) ** 2;
 /**
  * The family member `base` grows into at `level`: stage rank 1 from level 6, rank 2 from
  * level 12, never below `base`. Stages are ranked among the members with a sprite, so a
- * family whose first stage belongs to a later generation still evolves. Branches are picked by `seed`.
+ * family whose first stage belongs to a later generation still evolves. Babies only rank when
+ * `base` is one: a Pikachu becomes Raichu at level 6. Branches are picked by `seed`.
  */
 export function evolveTo(roster: readonly Species[], base: Species, level: number, seed: number): Species {
-  const family = roster.filter((s) => s.sprite && s.chain === base.chain);
+  const family = roster.filter((s) => s.sprite && s.chain === base.chain && (!s.baby || base.baby));
   const stages = [...new Set(family.map((s) => s.stage))].sort((a, b) => a - b);
   const rank = Math.max(stages.indexOf(base.stage), EVOLVE_AT.filter((l) => level >= l).length);
   const stage = stages[Math.min(rank, stages.length - 1)];

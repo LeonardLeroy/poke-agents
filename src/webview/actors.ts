@@ -433,7 +433,7 @@ export class Actors {
     const typed = this.config.typeSpecies[agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? '')];
     const evolve = this.config.evolution;
     const pool = ofGenerations(this.roster, this.config.generations);
-    const auto = pickSpecies(pool, seed, parent, this.config.speciesMode, evolve);
+    const auto = pickSpecies(pool, seed, parent, this.config.speciesMode, evolve, agent.depth >= 2);
     const species =
       usable(own?.species === undefined ? undefined : findSpecies(this.roster, own.species)) ??
       usable(typed === undefined ? undefined : findSpecies(this.roster, typed)) ??
