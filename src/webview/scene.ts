@@ -220,6 +220,21 @@ function furniture(): Piece[] {
     },
   });
   list.push({
+    name: 'Meditation corner',
+    activity: 'thinking',
+    sprite: art.bonsaiTable(),
+    x: 310,
+    y: 226,
+    w: 20,
+    h: 20,
+    shadow: 'round',
+    solid: [19, 15, 20, 15],
+    // the cushions on the tatami, painted with the background
+    slots: [{ x: 296, y: 248, face: DIR.down }, { x: 344, y: 248, face: DIR.down }],
+    lights: [{ x: 328, y: 230, r: 14, rgb: WARM, a: 0.45 }],
+    animate: (p, t, busy) => art.steam(p, 328, 229, t, busy ? 10 : 5),
+  });
+  list.push({
     name: 'Teleporter',
     activity: 'delegating',
     layer: 'floor',
@@ -277,6 +292,9 @@ function background(pieces: readonly Piece[]): HTMLCanvasElement {
     art.cushion(p, 52, 214, C.b3, C.b2, C.b4);
     art.cushion(p, 84, 196, C.y3, C.y2, C.y4);
     art.padBase(p, 320, 200);
+    art.tatami(p, 281, 232);
+    art.cushion(p, 287, 240, C.p2, C.p1, C.p3);
+    art.cushion(p, 335, 240, C.p2, C.p1, C.p3);
     // the wall casts a soft shadow on the floor
     p.rect(0, 32, W, 2, 'rgba(10, 8, 24, 0.3)');
     p.h(0, 34, W, 'rgba(10, 8, 24, 0.14)');

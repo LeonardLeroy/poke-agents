@@ -4,8 +4,9 @@ Watch your coding agents work as animated Pokémon in a pixel-art lab, right ins
 
 Every agent session becomes a Pokémon. When the orchestrator delegates, it splits into
 sub-agents that walk to their own workstation: bookshelves when they read, desks when they
-write, server racks when they run commands, the map table when they search. You see who
-does what, their task list, the files they touch and when they wait for you.
+write, server racks when they run commands, the map table when they search, the tatami
+mats when they think things over. You see who does what, their task list, the files they
+touch and when they wait for you.
 
 > Status: early development. See the [milestones](../../milestones) for the roadmap,
 > one generation of Pokémon per release.
@@ -13,7 +14,8 @@ does what, their task list, the files they touch and when they wait for you.
 ## Features
 
 - **A living lab.** Library, desks, server racks, map table, radio, workbench, help desk,
-  teleporter pad and a lounge, with daylight through the windows and lamps at night.
+  teleporter pad, a meditation corner for long thoughts and a lounge, with daylight through
+  the windows and lamps at night.
 - **One Pokémon per agent.** Orchestrators get the last stage of an evolution family and
   their sub-agents a younger stage of the same family. Legendary and mythical Pokémon are
   rare, shinies show up from time to time.
