@@ -92,6 +92,8 @@ export interface ViewConfig {
   typeSpecies: Record<string, string>;
   /** Generations automatic picks come from, every one when empty. */
   generations: number[];
+  /** Types automatic picks come from, a Pokémon with any of them; every one when empty. */
+  types: string[];
   names: boolean;
   bubbles: boolean;
   links: boolean;
@@ -110,6 +112,7 @@ export const DEFAULT_CONFIG: ViewConfig = {
   shinyRate: 32,
   typeSpecies: {},
   generations: [],
+  types: [],
   names: true,
   bubbles: true,
   links: true,

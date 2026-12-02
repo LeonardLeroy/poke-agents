@@ -75,6 +75,12 @@ export function ofGenerations(roster: readonly Species[], gens: readonly number[
   return pool.length ? pool : roster;
 }
 
+/** The roster limited to Pokémon with any of `types`; the whole roster when no type is set or none of them is in it. */
+export function ofTypes(roster: readonly Species[], types: readonly string[]): readonly Species[] {
+  const pool = roster.filter((s) => s.types.some((t) => types.includes(t)));
+  return pool.length ? pool : roster;
+}
+
 /**
  * Orchestrators are the last stage of a family, or its first with `first` (they evolve later); sub-agents follow `mode`.
  * Babies are kept for `nested` sub-agents, the sub-agents of sub-agents: in family mode they get the first stage of

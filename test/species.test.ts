@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { findSpecies, matchSpecies, nocturnal, ofGenerations, pickSpecies, type Species, spriteKey, TYPE_FX } from '../src/core/species.ts';
+import { findSpecies, matchSpecies, nocturnal, ofGenerations, ofTypes, pickSpecies, type Species, spriteKey, TYPE_FX } from '../src/core/species.ts';
 import { cleanOverride } from '../src/shared/protocol.ts';
 
 const sp = (id: number, chain: number, stage: number, extra: Partial<Species> = {}): Species => ({
@@ -56,6 +56,16 @@ test('generations limit the automatic picks', () => {
   assert.deepEqual(ids(ofGenerations(pikachus, [])), [25, 26, 172]);
   assert.deepEqual(ids(ofGenerations(pikachus, [1])), [25, 26]);
   assert.deepEqual(ids(ofGenerations(pikachus, [3])), [25, 26, 172], 'a generation missing from the roster limits nothing');
+});
+
+test('types limit the automatic picks to Pokémon with any of them', () => {
+  const dex = [sp(4, 2, 0, { types: ['fire'] }), sp(6, 2, 2, { types: ['fire', 'flying'] }), sp(147, 74, 0, { types: ['dragon'] }), sp(7, 3, 0, { types: ['water'] })];
+  const ids = (list: readonly Species[]) => list.map((s) => s.id);
+  assert.deepEqual(ids(ofTypes(dex, [])), [4, 6, 147, 7]);
+  assert.deepEqual(ids(ofTypes(dex, ['fire'])), [4, 6]);
+  assert.deepEqual(ids(ofTypes(dex, ['fire', 'dragon'])), [4, 6, 147]);
+  assert.deepEqual(ids(ofTypes(dex, ['fairy'])), [4, 6, 147, 7], 'a type missing from the roster limits nothing');
+  for (let seed = 1; seed < 200; seed++) assert.ok([6, 147].includes(pickSpecies(ofTypes(dex, ['fire', 'dragon']), seed)!.id));
 });
 
 test('babies are kept for sub-agents of sub-agents', () => {
