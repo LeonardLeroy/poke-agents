@@ -1,5 +1,6 @@
 /** Types shared by the extension host and the webview. */
 import type { SpriteInfo } from '../core/animdata.ts';
+import type { SpeciesMode } from '../core/species.ts';
 
 export type Activity =
   | 'idle'
@@ -69,8 +70,55 @@ export interface AgentView {
 
 export type SpawnEffect = 'split' | 'ball' | 'none';
 
+/** What a user picked for one agent; kept across reloads by the host. */
+export interface Override {
+  species?: number;
+  shiny?: boolean;
+  nickname?: string;
+}
+
+export const NICKNAME_MAX = 24;
+
 export interface ViewConfig {
   spawnEffect: SpawnEffect;
+  speciesMode: SpeciesMode;
+  /** One agent in this many is shiny, 0 for never. */
+  shinyRate: number;
+  /** Species name or number per agent type, `orchestrator` for top-level agents. */
+  typeSpecies: Record<string, string>;
+  names: boolean;
+  bubbles: boolean;
+  links: boolean;
+  reducedMotion: boolean;
+  timeOfDay: 'clock' | 'day' | 'night';
+  language: 'en' | 'fr';
+  /** Keyed by agent id. */
+  overrides: Record<string, Override>;
+}
+
+export const DEFAULT_CONFIG: ViewConfig = {
+  spawnEffect: 'split',
+  speciesMode: 'family',
+  shinyRate: 32,
+  typeSpecies: {},
+  names: true,
+  bubbles: true,
+  links: true,
+  reducedMotion: false,
+  timeOfDay: 'clock',
+  language: 'en',
+  overrides: {},
+};
+
+/** Keeps the known fields with the right types; undefined when nothing is left. */
+export function cleanOverride(o: unknown): Override | undefined {
+  if (!o || typeof o !== 'object') return undefined;
+  const { species, shiny, nickname } = o as Record<string, unknown>;
+  const out: Override = {};
+  if (Number.isInteger(species) && (species as number) > 0) out.species = species as number;
+  if (typeof shiny === 'boolean') out.shiny = shiny;
+  if (typeof nickname === 'string' && nickname.trim()) out.nickname = nickname.trim().slice(0, NICKNAME_MAX);
+  return Object.keys(out).length ? out : undefined;
 }
 
 /** Sprite folder `key` is `0025` or `0025/0000/0001` (shiny); `base` is its URL in the webview. */
@@ -78,4 +126,11 @@ export type SpriteMessage = { type: 'sprite'; key: string; base?: string; info?:
 
 export type HostMessage = { type: 'agents'; agents: AgentView[]; now: number } | { type: 'config'; config: ViewConfig } | SpriteMessage;
 
-export type ViewMessage = { type: 'ready' } | { type: 'open'; path: string } | { type: 'sprite'; key: string };
+export type ViewMessage =
+  | { type: 'ready' }
+  | { type: 'open'; path: string }
+  | { type: 'sprite'; key: string }
+  /** Replaces the agent's override; none clears it. */
+  | { type: 'override'; id: string; override?: Override }
+  /** Asks the host for a nickname, then saves it. */
+  | { type: 'rename'; id: string; title: string };

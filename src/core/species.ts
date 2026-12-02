@@ -53,3 +53,27 @@ export function pickSpecies(roster: readonly Species[], seed: number, parent?: S
   const top = Math.max(...family.map((s) => s.stage));
   return at(family.filter((s) => s.stage === top), seed >>> 3);
 }
+
+/** Lowercase, no accents, letters and digits only (gender signs kept for the Nidoran pair). */
+export const fold = (s: string): string =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9♀♂]/g, '');
+
+/** Species by Pokédex number or by English or French name, ignoring case, accents and punctuation. */
+export function findSpecies(roster: readonly Species[], query: string | number): Species | undefined {
+  const text = String(query).trim().replace(/^#/, '');
+  if (/^\d+$/.test(text)) return roster.find((s) => s.id === Number(text));
+  const q = fold(text);
+  return q ? roster.find((s) => fold(s.name) === q || fold(s.fr) === q) : undefined;
+}
+
+/** Picker search: a number matches by prefix, text matches either name. */
+export function matchSpecies(s: Species, query: string): boolean {
+  const text = query.trim().replace(/^#/, '');
+  if (/^\d+$/.test(text)) return String(s.id).startsWith(String(Number(text)));
+  const q = fold(text);
+  return !q || fold(s.name).includes(q) || fold(s.fr).includes(q);
+}

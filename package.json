@@ -55,6 +55,11 @@
         "command": "pokemonAgents.clearSpriteCache",
         "title": "Clear Sprite Cache",
         "category": "Pokémon Agents"
+      },
+      {
+        "command": "pokemonAgents.resetCustomizations",
+        "title": "Reset Customizations",
+        "category": "Pokémon Agents"
       }
     ],
     "configuration": {
@@ -101,6 +106,88 @@
           ],
           "default": "split",
           "description": "How sub-agents appear when an agent delegates work."
+        },
+        "pokemonAgents.speciesMode": {
+          "type": "string",
+          "enum": [
+            "family",
+            "random",
+            "parent"
+          ],
+          "enumDescriptions": [
+            "Sub-agents are a younger stage of their orchestrator's evolution family.",
+            "Every sub-agent gets its own species.",
+            "Sub-agents share their orchestrator's species."
+          ],
+          "default": "family",
+          "description": "How sub-agents get their species."
+        },
+        "pokemonAgents.speciesByAgentType": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "default": {},
+          "markdownDescription": "Species per agent type, by English or French name or Pokédex number. Use `orchestrator` for top-level agents, for example `{ \"orchestrator\": \"Pikachu\", \"Explore\": \"Abra\", \"Plan\": 65 }`. Agents you customized in the lab keep their own choice."
+        },
+        "pokemonAgents.shinyRate": {
+          "type": "number",
+          "default": 32,
+          "minimum": 0,
+          "markdownDescription": "One agent in this many is shiny. `0` turns automatic shinies off."
+        },
+        "pokemonAgents.showNames": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the name of each orchestrator under its Pokémon. Sub-agent names appear when you hover or select their team."
+        },
+        "pokemonAgents.showBubbles": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show activity bubbles above the Pokémon."
+        },
+        "pokemonAgents.showTeamLinks": {
+          "type": "boolean",
+          "default": true,
+          "description": "Draw dotted links between an agent and its sub-agents when it is hovered or selected."
+        },
+        "pokemonAgents.reducedMotion": {
+          "type": "boolean",
+          "default": false,
+          "description": "Turn off spawn effects, sparks, wandering and bobbing. The reduced motion preference of the system is also followed."
+        },
+        "pokemonAgents.timeOfDay": {
+          "type": "string",
+          "enum": [
+            "clock",
+            "day",
+            "night"
+          ],
+          "enumDescriptions": [
+            "Follow the local clock.",
+            "Always daylight.",
+            "Always night."
+          ],
+          "default": "clock",
+          "description": "Lighting of the lab."
+        },
+        "pokemonAgents.speciesNames": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "english",
+            "french"
+          ],
+          "enumDescriptions": [
+            "French when VS Code runs in French, English otherwise.",
+            "English names.",
+            "French names."
+          ],
+          "default": "auto",
+          "description": "Language of Pokémon species names."
         }
       }
     }
