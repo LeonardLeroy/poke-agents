@@ -1,8 +1,8 @@
 /** Pokémon actors: one per agent, walking to workstations and animating what their agent does. */
 import { animMs, frameAt } from '../core/animdata.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
-import { pickSpecies, type Species, type SpeciesMode, spriteKey } from '../core/species.ts';
-import type { Activity, AgentView, SpawnEffect } from '../shared/protocol.ts';
+import { findSpecies, pickSpecies, type Species, spriteKey } from '../core/species.ts';
+import { type Activity, type AgentView, DEFAULT_CONFIG, type SpawnEffect, type ViewConfig } from '../shared/protocol.ts';
 import { drawBubble, type IconName, label } from './font.ts';
 import { ACTIVITY_LABEL } from './panel.ts';
 import { C, hash, makeCanvas, type Pix } from './pix.ts';
@@ -15,7 +15,6 @@ const CHEER_MS = 1400;
 const RECALL_MS = 650;
 const FADE_MS = 500;
 const HURT_MS = 2500;
-const SHINY_ONE_IN = 32;
 const TEAM = [C.y3, C.b4, C.pk, C.g5, C.r4, C.p3, C.s4, C.w6];
 const SHADOW = [[4, 2], [7, 3], [10, 4]] as const;
 const OVERFLOW = [[-15, 9], [15, 9], [0, 15], [-20, -2], [20, -2], [-12, 20], [12, 20]] as const;
@@ -119,10 +118,10 @@ function dirOf(dx: number, dy: number, fallback: Dir): Dir {
 }
 
 export class Actors {
-  /** How sub-agents appear. */
-  effect: SpawnEffect = 'split';
-  mode: SpeciesMode = 'family';
+  config: ViewConfig = DEFAULT_CONFIG;
   hover?: string;
+  /** Agent picked in the panel or by a click: its ring, team names and links stay on. */
+  selected?: string;
   private readonly scene: Scene;
   private readonly bank: SpriteBank;
   private readonly roster: Species[];
@@ -165,6 +164,37 @@ export class Actors {
     for (const actor of this.actors.values()) if (!seen.has(actor.id) && !actor.leaving) this.leave(actor, now, 'exit');
     for (const id of this.retired) if (!seen.has(id)) this.retired.delete(id);
     this.first = false;
+  }
+
+  /** Applies settings and overrides; Pokémon whose species or shiny state changed transform on the spot. */
+  configure(config: ViewConfig, now: number): void {
+    this.config = config;
+    for (const actor of this.actors.values()) {
+      if (actor.leaving) continue;
+      const parent = actor.agent.parentId ? this.actors.get(actor.agent.parentId) : undefined;
+      const [species, shiny] = this.choose(actor.agent, parent?.species);
+      if (species === actor.species && shiny === actor.shiny) continue;
+      actor.species = species;
+      actor.shiny = shiny;
+      actor.flashAt = now;
+      this.burst(actor.x, actor.y - 10, 12, [C.white, C.y4, C.b4], now);
+    }
+  }
+
+  /** Species, shiny state and sprites of an agent's Pokémon, for the panel. */
+  info(id: string): { species: Species; shiny: boolean; set: SpriteSet; nickname?: string } | undefined {
+    const actor = this.actors.get(id);
+    return actor && { species: actor.species, shiny: actor.shiny, set: this.setOf(actor), nickname: this.config.overrides[id]?.nickname };
+  }
+
+  /** Where an agent's Pokémon stands, for the camera. */
+  position(id: string): { x: number; y: number } | undefined {
+    const look = this.actors.get(id)?.look;
+    return look && !look.hidden ? { x: look.x, y: look.y - 10 } : undefined;
+  }
+
+  speciesName(s: Species): string {
+    return this.config.language === 'fr' ? s.fr : s.name;
   }
 
   /** Workstations with an agent at work. */
@@ -219,12 +249,13 @@ export class Actors {
     return best;
   }
 
-  drawShadows(p: Pix): void {
+  drawShadows(p: Pix, now: number): void {
     for (const a of this.actors.values()) {
       if (a.look.hidden || a.look.alpha < 0.2) continue;
       const set = this.setOf(a);
       const [rx, ry] = SHADOW[set.state === 'ready' ? set.shadow : 0]!;
       p.ellipse(Math.round(a.look.x), Math.round(a.look.y), rx, ry, `rgba(10, 8, 24, ${(0.3 * a.look.alpha).toFixed(2)})`);
+      if (a.id === this.selected) this.drawRing(p, a, rx + 4, ry + 2, now);
     }
   }
 
@@ -276,16 +307,19 @@ export class Actors {
       }
     }
     const hovered = this.hover ? this.actors.get(this.hover) : undefined;
-    if (hovered) this.drawLinks(p, hovered);
+    const focus = hovered ?? (this.selected ? this.actors.get(this.selected) : undefined);
+    if (focus && this.config.links) this.drawLinks(p, focus);
     const placed: [number, number, number, number][] = [];
     for (const a of this.sorted()) {
       if (a.look.alpha < 0.5) continue;
-      const icon = this.iconOf(a, now);
+      const icon = this.config.bubbles ? this.iconOf(a, now) : undefined;
       const head = this.setOf(a).headroom;
-      if (icon) drawBubble(p, Math.round(a.look.x) - 6, Math.round(a.look.y) - head - 15 + Math.round(Math.sin(now / 320 + a.born)), icon, now);
-      // sub-agents only show their tag while their team is hovered, so a busy floor stays readable
-      if (a.agent.kind !== 'orchestrator' && a.agent.sessionId !== hovered?.agent.sessionId) continue;
-      const tag = label(clip(a.agent.title, a.agent.kind === 'orchestrator' ? 24 : 18), a.team);
+      const bob = this.config.reducedMotion ? 0 : Math.round(Math.sin(now / 320 + a.born));
+      if (icon) drawBubble(p, Math.round(a.look.x) - 6, Math.round(a.look.y) - head - 15 + bob, icon, now);
+      // the focused team always shows its names; otherwise only orchestrators do, so a busy floor stays readable
+      const named = a.agent.sessionId === focus?.agent.sessionId || (a.agent.kind === 'orchestrator' && this.config.names);
+      if (!named) continue;
+      const tag = label(clip(this.config.overrides[a.id]?.nickname ?? a.agent.title, a.agent.kind === 'orchestrator' ? 24 : 18), a.team);
       const x = Math.round(Math.min(W - tag.width - 1, Math.max(1, a.look.x - tag.width / 2)));
       let y = Math.round(a.look.y) + 3;
       // ponytail: greedy downward nudge, enough for a handful of tags
@@ -300,10 +334,9 @@ export class Actors {
 
   private spawn(agent: AgentView, now: number): Actor {
     const parent = agent.parentId ? this.actors.get(agent.parentId) : undefined;
-    const seed = hash(agent.id);
-    const species = pickSpecies(this.roster, seed, parent?.species, this.mode) ?? this.roster[0]!;
+    const [species, shiny] = this.choose(agent, parent?.species);
     const door = this.scene.pieces.find((p) => p.name === 'Door')?.slots[0] ?? { x: W / 2, y: 40, face: DIR.down };
-    const entry = this.first ? 'instant' : parent ? this.effect : 'door';
+    const entry = this.first ? 'instant' : parent ? (this.config.reducedMotion ? 'none' : this.config.spawnEffect) : 'door';
     const from = parent ? { x: parent.x, y: parent.y } : { x: door.x, y: door.y };
     let at = from;
     if (parent && entry === 'split') at = this.walkable(from.x + (from.x < W / 2 ? 14 : -14), from.y + 4) ?? from;
@@ -312,7 +345,7 @@ export class Actors {
       id: agent.id,
       agent,
       species,
-      shiny: species.shiny && (seed >>> 9) % SHINY_ONE_IN === 0,
+      shiny,
       team: parent?.team ?? TEAM[hash(agent.sessionId) % TEAM.length]!,
       x: at.x,
       y: at.y,
@@ -332,6 +365,22 @@ export class Actors {
     return actor;
   }
 
+  /** Override first, then the species set for the agent type, then the automatic pick. */
+  private choose(agent: AgentView, parent?: Species): [Species, boolean] {
+    const seed = hash(agent.id);
+    const usable = (s?: Species) => (s?.sprite ? s : undefined);
+    const own = this.config.overrides[agent.id];
+    const typed = this.config.typeSpecies[agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? '')];
+    const species =
+      usable(own?.species === undefined ? undefined : findSpecies(this.roster, own.species)) ??
+      usable(typed === undefined ? undefined : findSpecies(this.roster, typed)) ??
+      pickSpecies(this.roster, seed, parent, this.config.speciesMode) ??
+      this.roster[0]!;
+    const rate = this.config.shinyRate;
+    const shiny = own?.shiny ?? (rate > 0 && (seed >>> 9) % rate === 0);
+    return [species, shiny && species.shiny];
+  }
+
   private retarget(actor: Actor, now: number): void {
     const activity = actor.agent.activity;
     if (activity === actor.activity) return;
@@ -349,7 +398,7 @@ export class Actors {
 
   private finish(actor: Actor, now: number): void {
     const parent = actor.agent.parentId ? this.actors.get(actor.agent.parentId) : undefined;
-    this.leave(actor, now, parent && !parent.leaving ? 'recall' : 'done');
+    this.leave(actor, now, parent && !parent.leaving && !this.config.reducedMotion ? 'recall' : 'done');
     const cheer = this.firstAnim(actor, CHEER);
     if (cheer) actor.action = { name: cheer, start: now };
   }
@@ -405,7 +454,7 @@ export class Actors {
 
   private behave(actor: Actor, now: number): void {
     const activity = actor.agent.activity;
-    if (activity === 'idle' && now > actor.wanderAt) {
+    if (activity === 'idle' && !this.config.reducedMotion && now > actor.wanderAt) {
       this.go(actor, this.wanderSpot(), now);
       return;
     }
@@ -555,6 +604,7 @@ export class Actors {
   // ------------------------------------------------------------ effects
 
   private burst(x: number, y: number, n: number, colors: readonly string[], now: number): void {
+    if (this.config.reducedMotion) return;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
       const v = 18 + Math.random() * 26;
@@ -600,6 +650,19 @@ export class Actors {
     }
   }
 
+  /** Dashed ring under the selected Pokémon, turning slowly. */
+  private drawRing(p: Pix, actor: Actor, rx: number, ry: number, now: number): void {
+    const cx = Math.round(actor.look.x);
+    const cy = Math.round(actor.look.y);
+    const n = Math.round((rx + ry) * 3);
+    const phase = this.config.reducedMotion ? 0 : Math.floor(now / 90);
+    for (let i = 0; i < n; i++) {
+      if ((i + phase) % 6 >= 4) continue;
+      const a = (i / n) * Math.PI * 2;
+      p.px(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), actor.team);
+    }
+  }
+
   private drawLinks(p: Pix, actor: Actor): void {
     for (const a of this.actors.values()) {
       if (a.agent.sessionId !== actor.agent.sessionId || !a.agent.parentId) continue;
@@ -613,9 +676,10 @@ export class Actors {
 
   private drawCard(p: Pix, actor: Actor): void {
     const { agent, species } = actor;
+    const nickname = this.config.overrides[actor.id]?.nickname;
     const detail = agent.detail ? `: ${clip(agent.detail, 26)}` : '';
     const lines: [string, string][] = [
-      [`${species.name}${actor.shiny ? ' (shiny)' : ''} · ${agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? 'sub-agent')}`, actor.team],
+      [`${this.speciesName(species)}${actor.shiny ? ' (shiny)' : ''}${nickname ? ` "${nickname}"` : ''} · ${agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? 'sub-agent')}`, actor.team],
       [clip(agent.title, 34), C.pa3],
       [`${agent.maybeWaiting ? 'Waiting for approval?' : ACTIVITY_LABEL[agent.activity]}${detail}`, C.y4],
       [`Sprite: ${clip((actor.shiny && species.shinyCredit) || species.credit || 'PMD Sprite Collab', 30)}`, C.t2],

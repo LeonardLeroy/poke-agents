@@ -16,17 +16,22 @@ export class Lab {
   readonly canvas = document.createElement('canvas');
   /** Forces the lab clock to this hour (fractional), for previews. */
   hour?: number;
+  /** A Pokémon (its agent id) or the empty floor was clicked. */
+  onSelect?: (id?: string) => void;
+  readonly actors: Actors;
   private readonly ctx = this.canvas.getContext('2d')!;
   private readonly world: HTMLCanvasElement;
   private readonly pix: Pix;
   private readonly scene = new Scene();
-  private readonly actors: Actors;
+  private timeOfDay: ViewConfig['timeOfDay'] = 'clock';
+  /** The camera keeps the selected Pokémon in the middle. */
+  private follow = false;
   private scale = 1;
   private ox = 0;
   private oy = 0;
   private fit = true;
   private hover?: Piece;
-  private drag?: { x: number; y: number; ox: number; oy: number };
+  private drag?: { x: number; y: number; ox: number; oy: number; moved: boolean };
   private last = 0;
 
   constructor(stage: HTMLElement, bank: SpriteBank, roster: Species[]) {
@@ -34,7 +39,7 @@ export class Lab {
     const [world, wctx] = makeCanvas(W, H);
     this.world = world;
     this.pix = new Pix(wctx);
-    stage.append(this.canvas);
+    stage.append(this.canvas, this.toolbar());
     new ResizeObserver(() => this.resize()).observe(this.canvas);
     this.bindInput();
     requestAnimationFrame(this.frame);
@@ -45,12 +50,21 @@ export class Lab {
   }
 
   configure(config: ViewConfig): void {
-    this.actors.effect = config.spawnEffect;
+    this.actors.configure(config, performance.now());
+    this.timeOfDay = config.timeOfDay;
+  }
+
+  /** Selects an agent and follows its Pokémon, zooming in one step from the fitted view. */
+  select(id?: string): void {
+    this.actors.selected = id;
+    this.follow = id !== undefined;
+    if (id !== undefined && this.fit) this.zoomBy(1);
   }
 
   private clock(): Date {
     const date = new Date();
-    if (this.hour !== undefined) date.setHours(Math.floor(this.hour), Math.round((this.hour % 1) * 60));
+    const hour = this.hour ?? (this.timeOfDay === 'day' ? 12 : this.timeOfDay === 'night' ? 22 : undefined);
+    if (hour !== undefined) date.setHours(Math.floor(hour), Math.round((hour % 1) * 60));
     return date;
   }
 
@@ -70,7 +84,7 @@ export class Lab {
     p.ctx.drawImage(this.scene.background, 0, 0);
     this.scene.drawWall(p, t, date, dark, busy);
     this.scene.drawFloor(p, t, busy);
-    this.actors.drawShadows(p);
+    this.actors.drawShadows(p, t);
     // furniture and actors interleaved by their bottom edge
     const pieces = this.scene.sorted;
     const actors = this.actors.sorted();
@@ -84,6 +98,7 @@ export class Lab {
     this.actors.drawOverlay(p, t);
     if (this.hover && !this.actors.hover) this.drawHover(this.hover);
 
+    if (this.follow) this.track();
     const { ctx, canvas } = this;
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = C.ink;
@@ -113,6 +128,54 @@ export class Lab {
     if (this.fit) this.fitView();
     else this.clampView();
     this.render(performance.now());
+  }
+
+  /** Eases the view toward the selected Pokémon. */
+  private track(): void {
+    const id = this.actors.selected;
+    const at = id === undefined ? undefined : this.actors.position(id);
+    if (!at || this.fit) return;
+    const k = this.actors.config.reducedMotion ? 1 : 0.2;
+    this.ox += (this.canvas.width / 2 - at.x * this.scale - this.ox) * k;
+    this.oy += (this.canvas.height / 2 - at.y * this.scale - this.oy) * k;
+    this.clampView();
+  }
+
+  /** Zooms one integer step around a canvas point (device pixels), the center by default. */
+  private zoomBy(delta: number, mx = this.canvas.width / 2, my = this.canvas.height / 2): void {
+    const next = clamp(this.scale + delta, 1, MAX_SCALE);
+    if (next === this.scale) return;
+    const wx = (mx - this.ox) / this.scale;
+    const wy = (my - this.oy) / this.scale;
+    this.scale = next;
+    this.ox = Math.round(mx - wx * next);
+    this.oy = Math.round(my - wy * next);
+    this.fit = false;
+    this.clampView();
+  }
+
+  private refit(): void {
+    this.fit = true;
+    this.fitView();
+  }
+
+  private toolbar(): HTMLElement {
+    const bar = document.createElement('div');
+    bar.className = 'tools';
+    const tools: [string, string, () => void][] = [
+      ['−', 'Zoom out', () => this.zoomBy(-1)],
+      ['+', 'Zoom in', () => this.zoomBy(1)],
+      ['⤢', 'Fit the lab (double-click)', () => this.refit()],
+    ];
+    for (const [text, title, run] of tools) {
+      const button = document.createElement('button');
+      button.textContent = text;
+      button.title = title;
+      button.setAttribute('aria-label', title);
+      button.addEventListener('click', run);
+      bar.append(button);
+    }
+    return bar;
   }
 
   /** Largest integer scale that shows at least 90% of the world in both directions. */
@@ -148,29 +211,23 @@ export class Lab {
       'wheel',
       (e) => {
         e.preventDefault();
-        const next = clamp(this.scale + (e.deltaY < 0 ? 1 : -1), 1, MAX_SCALE);
-        if (next === this.scale) return;
         const r = this.ratio();
-        const mx = e.offsetX * r;
-        const my = e.offsetY * r;
-        const wx = (mx - this.ox) / this.scale;
-        const wy = (my - this.oy) / this.scale;
-        this.scale = next;
-        this.ox = Math.round(mx - wx * next);
-        this.oy = Math.round(my - wy * next);
-        this.fit = false;
-        this.clampView();
+        this.zoomBy(e.deltaY < 0 ? 1 : -1, e.offsetX * r, e.offsetY * r);
       },
       { passive: false },
     );
     c.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      this.drag = { x: e.clientX, y: e.clientY, ox: this.ox, oy: this.oy };
+      this.drag = { x: e.clientX, y: e.clientY, ox: this.ox, oy: this.oy, moved: false };
       c.setPointerCapture(e.pointerId);
       c.classList.add('dragging');
     });
     c.addEventListener('pointermove', (e) => {
       if (this.drag) {
+        // a few pixels of jitter still count as a click
+        if (!this.drag.moved && Math.hypot(e.clientX - this.drag.x, e.clientY - this.drag.y) < 4) return;
+        this.drag.moved = true;
+        this.follow = false;
         const r = this.ratio();
         this.ox = this.drag.ox + (e.clientX - this.drag.x) * r;
         this.oy = this.drag.oy + (e.clientY - this.drag.y) * r;
@@ -186,15 +243,18 @@ export class Lab {
       this.drag = undefined;
       c.classList.remove('dragging');
     };
-    c.addEventListener('pointerup', end);
+    c.addEventListener('pointerup', (e) => {
+      const click = this.drag !== undefined && !this.drag.moved;
+      end();
+      if (!click) return;
+      const [x, y] = this.toWorld(e);
+      this.onSelect?.(this.actors.actorAt(x, y)?.id);
+    });
     c.addEventListener('pointercancel', end);
     c.addEventListener('pointerleave', () => {
       this.hover = undefined;
       this.actors.hover = undefined;
     });
-    c.addEventListener('dblclick', () => {
-      this.fit = true;
-      this.fitView();
-    });
+    c.addEventListener('dblclick', () => this.refit());
   }
 }
