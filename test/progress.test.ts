@@ -33,6 +33,13 @@ test('pokémon evolve at levels 6 and 12 and never go back', () => {
   assert.deepEqual([1, 6, 12].map((level) => evolve(25, level)), [25, 26, 26], 'stages without sprite are skipped');
 });
 
+test('babies only rank in the growth of a baby', () => {
+  const family = [sp(172, 10, 0, { baby: true }), sp(25, 10, 1), sp(26, 10, 2)];
+  const grow = (id: number, level: number) => evolveTo(family, family.find((s) => s.id === id)!, level, 0).id;
+  assert.deepEqual([1, 6, 12].map((level) => grow(25, level)), [25, 26, 26], 'a Pikachu does not wait for a Pichu stage');
+  assert.deepEqual([1, 6, 12].map((level) => grow(172, level)), [172, 25, 26]);
+});
+
 test('branched evolutions are picked by seed', () => {
   assert.deepEqual([0, 1, 2, 3].map((seed) => evolve(133, 6, seed)), [134, 135, 136, 134]);
   assert.equal(evolve(133, 30, 1), 135);

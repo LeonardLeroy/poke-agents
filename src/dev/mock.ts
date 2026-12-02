@@ -41,8 +41,8 @@ function script(store: AgentStore): Step[] {
     return id;
   };
   const end = (agent: string, s: number, text: string) => at(s, (t) => feed(agent, textLine(text, t)));
-  const spawn = (s: number, until: number, type: string, description: string, body: (sub: string) => void) =>
-    body(`${MAIN}/${tool(MAIN, s, until - s, 'Agent', { description, subagent_type: type, prompt: description })}`);
+  const spawn = (s: number, until: number, type: string, description: string, body: (sub: string) => void, from = MAIN) =>
+    body(`${MAIN}/${tool(from, s, until - s, 'Agent', { description, subagent_type: type, prompt: description })}`);
   const todos = (items: [string, string][]) => ({ todos: items.map(([content, status]) => ({ content, status })) });
 
   at(0, (t) => {
@@ -55,9 +55,14 @@ function script(store: AgentStore): Step[] {
   spawn(8.5, 31, 'Explore', 'Map the auth module', (sub) => {
     tool(sub, 9.5, 1.5, 'Glob', { pattern: 'src/**/*.ts' });
     tool(sub, 11.5, 2, 'Read', { file_path: '/work/app/src/auth/index.ts' });
-    tool(sub, 14, 2, 'Read', { file_path: '/work/app/src/auth/tokens.ts' });
-    tool(sub, 16.5, 2, 'Grep', { pattern: 'refreshToken' });
-    tool(sub, 19, 3, 'Read', { file_path: '/work/app/src/http/client.ts' });
+    // a sub-agent of a sub-agent, spawned while its parent waits
+    spawn(14, 24, 'Explore', 'Trace token refresh', (nested) => {
+      tool(nested, 15, 2, 'Grep', { pattern: 'refreshToken' });
+      tool(nested, 17.5, 2, 'Read', { file_path: '/work/app/src/auth/tokens.ts' });
+      tool(nested, 20, 3, 'Read', { file_path: '/work/app/src/http/client.ts' });
+      end(nested, 23.5, 'Tokens refresh in the HTTP client.');
+    }, sub);
+    tool(sub, 25, 2, 'Read', { file_path: '/work/app/src/auth/session.ts' });
     end(sub, 29.5, 'Session and token modules mapped.');
   });
   spawn(9, 27, 'general-purpose', 'Research provider docs', (sub) => {

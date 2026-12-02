@@ -56,8 +56,22 @@ test('generations limit the automatic picks', () => {
   assert.deepEqual(ids(ofGenerations(pikachus, [])), [25, 26, 172]);
   assert.deepEqual(ids(ofGenerations(pikachus, [1])), [25, 26]);
   assert.deepEqual(ids(ofGenerations(pikachus, [3])), [25, 26, 172], 'a generation missing from the roster limits nothing');
-  assert.equal(pickSpecies(pikachus, 7, undefined, 'family', true)?.id, 172, 'evolving families start at their baby');
-  assert.equal(pickSpecies(ofGenerations(pikachus, [1]), 7, undefined, 'family', true)?.id, 25, 'unless its generation is left out');
+});
+
+test('babies are kept for sub-agents of sub-agents', () => {
+  const pichu = sp(172, 10, 0, { baby: true });
+  const pikachu = sp(25, 10, 1);
+  const raichu = sp(26, 10, 2);
+  const family = [pichu, pikachu, raichu];
+  for (let seed = 1; seed < 200; seed++) {
+    assert.notEqual(pickSpecies(family, seed, undefined, 'family', true)?.id, 172, 'orchestrators never start as a baby');
+    assert.notEqual(pickSpecies(family, seed, pikachu, 'random')?.id, 172, 'nor do direct sub-agents');
+  }
+  assert.equal(pickSpecies(family, 7, raichu)?.id, 25, 'direct sub-agents step down one stage');
+  assert.equal(pickSpecies(family, 7, pikachu)?.id, 25, 'but not to the baby');
+  assert.equal(pickSpecies(family, 7, raichu, 'family', false, true)?.id, 172, 'sub-agents of sub-agents get the baby');
+  assert.equal(pickSpecies(family, 7, pikachu, 'family', false, true)?.id, 172);
+  assert.equal(pickSpecies(roster, 7, roster[2], 'family', false, true)?.id, 1, 'or the first stage of a family without one');
 });
 
 test('species are found by number or by name in either language', () => {
