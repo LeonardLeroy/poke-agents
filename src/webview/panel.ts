@@ -1,4 +1,6 @@
+import type { Species } from '../core/species.ts';
 import type { Activity, AgentView } from '../shared/protocol.ts';
+import { drawFrame, type SpriteSet } from './sprites.ts';
 
 export const ACTIVITY_LABEL: Record<Activity, string> = {
   idle: 'Idle',
@@ -16,12 +18,42 @@ export const ACTIVITY_LABEL: Record<Activity, string> = {
   done: 'Done',
 };
 
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
+export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
   if (text !== undefined) node.textContent = text;
   return node;
 };
+
+export function typeChips(species: Species): HTMLElement {
+  const box = el('span', 'types');
+  for (const t of species.types) box.append(el('span', `type t-${t}`, t));
+  return box;
+}
+
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+const count = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(n));
+
+function ago(ms: number): string {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 60) return `${s} s`;
+  if (s < 3600) return `${Math.floor(s / 60)} min`;
+  return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
+}
+
+function button(text: string, action: string, title = text, disabled = false): HTMLButtonElement {
+  const b = el('button', 'btn', text);
+  b.dataset.action = action;
+  b.title = title;
+  b.disabled = disabled;
+  return b;
+}
+
+function section(title: string, ...body: HTMLElement[]): HTMLElement {
+  const box = el('div', 'section');
+  box.append(el('h3', undefined, title), ...body);
+  return box;
+}
 
 /** Children grouped under their parent, roots first. */
 export function tree(agents: AgentView[]): { agent: AgentView; level: number }[] {
@@ -42,21 +74,190 @@ export function tree(agents: AgentView[]): { agent: AgentView; level: number }[]
   return out;
 }
 
-/** Side panel listing every agent with its activity. */
+export interface Pokemon {
+  species: Species;
+  shiny: boolean;
+  set: SpriteSet;
+  nickname?: string;
+}
+
+export interface PanelHooks {
+  select(id?: string): void;
+  open(path: string): void;
+  pick(agent: AgentView): void;
+  rename(agent: AgentView): void;
+  shiny(agent: AgentView, on: boolean): void;
+  reset(agent: AgentView): void;
+  /** The agent's Pokémon while it is in the lab. */
+  describe(id: string): Pokemon | undefined;
+  speciesName(s: Species): string;
+}
+
+/** Side panel: the team tree, then the details of the selected agent. */
 export class TeamPanel {
   readonly el = el('aside', 'team');
+  private agents: AgentView[] = [];
+  private now = Date.now();
+  private selected?: string;
+  private readonly hooks: PanelHooks;
+  private readonly portrait = el('canvas', 'portrait');
+  private drawn = 0;
 
-  update(agents: AgentView[]): void {
-    const rows = tree(agents).map(({ agent, level }) => {
-      const row = el('div', `row act-${agent.activity}`);
-      row.style.paddingLeft = `${8 + level * 14}px`;
-      const top = el('div', 'row-top');
-      top.append(el('span', 'name', agent.title), el('span', 'badge', agent.maybeWaiting ? 'Waiting?' : ACTIVITY_LABEL[agent.activity]));
-      row.append(top);
-      if (agent.detail) row.append(el('div', 'detail', `${agent.tool}: ${agent.detail}`));
-      return row;
+  constructor(hooks: PanelHooks) {
+    this.hooks = hooks;
+    this.portrait.width = 56;
+    this.portrait.height = 56;
+    // rows are rebuilt twice a second, so act on press rather than on a click that could lose its target
+    this.el.addEventListener('pointerdown', (e) => {
+      if (e.button === 0) this.press(e);
     });
-    if (!rows.length) rows.push(el('div', 'empty', 'No active agent session. Start an agent in this workspace and it will show up here.'));
-    this.el.replaceChildren(el('h2', undefined, 'Team'), ...rows);
+    this.el.addEventListener('click', (e) => {
+      if (e.detail === 0) this.press(e); // keyboard activation
+    });
+    requestAnimationFrame(this.animate);
   }
+
+  update(agents: AgentView[], now = Date.now()): void {
+    this.agents = agents;
+    this.now = now;
+    this.render();
+  }
+
+  select(id?: string): void {
+    this.selected = id;
+    this.render();
+  }
+
+  /** Re-reads species and nicknames after a settings change. */
+  refresh(): void {
+    this.render();
+  }
+
+  private press(e: Event): void {
+    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action],[data-id],[data-path]');
+    if (!target || (target instanceof HTMLButtonElement && target.disabled)) return;
+    const { action, id, path } = target.dataset;
+    if (path) return this.hooks.open(path);
+    if (id) return this.hooks.select(id === this.selected ? undefined : id);
+    const agent = this.agents.find((a) => a.id === this.selected);
+    if (action === 'close' || !agent) return this.hooks.select(undefined);
+    if (action === 'pick') this.hooks.pick(agent);
+    else if (action === 'rename') this.hooks.rename(agent);
+    else if (action === 'shiny') this.hooks.shiny(agent, !this.hooks.describe(agent.id)?.shiny);
+    else if (action === 'reset') this.hooks.reset(agent);
+  }
+
+  private render(): void {
+    const rows = tree(this.agents).map(({ agent, level }) => this.row(agent, level));
+    if (!rows.length) rows.push(el('div', 'empty', 'No active agent session. Start an agent in this workspace and it will show up here.'));
+    const scroll = this.el.scrollTop;
+    this.el.replaceChildren(el('h2', undefined, 'Team'), ...rows, ...this.details());
+    this.el.scrollTop = scroll;
+  }
+
+  private row(agent: AgentView, level: number): HTMLElement {
+    const mon = this.hooks.describe(agent.id);
+    const row = el('div', `row act-${agent.activity}${agent.id === this.selected ? ' selected' : ''}`);
+    row.dataset.id = agent.id;
+    row.style.paddingLeft = `${8 + level * 14}px`;
+    const top = el('div', 'row-top');
+    top.append(el('span', 'name', mon?.nickname ?? agent.title), el('span', 'badge', agent.maybeWaiting ? 'Waiting?' : ACTIVITY_LABEL[agent.activity]));
+    row.append(top);
+    const line = [mon && `${this.hooks.speciesName(mon.species)}${mon.shiny ? ' ★' : ''}`, agent.detail && `${agent.tool}: ${agent.detail}`].filter(Boolean).join(' · ');
+    if (line) row.append(el('div', 'detail', line));
+    return row;
+  }
+
+  private details(): HTMLElement[] {
+    const agent = this.agents.find((a) => a.id === this.selected);
+    if (!agent) return [];
+    const mon = this.hooks.describe(agent.id);
+    const card = el('section', 'card');
+
+    const who = el('div', 'who');
+    who.append(el('div', 'title', mon ? `${mon.nickname ?? this.hooks.speciesName(mon.species)}${mon.shiny ? ' ★' : ''}` : agent.title));
+    if (mon) {
+      const sub = el('div', 'sub', `#${String(mon.species.id).padStart(3, '0')} ${this.hooks.speciesName(mon.species)} `);
+      sub.append(typeChips(mon.species));
+      who.append(sub);
+    }
+    const kind = agent.kind === 'orchestrator' ? 'Orchestrator' : (agent.agentType ?? 'Sub-agent');
+    who.append(el('div', 'sub', [kind, agent.model, agent.branch && `branch ${agent.branch}`].filter(Boolean).join(' · ')));
+    const head = el('div', 'card-head');
+    head.append(this.portrait, who, button('×', 'close', 'Close the details'));
+    card.append(head);
+
+    if (mon) {
+      const actions = el('div', 'actions');
+      actions.append(
+        button('Change Pokémon…', 'pick', 'Pick any species for this agent'),
+        button(mon.shiny ? '★ Shiny' : '☆ Shiny', 'shiny', mon.species.shiny ? 'Toggle the shiny colors' : 'This species has no shiny sprite yet', !mon.species.shiny),
+        button('Nickname…', 'rename'),
+        button('Reset', 'reset', 'Back to the automatic Pokémon'),
+      );
+      card.append(actions);
+    }
+
+    const status = agent.maybeWaiting ? 'Waiting for approval?' : ACTIVITY_LABEL[agent.activity];
+    card.append(section('Now', el('div', 'now', agent.detail ? `${status} · ${agent.tool}: ${agent.detail}` : status)));
+    if (agent.task) card.append(section('Task', el('p', 'task', clip(agent.task, 400))));
+
+    if (agent.todos.length) {
+      const list = el('ul', 'todos');
+      for (const todo of agent.todos) {
+        const item = el('li', `todo ${todo.status}`, `${todo.status === 'completed' ? '✓' : todo.status === 'in_progress' ? '▸' : '·'} ${todo.text}`);
+        list.append(item);
+      }
+      const done = agent.todos.filter((t) => t.status === 'completed').length;
+      card.append(section(`Todos ${done}/${agent.todos.length}`, list));
+    }
+
+    if (agent.files.length) {
+      const list = el('ul', 'files');
+      for (const file of [...agent.files].sort((a, b) => b.t - a.t).slice(0, 10)) {
+        const name = file.path.split(/[\\/]/).pop() ?? file.path;
+        const item = el('li', 'file');
+        item.dataset.path = file.path;
+        item.title = `Open ${file.path}`;
+        item.append(el('span', file.write ? 'mark write' : 'mark', file.write ? '✎' : '◦'), el('span', undefined, name), el('span', 'dim', ` ${clip(file.path.slice(0, -name.length), 40)}`));
+        list.append(item);
+      }
+      card.append(section('Files', list));
+    }
+
+    if (agent.history.length) {
+      const list = el('ul', 'history');
+      for (const action of agent.history.slice(-8).reverse()) {
+        const item = el('li', action.error ? 'error' : undefined);
+        item.append(el('span', undefined, clip(`${action.tool} ${action.detail}`.trim(), 34)), el('span', 'dim', action.ms === undefined ? '…' : `${(action.ms / 1000).toFixed(1)} s`));
+        list.append(item);
+      }
+      card.append(section('Recent', list));
+    }
+
+    const stats = el('dl', 'stats');
+    const stat = (k: string, v: string) => stats.append(el('dt', undefined, k), el('dd', undefined, v));
+    stat('Tokens', `${count(agent.tokens.output)} out · ${count(agent.tokens.context)} context`);
+    stat('Tools', `${agent.toolCount} calls · ${agent.errorCount} errors`);
+    stat('Started', `${ago(this.now - agent.startedAt)} ago`);
+    stat('Last event', `${ago(this.now - agent.lastEventAt)} ago`);
+    if (agent.cwd) stat('Folder', agent.cwd);
+    card.append(section('Stats', stats));
+
+    if (mon) {
+      const credit = (mon.shiny && mon.species.shinyCredit) || mon.species.credit || 'unknown artist';
+      card.append(el('div', 'credit', `Sprite by ${credit} · PMD Sprite Collab · CC BY-NC 4.0`));
+    }
+    return [card];
+  }
+
+  private readonly animate = (t: number): void => {
+    requestAnimationFrame(this.animate);
+    if (!this.selected || !this.portrait.isConnected || t - this.drawn < 60) return;
+    this.drawn = t;
+    const g = this.portrait.getContext('2d')!;
+    g.clearRect(0, 0, this.portrait.width, this.portrait.height);
+    const mon = this.hooks.describe(this.selected);
+    if (mon) drawFrame(g, mon.set, ['Idle', 'Walk'], t, 0, 8);
+  };
 }

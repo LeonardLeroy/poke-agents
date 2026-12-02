@@ -1,27 +1,67 @@
 import './style.css';
 import pokedex from '../../data/pokedex.json';
 import type { Species } from '../core/species.ts';
+import { DEFAULT_CONFIG, type Override, type ViewConfig } from '../shared/protocol.ts';
 import { connect } from './host.ts';
 import { Lab } from './lab.ts';
 import { TeamPanel } from './panel.ts';
+import { SpeciesPicker } from './picker.ts';
 import { SpriteBank } from './sprites.ts';
 
+const roster = pokedex.species as Species[];
 const host = connect();
 const bank = new SpriteBank((key) => host.post({ type: 'sprite', key }));
 const app = document.getElementById('app')!;
 const stage = document.createElement('main');
-const panel = new TeamPanel();
-app.append(stage, panel.el);
-const lab = new Lab(stage, bank, pokedex.species as Species[]);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let config: ViewConfig = DEFAULT_CONFIG;
+
+const lab = new Lab(stage, bank, roster);
+const name = (s: Species) => lab.actors.speciesName(s);
+const picker = new SpeciesPicker(roster, bank, name);
+/** Merges a change into the agent's saved choices; undefined fields are dropped by the host. */
+const override = (id: string, change: Override) => host.post({ type: 'override', id, override: { ...config.overrides[id], ...change } });
+
+const panel = new TeamPanel({
+  select,
+  open: (path) => host.post({ type: 'open', path }),
+  pick: (agent) => {
+    const mon = lab.actors.info(agent.id);
+    if (mon) picker.open({ title: agent.title, current: mon.species, shiny: mon.shiny, apply: (species, shiny) => override(agent.id, { species, shiny }) });
+  },
+  rename: (agent) => host.post({ type: 'rename', id: agent.id, title: agent.title }),
+  shiny: (agent, on) => override(agent.id, { shiny: on }),
+  reset: (agent) => host.post({ type: 'override', id: agent.id }),
+  describe: (id) => lab.actors.info(id),
+  speciesName: name,
+});
+
+function select(id?: string): void {
+  lab.select(id);
+  panel.select(id);
+}
+
+function configure(next: ViewConfig): void {
+  config = next;
+  lab.configure({ ...next, reducedMotion: next.reducedMotion || reducedMotion.matches });
+  panel.refresh();
+}
+
+lab.onSelect = select;
+app.append(stage, panel.el, picker.el);
 const hour = new URLSearchParams(location.search).get('hour');
 if (hour !== null && Number.isFinite(Number(hour))) lab.hour = Number(hour);
+reducedMotion.addEventListener('change', () => configure(config));
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') select(undefined);
+});
 
 host.listen((m) => {
   if (m.type === 'agents') {
-    panel.update(m.agents);
     lab.update(m.agents);
+    panel.update(m.agents, m.now);
   } else if (m.type === 'sprite') bank.receive(m);
-  else if (m.type === 'config') lab.configure(m.config);
+  else if (m.type === 'config') configure(m.config);
 });
 panel.update([]);
 host.post({ type: 'ready' });
