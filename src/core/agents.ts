@@ -1,0 +1,265 @@
+import type { Action, Activity, AgentView, FileTouch, Todo } from '../shared/protocol.ts';
+import { activityOf, detailOf, isSpawnTool, mayAskPermission, todoList } from './activity.ts';
+import { cleanText, type TranscriptEvent } from './transcript.ts';
+
+/** A pending tool older than this, with no other activity, may be a permission prompt. */
+export const WAIT_MS = 6_000;
+/** Idle for this long after a turn: the Pokémon falls asleep. */
+export const SLEEP_MS = 5 * 60_000;
+/** No event for this long and no explicit turn end: treat as idle (interrupted, crashed). */
+export const STALL_MS = 90_000;
+/** Finished sub-agents stay visible this long so the recall animation can play. */
+export const LINGER_MS = 8_000;
+/** Sub-agents without completion signal are considered done after this much silence. */
+export const ORPHAN_MS = 10 * 60_000;
+
+export interface SubagentMeta {
+  agentType?: string;
+  description?: string;
+  toolUseId?: string;
+  spawnDepth?: number;
+  finished?: boolean;
+}
+
+interface Pending {
+  name: string;
+  t: number;
+  action: Action;
+}
+
+interface Agent extends Omit<AgentView, 'activity' | 'maybeWaiting' | 'tool' | 'detail'> {
+  pending: Map<string, Pending>;
+  turnEnded: boolean;
+  lastUsageId?: string;
+  background: boolean;
+  promptSeen: boolean;
+}
+
+const MAX_HISTORY = 25;
+const MAX_FILES = 15;
+
+const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+
+function todoStatus(s: unknown): Todo['status'] {
+  return s === 'completed' || s === 'in_progress' ? s : 'pending';
+}
+
+export class AgentStore {
+  private readonly agents = new Map<string, Agent>();
+  /** Spawning tool id to the id of the agent that issued it. */
+  private readonly spawners = new Map<string, string>();
+
+  private create(id: string, sessionId: string, t: number, patch: Partial<Agent>): Agent {
+    const a: Agent = {
+      id,
+      sessionId,
+      depth: 0,
+      kind: 'orchestrator',
+      title: `Session ${sessionId.slice(0, 8)}`,
+      todos: [],
+      files: [],
+      history: [],
+      tokens: { output: 0, context: 0 },
+      startedAt: t,
+      lastEventAt: t,
+      toolCount: 0,
+      errorCount: 0,
+      pending: new Map(),
+      turnEnded: false,
+      background: false,
+      promptSeen: false,
+      ...patch,
+    };
+    this.agents.set(id, a);
+    return a;
+  }
+
+  ensureSession(sessionId: string, t = Date.now()): string {
+    if (!this.agents.has(sessionId)) this.create(sessionId, sessionId, t, {});
+    return sessionId;
+  }
+
+  /** Registers a sub-agent transcript found on disk and returns its agent id. */
+  ensureSubagent(sessionId: string, fileAgentId: string, meta: SubagentMeta, t = Date.now()): string {
+    const id = `${sessionId}/${meta.toolUseId ?? fileAgentId}`;
+    let a = this.agents.get(id);
+    if (!a) {
+      const parentId = (meta.toolUseId && this.spawners.get(meta.toolUseId)) || this.ensureSession(sessionId, t);
+      const parent = this.agents.get(parentId);
+      a = this.create(id, sessionId, t, {
+        kind: 'subagent',
+        parentId,
+        depth: meta.spawnDepth ?? (parent?.depth ?? 0) + 1,
+        title: meta.description || meta.agentType || 'Sub-agent',
+      });
+    }
+    if (meta.agentType) a.agentType = meta.agentType;
+    if (meta.spawnDepth) a.depth = meta.spawnDepth;
+    if (meta.finished && a.doneAt === undefined) a.doneAt = Math.max(t, a.lastEventAt);
+    return id;
+  }
+
+  apply(agentId: string, events: TranscriptEvent[]): void {
+    const a = this.agents.get(agentId);
+    if (!a) return;
+    for (const e of events) this.applyOne(a, e);
+  }
+
+  private applyOne(a: Agent, e: TranscriptEvent): void {
+    if ('t' in e && e.t) {
+      a.lastEventAt = Math.max(a.lastEventAt, e.t);
+      a.startedAt = Math.min(a.startedAt, e.t);
+    }
+    switch (e.kind) {
+      case 'title':
+        if (a.kind === 'orchestrator' && e.title.trim()) a.title = clip(e.title.trim(), 60);
+        return;
+      case 'context':
+        if (e.cwd) a.cwd = e.cwd;
+        if (e.branch) a.branch = e.branch;
+        return;
+      case 'prompt':
+        a.turnEnded = false;
+        if (a.kind === 'orchestrator') a.task = clip(e.text, 240);
+        else if (!a.task) a.task = clip(e.text, 240);
+        if (!a.promptSeen && a.kind === 'orchestrator' && a.title.startsWith('Session ')) a.title = clip(e.text, 48);
+        a.promptSeen = true;
+        return;
+      case 'interrupt':
+        a.pending.clear();
+        a.turnEnded = true;
+        a.turnEndedAt = e.t;
+        return;
+      case 'thinking':
+      case 'text':
+        a.turnEnded = false;
+        return;
+      case 'usage':
+        if (e.model) a.model = e.model;
+        if (e.messageId !== a.lastUsageId) {
+          a.lastUsageId = e.messageId;
+          a.tokens.output += e.output;
+          a.tokens.context = e.context;
+        }
+        return;
+      case 'turnEnd':
+        if (a.pending.size === 0) {
+          a.turnEnded = true;
+          a.turnEndedAt = e.t;
+        }
+        return;
+      case 'tool':
+        this.onTool(a, e);
+        return;
+      case 'result':
+        this.onResult(a, e);
+        return;
+    }
+  }
+
+  private onTool(a: Agent, e: Extract<TranscriptEvent, { kind: 'tool' }>): void {
+    a.turnEnded = false;
+    a.toolCount++;
+    const activity = activityOf(e.name);
+    const action: Action = { tool: e.name, detail: detailOf(e.name, e.input), activity, t: e.t };
+    a.pending.set(e.id, { name: e.name, t: e.t, action });
+    a.history.push(action);
+    if (a.history.length > MAX_HISTORY) a.history.shift();
+
+    const file = e.input.file_path ?? e.input.notebook_path;
+    if (typeof file === 'string' && file) {
+      const touch: FileTouch = { path: file, write: activity === 'writing', t: e.t };
+      const prev = a.files.find((f) => f.path === file);
+      if (prev?.write) touch.write = true;
+      a.files = [touch, ...a.files.filter((f) => f.path !== file)].slice(0, MAX_FILES);
+    }
+
+    const list = todoList(e.input);
+    if (list) {
+      a.todos = list.map((i) => {
+        const item = i as Record<string, unknown>;
+        return { text: clip(cleanText(String(item.content ?? item.activeForm ?? '')), 120), status: todoStatus(item.status) };
+      });
+    }
+
+    if (isSpawnTool(e.name)) {
+      this.spawners.set(e.id, a.id);
+      const prompt = typeof e.input.prompt === 'string' ? cleanText(e.input.prompt) : '';
+      const spawn: Partial<Agent> = {
+        kind: 'subagent',
+        parentId: a.id,
+        depth: a.depth + 1,
+        agentType: typeof e.input.subagent_type === 'string' ? e.input.subagent_type : 'general-purpose',
+        title: clip(action.detail || 'Sub-agent', 60),
+        task: prompt ? clip(prompt, 240) : undefined,
+        background: e.input.run_in_background === true,
+      };
+      const id = `${a.sessionId}/${e.id}`;
+      const known = this.agents.get(id);
+      // The sub-agent file may have been seen before this tool call was parsed: complete it.
+      if (known) Object.assign(known, { ...spawn, agentType: known.agentType ?? spawn.agentType, task: known.task ?? spawn.task });
+      else this.create(id, a.sessionId, e.t, spawn);
+    }
+  }
+
+  private onResult(a: Agent, e: Extract<TranscriptEvent, { kind: 'result' }>): void {
+    const p = a.pending.get(e.id);
+    if (p) {
+      a.pending.delete(e.id);
+      p.action.ms = Math.max(0, e.t - p.t);
+      if (e.error) p.action.error = true;
+    }
+    if (e.error) {
+      a.errorCount++;
+      a.lastErrorAt = e.t;
+    }
+    const child = this.agents.get(`${a.sessionId}/${e.id}`);
+    if (child && !child.background && child.doneAt === undefined) child.doneAt = e.t;
+  }
+
+  removeSession(sessionId: string): void {
+    for (const [id, a] of this.agents) if (a.sessionId === sessionId) this.agents.delete(id);
+    for (const [tool, owner] of this.spawners) if (owner === sessionId || owner.startsWith(sessionId + '/')) this.spawners.delete(tool);
+  }
+
+  sessions(): string[] {
+    return [...this.agents.values()].filter((a) => a.kind === 'orchestrator').map((a) => a.id);
+  }
+
+  snapshot(now = Date.now()): AgentView[] {
+    const out: AgentView[] = [];
+    for (const a of this.agents.values()) {
+      if (a.kind === 'subagent' && a.doneAt === undefined && now - a.lastEventAt > ORPHAN_MS) a.doneAt = a.lastEventAt;
+      if (a.doneAt !== undefined && now - a.doneAt > LINGER_MS) continue;
+      out.push(view(a, now));
+    }
+    return out;
+  }
+}
+
+function view(a: Agent, now: number): AgentView {
+  const { pending, turnEnded, lastUsageId, background, promptSeen, ...rest } = a;
+  let activity: Activity = 'thinking';
+  let maybeWaiting = false;
+  let current: Pending | undefined;
+  for (const p of pending.values()) if (!current || p.t >= current.t) current = p;
+
+  if (a.doneAt !== undefined) activity = 'done';
+  else if (current) {
+    activity = current.action.activity;
+    maybeWaiting = activity !== 'waiting' && mayAskPermission(current.name) && now - current.t > WAIT_MS && now - a.lastEventAt > WAIT_MS;
+  } else if (turnEnded || now - a.lastEventAt > STALL_MS) {
+    activity = now - a.lastEventAt > SLEEP_MS ? 'sleeping' : 'idle';
+  }
+  return {
+    ...rest,
+    activity,
+    maybeWaiting,
+    tool: current?.name,
+    detail: current?.action.detail,
+    todos: [...a.todos],
+    files: [...a.files],
+    history: a.history.map((h) => ({ ...h })),
+    tokens: { ...a.tokens },
+  };
+}
