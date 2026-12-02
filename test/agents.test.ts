@@ -102,6 +102,15 @@ test('sub-agent file seen before the spawning call, nested spawns, background ag
   assert.equal(get(subId, T + 41)?.activity, 'done');
 });
 
+test('agents launched in the background without the input flag wait for their meta to finish', () => {
+  const { store, id, feed, get } = setup();
+  feed(id, toolLine('sp3', 'Agent', { description: 'Review code', prompt: 'Review it' }, T));
+  feed(id, resultLine('sp3', T + 5, false, { toolUseResult: { isAsync: true, status: 'async_launched', agentId: 'f3' } }));
+  assert.notEqual(get('s1/sp3', T + 30)?.activity, 'done', 'the launch confirmation is not the end');
+  store.ensureSubagent('s1', 'f3', { toolUseId: 'sp3', finished: true }, T + 60);
+  assert.equal(get('s1/sp3', T + 61)?.activity, 'done');
+});
+
 test('interruptions end the turn', () => {
   const { id, feed, get } = setup();
   feed(id, toolLine('b1', 'Bash', { command: 'sleep 100' }, T), promptLine('[Request interrupted by user]', T + 5));
