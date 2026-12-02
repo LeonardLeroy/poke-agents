@@ -4,7 +4,8 @@
  * Sprites come straight from Sprite Collab; overrides live in localStorage. Settings come from the URL:
  * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`,
  * `reduced`, `time=day|night`, `lang=fr`, `type=<agent type>:<species>` and `gen=<n>` (both repeatable).
- * `?sheet` overlays the bitmap font and bubble icons for visual checks.
+ * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
+ * seconds in, with every Pokémon already at its spot.
  */
 import { promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';
@@ -208,7 +209,7 @@ window.mockHost = {
     } else console.info('open', m.path);
   },
 };
-restart(Date.now());
+restart(Date.now() - (Number(params.get('at')) || 0) * 1000);
 setInterval(publish, 500);
 
 function sheet(): void {

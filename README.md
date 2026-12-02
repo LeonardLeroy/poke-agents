@@ -97,7 +97,8 @@ npm run package   # build a .vsix
 The browser harness replays a scripted team session through the real parser. URL
 parameters mirror the settings: `effect=ball`, `mode=random`, `shiny=1`, `names=0`,
 `bubbles=0`, `links=0`, `evolution=0`, `reduced`, `time=night`, `lang=fr`,
-`type=Explore:Abra`, `gen=1`, plus `hour=21` to force the clock and `sheet` to show the bitmap font.
+`type=Explore:Abra`, `gen=1`, plus `hour=21` to force the clock, `at=40` to start the session
+40 seconds in and `sheet` to show the bitmap font and icons.
 
 The roster is generated with `node scripts/build-roster.mjs <generation...>` from the
 PokeAPI data and the Sprite Collab tracker. It also rewrites `CREDITS.md`.
