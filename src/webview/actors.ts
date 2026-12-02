@@ -3,7 +3,7 @@ import { type Item, itemOf } from '../core/activity.ts';
 import { animMs, frameAt } from '../core/animdata.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
 import { evolveTo } from '../core/progress.ts';
-import { findSpecies, type Fx, nocturnal, ofGenerations, pickSpecies, type Species, spriteKey, TYPE_FX } from '../core/species.ts';
+import { findSpecies, type Fx, nocturnal, ofGenerations, ofTypes, pickSpecies, type Species, spriteKey, TYPE_FX } from '../core/species.ts';
 import { type Activity, type AgentView, DEFAULT_CONFIG, type SpawnEffect, type ViewConfig } from '../shared/protocol.ts';
 import { drawBubble, drawIcon, type IconName, label } from './font.ts';
 import { ACTIVITY_LABEL } from './panel.ts';
@@ -435,14 +435,14 @@ export class Actors {
     return actor;
   }
 
-  /** Override first, then the species set for the agent type, then the automatic pick among the allowed generations, grown to the agent's level. */
+  /** Override first, then the species set for the agent type, then the automatic pick among the allowed generations and types, grown to the agent's level. */
   private choose(agent: AgentView, parent?: Species): [Species, boolean] {
     const seed = hash(agent.id);
     const usable = (s?: Species) => (s?.sprite ? s : undefined);
     const own = this.config.overrides[agent.id];
     const typed = this.config.typeSpecies[agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? '')];
     const evolve = this.config.evolution;
-    const pool = ofGenerations(this.roster, this.config.generations);
+    const pool = ofTypes(ofGenerations(this.roster, this.config.generations), this.config.types);
     const auto = pickSpecies(pool, seed, parent, this.config.speciesMode, evolve, agent.depth >= 2);
     const species =
       usable(own?.species === undefined ? undefined : findSpecies(this.roster, own.species)) ??

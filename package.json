@@ -151,6 +151,35 @@
           "default": [],
           "markdownDescription": "Generations the Pokémon of your agents come from, for example `[1]` for the original 151 only. Empty for every generation. Species picked in the lab or set by agent type are not limited."
         },
+        "pokemonAgents.types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "fire",
+              "water",
+              "electric",
+              "grass",
+              "ice",
+              "fighting",
+              "poison",
+              "ground",
+              "flying",
+              "psychic",
+              "bug",
+              "rock",
+              "ghost",
+              "dragon",
+              "dark",
+              "steel",
+              "fairy"
+            ]
+          },
+          "uniqueItems": true,
+          "default": [],
+          "markdownDescription": "Types the Pokémon of your agents come from: one with any of them can show up, for example `[\"fire\", \"dragon\"]` for fire or dragon Pokémon. Empty for every type. Works with `#pokemonAgents.generations#`. Species picked in the lab or set by agent type are not limited."
+        },
         "pokemonAgents.shinyRate": {
           "type": "number",
           "default": 32,
