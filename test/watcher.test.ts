@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { discoverRoots, projectKey, readNewLines, SessionWatcher } from '../src/host/watcher.ts';
-import { promptLine, toolLine } from './fixtures.ts';
+import { promptLine, resultLine, toolLine } from './fixtures.ts';
 
 async function tempHome() {
   const home = await fs.mkdtemp(path.join(os.tmpdir(), 'pokemon-agents-'));
@@ -29,7 +29,7 @@ test('tailing keeps partial lines and split UTF-8 for the next read', async () =
   const bytes = Buffer.from(line + '\n' + line, 'utf8');
   const cut = bytes.indexOf(Buffer.from('é')) + 1;
   await fs.writeFile(file, bytes.subarray(0, cut));
-  const tail = { file, agentId: 'a', sessionId: 's', offset: 0, rest: Buffer.alloc(0), skipPartial: false };
+  const tail = { file, agentId: 'a', sessionId: 's', offset: 0, rest: Buffer.alloc(0) };
   assert.deepEqual(await readNewLines(tail), []);
   await fs.appendFile(file, bytes.subarray(cut));
   assert.deepEqual(await readNewLines(tail), [line]);
@@ -62,4 +62,21 @@ test('watcher builds the agent tree from sessions and sub-agent folders', async 
   const other = new SessionWatcher(() => ({ roots: [path.join(home, '.agentcli', 'projects')], activeMs: 60_000, scope: 'workspace', workspaceFolders: ['/elsewhere'] }), () => {});
   await other.scan(now);
   assert.deepEqual(other.store.snapshot(now), [], 'workspace scope hides other projects');
+});
+
+test('a long transcript seen for the first time counts in full, in one poll', async () => {
+  const { home, project } = await tempHome();
+  const now = Date.now();
+  const lines = [promptLine('ship it', now - 60_000)];
+  // about 9 MB, read in several chunks
+  for (let i = 0; i < 2000; i++) lines.push(toolLine(`t${i}`, 'Bash', { command: 'x'.repeat(4200) }, now - 50_000 + i), resultLine(`t${i}`, now - 50_000 + i));
+  await fs.writeFile(path.join(project, 'long.jsonl'), lines.join('\n') + '\n');
+
+  const watcher = new SessionWatcher(() => ({ roots: [path.join(home, '.agentcli', 'projects')], activeMs: 60_000, scope: 'all', workspaceFolders: [] }), () => {});
+  await watcher.scan(now);
+  await watcher.poll();
+  const [agent] = watcher.store.snapshot(now);
+  assert.equal(agent?.task, 'ship it', 'the first prompt is read');
+  assert.equal(agent?.toolCount, 2000);
+  assert.equal(agent?.level, 32);
 });
