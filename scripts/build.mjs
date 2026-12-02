@@ -1,8 +1,13 @@
-// Bundles the extension host (Node, CJS) and the webview (browser, IIFE + CSS).
+// Bundles the extension host (Node, CJS), the webview (browser, IIFE + CSS) and the dev mock host.
+// --watch rebuilds on change; --serve also serves the browser harness on http://localhost:8777/dev/.
+import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 
-const watch = process.argv.includes('--watch');
-const common = { bundle: true, sourcemap: true, target: 'es2022', logLevel: 'info' };
+const root = fileURLToPath(new URL('..', import.meta.url));
+
+const serve = process.argv.includes('--serve');
+const watch = serve || process.argv.includes('--watch');
+const common = { absWorkingDir: root, bundle: true, sourcemap: true, target: 'es2022', logLevel: 'info' };
 
 const contexts = await Promise.all([
   esbuild.context({
@@ -15,7 +20,7 @@ const contexts = await Promise.all([
   }),
   esbuild.context({
     ...common,
-    entryPoints: { webview: 'src/webview/main.ts' },
+    entryPoints: { webview: 'src/webview/main.ts', mock: 'src/dev/mock.ts' },
     outdir: 'dist',
     platform: 'browser',
     format: 'iife',
@@ -24,6 +29,10 @@ const contexts = await Promise.all([
 
 if (watch) {
   await Promise.all(contexts.map((c) => c.watch()));
+  if (serve) {
+    const { port } = await contexts[1].serve({ servedir: root, host: '127.0.0.1', port: 8777 });
+    console.log(`Dev harness: http://localhost:${port}/dev/`);
+  }
 } else {
   await Promise.all(contexts.map((c) => c.rebuild()));
   await Promise.all(contexts.map((c) => c.dispose()));
