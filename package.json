@@ -60,6 +60,11 @@
         "command": "pokemonAgents.resetCustomizations",
         "title": "Reset Customizations",
         "category": "Pokémon Agents"
+      },
+      {
+        "command": "pokemonAgents.resetPokedex",
+        "title": "Reset Pokédex",
+        "category": "Pokémon Agents"
       }
     ],
     "configuration": {

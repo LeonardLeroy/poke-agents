@@ -506,6 +506,55 @@ canvas.dragging {
   margin-right: auto;
 }
 
+/* Pokédex */
+.dex-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  /* rows keep their content height and the grid scrolls */
+  grid-auto-rows: max-content;
+  gap: 4px;
+  height: min(420px, calc(100vh - 92px));
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  overflow-y: auto;
+  background: var(--ink);
+  border: 2px solid var(--line);
+}
+
+.dex-cell {
+  padding: 2px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--panel);
+  border: 2px solid var(--line);
+}
+
+.dex-cell canvas {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  cursor: default;
+}
+
+.dex-cell .num,
+.dex-cell.unseen {
+  color: var(--muted);
+}
+
+.dex-cell .nm {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @media (max-width: 560px) {
   .picker-side {
     display: none;

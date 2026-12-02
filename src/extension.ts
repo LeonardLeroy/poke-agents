@@ -3,12 +3,16 @@ import * as vscode from 'vscode';
 import { SpriteCache } from './host/sprites.ts';
 import { LabViewProvider } from './host/view.ts';
 import { SessionWatcher, type WatchOptions } from './host/watcher.ts';
+import { type Dex, recordSeen, type Sighting } from './core/pokedex.ts';
 import type { SpeciesMode } from './core/species.ts';
 import { type AgentView, cleanOverride, NICKNAME_MAX, type Override, type SpawnEffect, type ViewConfig, type ViewMessage } from './shared/protocol.ts';
 
 const OVERRIDES = 'overrides';
 /** Oldest overrides are dropped past this many agents. */
 const MAX_OVERRIDES = 500;
+const DEX = 'dex';
+/** Agent and species pairs already counted in the Pokédex. */
+const DEX_COUNTED = 'dexCounted';
 
 function watchOptions(): WatchOptions {
   const config = vscode.workspace.getConfiguration('pokemonAgents');
@@ -61,6 +65,15 @@ export function activate(context: vscode.ExtensionContext): void {
     postConfig();
   };
 
+  const dex = () => context.globalState.get<Dex>(DEX, {});
+  const postDex = () => view.post({ type: 'dex', dex: dex() });
+  const see = async (sighting: Sighting) => {
+    const next = recordSeen(dex(), context.globalState.get<string[]>(DEX_COUNTED, []), sighting, Date.now());
+    if (!next) return;
+    await Promise.all([context.globalState.update(DEX, next.dex), context.globalState.update(DEX_COUNTED, next.counted)]);
+    postDex();
+  };
+
   const rename = async (id: string, title: string) => {
     const current = overrides()[id];
     const nickname = await vscode.window.showInputBox({
@@ -96,7 +109,9 @@ export function activate(context: vscode.ExtensionContext): void {
     if (m.type === 'ready') {
       postConfig();
       publish(true);
+      postDex();
     } else if (m.type === 'sprite' && typeof m.key === 'string') void sendSprite(m.key);
+    else if (m.type === 'seen') void see(m);
     else if (m.type === 'override' && typeof m.id === 'string') void saveOverride(m.id, m.override);
     else if (m.type === 'rename' && typeof m.id === 'string') void rename(m.id, String(m.title ?? ''));
     else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
@@ -134,6 +149,12 @@ export function activate(context: vscode.ExtensionContext): void {
       if (answer !== 'Reset') return;
       await context.globalState.update(OVERRIDES, undefined);
       postConfig();
+    }),
+    vscode.commands.registerCommand('pokemonAgents.resetPokedex', async () => {
+      const answer = await vscode.window.showWarningMessage('Forget every Pokémon your agents met in the lab?', { modal: true }, 'Reset');
+      if (answer !== 'Reset') return;
+      await Promise.all([context.globalState.update(DEX, undefined), context.globalState.update(DEX_COUNTED, undefined)]);
+      postDex();
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (!e.affectsConfiguration('pokemonAgents')) return;

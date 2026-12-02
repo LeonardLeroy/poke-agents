@@ -1,5 +1,6 @@
 /** Types shared by the extension host and the webview. */
 import type { SpriteInfo } from '../core/animdata.ts';
+import type { Dex, Sighting } from '../core/pokedex.ts';
 import type { SpeciesMode } from '../core/species.ts';
 
 export type Activity =
@@ -130,7 +131,11 @@ export function cleanOverride(o: unknown): Override | undefined {
 /** Sprite folder `key` is `0025` or `0025/0000/0001` (shiny); `base` is its URL in the webview. */
 export type SpriteMessage = { type: 'sprite'; key: string; base?: string; info?: SpriteInfo; error?: string };
 
-export type HostMessage = { type: 'agents'; agents: AgentView[]; now: number } | { type: 'config'; config: ViewConfig } | SpriteMessage;
+export type HostMessage =
+  | { type: 'agents'; agents: AgentView[]; now: number }
+  | { type: 'config'; config: ViewConfig }
+  | { type: 'dex'; dex: Dex }
+  | SpriteMessage;
 
 export type ViewMessage =
   | { type: 'ready' }
@@ -139,4 +144,6 @@ export type ViewMessage =
   /** Replaces the agent's override; none clears it. */
   | { type: 'override'; id: string; override?: Override }
   /** Asks the host for a nickname, then saves it. */
-  | { type: 'rename'; id: string; title: string };
+  | { type: 'rename'; id: string; title: string }
+  /** A Pokémon shown for an agent, for the Pokédex. */
+  | ({ type: 'seen' } & Sighting);
