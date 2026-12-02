@@ -14,8 +14,9 @@ touch and when they wait for you.
 ## Features
 
 - **A living lab.** Library, desks, server racks, map table, radio, workbench, help desk,
-  teleporter pad, a meditation corner for long thoughts and a lounge, with daylight through
-  the windows and lamps at night.
+  teleporter pad, a meditation corner for long thoughts and a lounge. The sun rises and sets
+  in the windows, lamps and screens pool light at night, and nocturnal Pokémon stay up while
+  the others doze.
 - **One Pokémon per agent.** Orchestrators start at the first stage of an evolution family
   and their sub-agents a younger stage of the same family. Babies are kept for sub-agents of
   sub-agents, so nesting shows at a glance. Legendary and mythical Pokémon are rare, shinies

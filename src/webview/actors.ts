@@ -2,7 +2,7 @@
 import { animMs, frameAt } from '../core/animdata.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
 import { evolveTo } from '../core/progress.ts';
-import { findSpecies, type Fx, ofGenerations, pickSpecies, type Species, spriteKey, TYPE_FX } from '../core/species.ts';
+import { findSpecies, type Fx, nocturnal, ofGenerations, pickSpecies, type Species, spriteKey, TYPE_FX } from '../core/species.ts';
 import { type Activity, type AgentView, DEFAULT_CONFIG, type SpawnEffect, type ViewConfig } from '../shared/protocol.ts';
 import { drawBubble, type IconName, label } from './font.ts';
 import { ACTIVITY_LABEL } from './panel.ts';
@@ -53,6 +53,8 @@ const ACTION: Partial<Record<Activity, readonly string[]>> = {
   idle: ['Pose', 'Sit', 'Nod'],
 };
 const SLEEP = ['Sleep', 'EventSleep', 'Laying'];
+/** Idle at night, day species yawn and nod off. */
+const YAWN = ['DeepBreath', 'Sit', 'Nod'];
 const HURT = ['Hurt', 'Pain', 'Shake'];
 const CHEER = ['Pose', 'Hop', 'Nod'];
 const BUBBLE: Partial<Record<Activity, IconName>> = {
@@ -149,6 +151,8 @@ function dirOf(dx: number, dy: number, fallback: Dir): Dir {
 export class Actors {
   config: ViewConfig = DEFAULT_CONFIG;
   hover?: string;
+  /** Set by the lab from the clock: nocturnal species stay up, the others yawn. */
+  night = false;
   /** Agent picked in the panel or by a click: its ring, team names and links stay on. */
   selected?: string;
   /** Each species and shiny state a Pokémon shows, once per actor, for the Pokédex. */
@@ -271,6 +275,8 @@ export class Actors {
         this.onSeen?.(actor.agent, actor.species, actor.shiny);
       }
       if (actor.entry !== 'instant' && now < actor.born + SPAWN_MS) continue;
+      // nightfall and daybreak move nocturnal species between the cushions and the lounge
+      this.retarget(actor, now);
       this.move(actor, dt, now);
       if (actor.thinkAt !== undefined && now > actor.thinkAt) {
         actor.thinkAt = undefined;
@@ -458,8 +464,14 @@ export class Actors {
     } else actor.evolution = { start: now, species, shiny };
   }
 
-  private retarget(actor: Actor, now: number): void {
+  /** What the Pokémon does: its agent's activity, except that nocturnal species stay up at night when their agent sleeps. */
+  private doing(actor: Actor): Activity {
     const activity = actor.agent.activity;
+    return activity === 'sleeping' && this.night && nocturnal(actor.species) ? 'idle' : activity;
+  }
+
+  private retarget(actor: Actor, now: number): void {
+    const activity = this.doing(actor);
     if (activity === actor.activity) return;
     actor.activity = activity;
     actor.thinkAt = activity === 'thinking' ? now + THINK_MS : undefined;
@@ -533,14 +545,14 @@ export class Actors {
   }
 
   private behave(actor: Actor, now: number): void {
-    const activity = actor.agent.activity;
+    const activity = this.doing(actor);
     if (activity === 'idle' && !this.config.reducedMotion && now > actor.wanderAt) {
       this.go(actor, this.wanderSpot(), now);
       return;
     }
     if (actor.action && now - actor.action.start > this.lengthOf(actor, actor.action.name)) actor.action = undefined;
     if (activity === 'sleeping' || actor.action || now < actor.nextAction) return;
-    const name = this.firstAnim(actor, ACTION[activity] ?? []);
+    const name = this.firstAnim(actor, (activity === 'idle' && this.night && !nocturnal(actor.species) ? YAWN : ACTION[activity]) ?? []);
     if (name) actor.action = { name, start: now };
     actor.nextAction = now + (activity === 'waiting' ? 900 : 2400) + Math.random() * 3500;
   }
@@ -634,7 +646,7 @@ export class Actors {
       const sheet = set.sheets.get(actor.action.name);
       if (sheet && now - actor.action.start < animMs(sheet.anim.durations)) return { sheet, ms: now - actor.action.start, loop: false };
     }
-    if (actor.agent.activity === 'sleeping' && !actor.leaving) {
+    if (this.doing(actor) === 'sleeping' && !actor.leaving) {
       const sleep = get(SLEEP);
       if (sleep) return { sheet: sleep, ms: now, loop: true };
     }
@@ -683,7 +695,7 @@ export class Actors {
     if (now < actor.hurtUntil) return 'cross';
     if (actor.agent.maybeWaiting) return 'maybe';
     if (actor.path.length && actor.agent.activity !== 'waiting') return undefined;
-    return BUBBLE[actor.agent.activity];
+    return BUBBLE[this.doing(actor)];
   }
 
   // ------------------------------------------------------------ effects

@@ -47,6 +47,9 @@ export function rng(seed: number): () => number {
 
 export const pick = <T>(r: () => number, list: readonly T[]): T => list[Math.floor(r() * list.length)]!;
 
+/** Ordered dithering thresholds from 0 to 15 (4 × 4 Bayer matrix), indexed by `(y % 4) * 4 + x % 4`. */
+export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5] as const;
+
 export function hash(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
