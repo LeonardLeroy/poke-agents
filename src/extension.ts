@@ -68,7 +68,8 @@ export function activate(context: vscode.ExtensionContext): void {
       value: current?.nickname ?? '',
       validateInput: (v) => (v.trim().length > NICKNAME_MAX ? `Up to ${NICKNAME_MAX} characters.` : undefined),
     });
-    if (nickname !== undefined) await saveOverride(id, { ...current, nickname });
+    // read again: the species or shiny state may have changed while the box was open
+    if (nickname !== undefined) await saveOverride(id, { ...overrides()[id], nickname });
   };
 
   let agents: AgentView[] = [];
@@ -90,6 +91,7 @@ export function activate(context: vscode.ExtensionContext): void {
     );
 
   const onMessage = (m: ViewMessage) => {
+    if (!m || typeof m !== 'object') return;
     if (m.type === 'ready') {
       postConfig();
       publish(true);
@@ -97,7 +99,10 @@ export function activate(context: vscode.ExtensionContext): void {
     else if (m.type === 'override' && typeof m.id === 'string') void saveOverride(m.id, m.override);
     else if (m.type === 'rename' && typeof m.id === 'string') void rename(m.id, String(m.title ?? ''));
     else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
-      void vscode.window.showTextDocument(vscode.Uri.file(m.path), { preview: true });
+      const file = m.path;
+      vscode.window.showTextDocument(vscode.Uri.file(file), { preview: true }).then(undefined, () => {
+        void vscode.window.showWarningMessage(`Pokémon Agents: cannot open ${path.basename(file)}.`);
+      });
     }
   };
 
