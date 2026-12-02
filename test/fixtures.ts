@@ -22,8 +22,8 @@ export const toolLine = (id: string, name: string, input: Record<string, unknown
     },
   });
 
-export const resultLine = (id: string, t: number, error = false) =>
-  JSON.stringify({ type: 'user', timestamp: at(t), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error: error, content: 'ok' }] } });
+export const resultLine = (id: string, t: number, error = false, extra: Record<string, unknown> = {}) =>
+  JSON.stringify({ type: 'user', timestamp: at(t), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error: error, content: 'ok' }] }, ...extra });
 
 export const textLine = (text: string, t: number, stop = 'end_turn') =>
   JSON.stringify({

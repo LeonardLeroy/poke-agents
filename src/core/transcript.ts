@@ -8,7 +8,7 @@ export type TranscriptEvent =
   | { kind: 'thinking'; t: number }
   | { kind: 'text'; text: string; t: number }
   | { kind: 'tool'; id: string; name: string; input: Record<string, unknown>; t: number }
-  | { kind: 'result'; id: string; error: boolean; t: number }
+  | { kind: 'result'; id: string; error: boolean; async?: boolean; t: number }
   | { kind: 'usage'; messageId: string; model?: string; output: number; context: number; t: number }
   | { kind: 'turnEnd'; t: number };
 
@@ -81,9 +81,11 @@ export function parseLine(line: string): TranscriptEvent[] {
   // user line: tool results or typed prompts
   let typed = '';
   if (typeof content === 'string') typed = content;
+  // a background agent answers its spawn call at once: that result is a launch, not an end
+  const launched = o.toolUseResult?.status === 'async_launched';
   for (const b of Array.isArray(content) ? content : []) {
     if (b?.type === 'tool_result' && typeof b.tool_use_id === 'string') {
-      out.push({ kind: 'result', id: b.tool_use_id, error: b.is_error === true, t });
+      out.push({ kind: 'result', id: b.tool_use_id, error: b.is_error === true, ...(launched ? { async: true } : {}), t });
     } else if (b?.type === 'text' && typeof b.text === 'string') {
       typed += (typed ? '\n' : '') + b.text;
     }

@@ -214,6 +214,7 @@ export class AgentStore {
       a.lastErrorAt = e.t;
     }
     const child = this.agents.get(`${a.sessionId}/${e.id}`);
+    if (child && e.async) child.background = true;
     if (child && !child.background && child.doneAt === undefined) child.doneAt = e.t;
   }
 
