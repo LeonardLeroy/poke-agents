@@ -3,7 +3,7 @@
  * transcript parser and agent store, so the preview shows what VS Code would show.
  * Sprites come straight from Sprite Collab; overrides live in localStorage. Settings come from the URL:
  * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`,
- * `reduced`, `time=day|night`, `lang=fr`, `type=<agent type>:<species>` (repeatable).
+ * `reduced`, `time=day|night`, `lang=fr`, `type=<agent type>:<species>` and `gen=<n>` (both repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks.
  */
 import { promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
