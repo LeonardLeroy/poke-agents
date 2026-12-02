@@ -313,7 +313,8 @@ export class Scene {
   readonly background = background(this.pieces);
   /** Blocked tiles, `row * COLS + col`. */
   readonly solid = new Uint8Array(COLS * ROWS);
-  private readonly sorted: Piece[];
+  /** Furniture drawn in depth order with the actors, by bottom edge. */
+  readonly sorted: Piece[];
 
   constructor() {
     this.solid.fill(1, 0, COLS * 2);
@@ -323,21 +324,6 @@ export class Scene {
       for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) this.solid[r * COLS + c] = 1;
     }
     this.sorted = this.pieces.filter((p) => !p.layer).sort((a, b) => a.y + a.h - (b.y + b.h));
-  }
-
-  /** Marks the workstations agents of each activity would fill, in layout order. */
-  occupy(counts: ReadonlyMap<Activity, number>): Set<Piece> {
-    const busy = new Set<Piece>();
-    for (const [activity, n] of counts) {
-      let left = n;
-      for (const piece of this.pieces) {
-        if (left <= 0) break;
-        if (piece.activity !== activity || !piece.slots.length) continue;
-        busy.add(piece);
-        left -= piece.slots.length;
-      }
-    }
-    return busy;
   }
 
   /** Smallest named piece under a world position. */
@@ -360,12 +346,9 @@ export class Scene {
     for (const piece of this.pieces) if (piece.layer === 'floor') piece.animate?.(p, t, busy.has(piece));
   }
 
-  /** Depth-sorted furniture with its animated details. */
-  drawPieces(p: Pix, t: number, busy: ReadonlySet<Piece>): void {
-    for (const piece of this.sorted) {
-      if (piece.sprite) p.ctx.drawImage(piece.sprite, piece.x, piece.y);
-      piece.animate?.(p, t, busy.has(piece));
-    }
+  drawPiece(p: Pix, piece: Piece, t: number, busy: boolean): void {
+    if (piece.sprite) p.ctx.drawImage(piece.sprite, piece.x, piece.y);
+    piece.animate?.(p, t, busy);
   }
 
   /** Daylight shafts, dusk and night tint, then lamp and screen glows. */

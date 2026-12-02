@@ -1,4 +1,5 @@
 /** Types shared by the extension host and the webview. */
+import type { SpriteInfo } from '../core/animdata.ts';
 
 export type Activity =
   | 'idle'
@@ -66,6 +67,15 @@ export interface AgentView {
   doneAt?: number;
 }
 
-export type HostMessage = { type: 'agents'; agents: AgentView[]; now: number };
+export type SpawnEffect = 'split' | 'ball' | 'none';
 
-export type ViewMessage = { type: 'ready' } | { type: 'open'; path: string };
+export interface ViewConfig {
+  spawnEffect: SpawnEffect;
+}
+
+/** Sprite folder `key` is `0025` or `0025/0000/0001` (shiny); `base` is its URL in the webview. */
+export type SpriteMessage = { type: 'sprite'; key: string; base?: string; info?: SpriteInfo; error?: string };
+
+export type HostMessage = { type: 'agents'; agents: AgentView[]; now: number } | { type: 'config'; config: ViewConfig } | SpriteMessage;
+
+export type ViewMessage = { type: 'ready' } | { type: 'open'; path: string } | { type: 'sprite'; key: string };

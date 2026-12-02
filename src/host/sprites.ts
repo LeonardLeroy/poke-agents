@@ -1,0 +1,64 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { parseAnimData, pickWanted, SPRITE_SOURCE, sheetNames, type SpriteInfo } from '../core/animdata.ts';
+
+/** `0025` or `0025/0000/0001` (shiny). */
+const KEY = /^\d{4}(\/\d{4}\/\d{4})?$/;
+
+type Fetch = (url: string) => Promise<{ ok: boolean; status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
+
+/** Downloads Sprite Collab animation data and sheets on demand and keeps them on disk. */
+export class SpriteCache {
+  readonly dir: string;
+  private readonly fetcher: Fetch;
+  private readonly loading = new Map<string, Promise<SpriteInfo>>();
+
+  constructor(dir: string, fetcher: Fetch = fetch) {
+    this.dir = dir;
+    this.fetcher = fetcher;
+  }
+
+  folder(key: string): string {
+    return path.join(this.dir, ...key.split('/'));
+  }
+
+  /** Animation data restricted to the animations whose sheet is available locally. */
+  ensure(key: string): Promise<SpriteInfo> {
+    if (!KEY.test(key)) return Promise.reject(new Error(`Invalid sprite key: ${key}`));
+    let job = this.loading.get(key);
+    if (!job) {
+      job = this.load(key);
+      job.catch(() => this.loading.delete(key));
+      this.loading.set(key, job);
+    }
+    return job;
+  }
+
+  async clear(): Promise<void> {
+    this.loading.clear();
+    await fs.rm(this.dir, { recursive: true, force: true });
+  }
+
+  private async load(key: string): Promise<SpriteInfo> {
+    const info = pickWanted(parseAnimData((await this.file(key, 'AnimData.xml')).toString('utf8')));
+    const sheets = sheetNames(info);
+    const results = await Promise.allSettled(sheets.map((name) => this.file(key, `${name}-Anim.png`)));
+    const ok = new Set(sheets.filter((_, i) => results[i]!.status === 'fulfilled'));
+    for (const [name, anim] of Object.entries(info.anims)) if (!ok.has(anim.source)) delete info.anims[name];
+    return info;
+  }
+
+  private async file(key: string, name: string): Promise<Buffer> {
+    const target = path.join(this.folder(key), name);
+    try {
+      return await fs.readFile(target);
+    } catch {}
+    const res = await this.fetcher(`${SPRITE_SOURCE}${key}/${name}`);
+    if (!res.ok) throw new Error(`${key}/${name}: HTTP ${res.status}`);
+    const data = Buffer.from(await res.arrayBuffer());
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(`${target}.part`, data);
+    await fs.rename(`${target}.part`, target);
+    return data;
+  }
+}

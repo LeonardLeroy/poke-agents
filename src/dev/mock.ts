@@ -1,18 +1,21 @@
 /**
  * Browser stand-in for the extension host. Replays a scripted team session through the real
  * transcript parser and agent store, so the preview shows what VS Code would show.
+ * Sprites come straight from Sprite Collab. `?effect=ball|split|none` picks the spawn effect,
  * `?sheet` overlays the bitmap font and bubble icons for visual checks.
  */
 import { promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';
+import { parseAnimData, pickWanted, SPRITE_SOURCE } from '../core/animdata.ts';
 import { parseLine } from '../core/transcript.ts';
-import type { HostMessage, ViewMessage } from '../shared/protocol.ts';
+import type { HostMessage, SpawnEffect, ViewMessage } from '../shared/protocol.ts';
 import { drawBubble, drawText, LINE_HEIGHT } from '../webview/font.ts';
 import { C, makeCanvas, Pix } from '../webview/pix.ts';
 
 const LOOP_MS = 100_000;
 const MAIN = 'dev-main';
 const DOCS = 'dev-docs';
+const REVIEW = 'dev-review';
 
 interface Step {
   at: number;
@@ -63,6 +66,15 @@ function script(store: AgentStore): Step[] {
     tool(sub, 17, 2, 'ExitPlanMode', { plan: 'Store tokens in the keychain.' });
     end(sub, 20.5, 'Plan ready.');
   });
+  // a second session starts mid-run and walks in through the door
+  at(30, (t) => {
+    store.ensureSession(REVIEW, t);
+    feed(REVIEW, titleLine('Review open PRs'));
+    feed(REVIEW, promptLine('Review the open pull requests', t));
+  });
+  tool(REVIEW, 31, 4, 'Bash', { command: 'gh pr list', description: 'List open pull requests' });
+  tool(REVIEW, 36, 3, 'Read', { file_path: '/work/app/src/auth/oauth.ts' });
+  end(REVIEW, 40, 'Both pull requests look good.');
   tool(MAIN, 32, 3, 'Write', { file_path: '/work/app/src/auth/oauth.ts' });
   tool(MAIN, 35.5, 2.5, 'Edit', { file_path: '/work/app/src/auth/session.ts' });
   tool(MAIN, 38.5, 10, 'Bash', { command: 'npm test', description: 'Run the test suite' }, true);
@@ -106,17 +118,32 @@ function restart(now: number): void {
   steps = script(store);
 }
 
+const send = (data: HostMessage) => window.dispatchEvent(new MessageEvent('message', { data }));
+
+async function sprite(key: string): Promise<void> {
+  try {
+    const res = await fetch(`${SPRITE_SOURCE}${key}/AnimData.xml`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    send({ type: 'sprite', key, base: SPRITE_SOURCE + key, info: pickWanted(parseAnimData(await res.text())) });
+  } catch (e) {
+    send({ type: 'sprite', key, error: String(e) });
+  }
+}
+
 function publish(): void {
   const now = Date.now();
   if (now - t0 > LOOP_MS) restart(now);
   while (next < steps.length && steps[next]!.at <= now - t0) steps[next++]!.run(now);
-  const data: HostMessage = { type: 'agents', agents: store.snapshot(now), now };
-  window.dispatchEvent(new MessageEvent('message', { data }));
+  send({ type: 'agents', agents: store.snapshot(now), now });
 }
 
 window.mockHost = {
   postMessage(m: ViewMessage) {
-    if (m.type === 'ready') publish();
+    if (m.type === 'ready') {
+      const effect = new URLSearchParams(location.search).get('effect');
+      send({ type: 'config', config: { spawnEffect: (['split', 'ball', 'none'].includes(effect ?? '') ? effect : 'split') as SpawnEffect } });
+      publish();
+    } else if (m.type === 'sprite') void sprite(m.key);
     else console.info('open', m.path);
   },
 };

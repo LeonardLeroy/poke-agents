@@ -1,0 +1,634 @@
+/** Pokémon actors: one per agent, walking to workstations and animating what their agent does. */
+import { animMs, frameAt } from '../core/animdata.ts';
+import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
+import { pickSpecies, type Species, type SpeciesMode, spriteKey } from '../core/species.ts';
+import type { Activity, AgentView, SpawnEffect } from '../shared/protocol.ts';
+import { drawBubble, type IconName, label } from './font.ts';
+import { ACTIVITY_LABEL } from './panel.ts';
+import { C, hash, makeCanvas, type Pix } from './pix.ts';
+import { COLS, DIR, type Dir, H, type Piece, ROWS, type Scene, TILE, W } from './scene.ts';
+import type { Sheet, SpriteBank, SpriteSet } from './sprites.ts';
+
+const SPEED = 46;
+const SPAWN_MS = 700;
+const CHEER_MS = 1400;
+const RECALL_MS = 650;
+const FADE_MS = 500;
+const HURT_MS = 2500;
+const SHINY_ONE_IN = 32;
+const TEAM = [C.y3, C.b4, C.pk, C.g5, C.r4, C.p3, C.s4, C.w6];
+const SHADOW = [[4, 2], [7, 3], [10, 4]] as const;
+const OVERFLOW = [[-15, 9], [15, 9], [0, 15], [-20, -2], [20, -2], [-12, 20], [12, 20]] as const;
+
+/** Gestures played from time to time at each workstation, first available wins. */
+const ACTION: Partial<Record<Activity, readonly string[]>> = {
+  reading: ['Nod', 'LookUp'],
+  writing: ['Shoot', 'Attack', 'Nod'],
+  running: ['Charge', 'Shoot', 'Nod'],
+  searching: ['LookUp', 'Nod'],
+  browsing: ['Shake', 'Nod', 'LookUp'],
+  planning: ['Pose', 'Nod'],
+  delegating: ['Charge', 'Pose'],
+  waiting: ['Hop', 'Nod'],
+  tooling: ['Strike', 'Attack', 'Shoot'],
+  thinking: ['DeepBreath', 'Nod'],
+  idle: ['Pose', 'Sit', 'Nod'],
+};
+const SLEEP = ['Sleep', 'EventSleep', 'Laying'];
+const HURT = ['Hurt', 'Pain', 'Shake'];
+const CHEER = ['Pose', 'Hop', 'Nod'];
+const BUBBLE: Partial<Record<Activity, IconName>> = {
+  reading: 'book',
+  writing: 'pencil',
+  running: 'terminal',
+  searching: 'magnifier',
+  browsing: 'globe',
+  planning: 'checklist',
+  delegating: 'split',
+  waiting: 'alert',
+  tooling: 'wrench',
+  thinking: 'dots',
+  sleeping: 'sleep',
+  done: 'check',
+};
+const BALL = { rows: ['.kkkkk.', 'krrrrwk', 'krrrrrk', 'kkkwkkk', 'kwwkwwk', 'kwwwwwk', '.kkkkk.'], pal: { k: C.ink, r: C.r3, w: C.white } };
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface Spot extends Point {
+  face: Dir;
+  /** Reservation key for workstation slots. */
+  key?: string;
+  piece?: Piece;
+}
+
+interface Look extends Point {
+  alpha: number;
+  /** Silhouette strength (0 to 1) and color. */
+  white: number;
+  tint: string;
+  hidden: boolean;
+}
+
+interface Actor {
+  id: string;
+  agent: AgentView;
+  species: Species;
+  shiny: boolean;
+  team: string;
+  x: number;
+  y: number;
+  dir: Dir;
+  path: Point[];
+  goal?: Spot;
+  activity?: Activity;
+  action?: { name: string; start: number };
+  nextAction: number;
+  wanderAt: number;
+  born: number;
+  entry: SpawnEffect | 'door' | 'instant';
+  from: Point;
+  flashAt?: number;
+  leaving?: { start: number; kind: 'recall' | 'done' | 'exit' };
+  /** Latest tool error seen (transcript clock) and until when the cross bubble shows. */
+  hurtAt: number;
+  hurtUntil: number;
+  popped?: boolean;
+  look: Look;
+}
+
+interface Spark extends Point {
+  vx: number;
+  vy: number;
+  born: number;
+  life: number;
+  color: string;
+}
+
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+
+function dirOf(dx: number, dy: number, fallback: Dir): Dir {
+  if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return fallback;
+  const sector = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+  const dirs: Dir[] = [DIR.left, DIR.upLeft, DIR.up, DIR.upRight, DIR.right, DIR.downRight, DIR.down, DIR.downLeft, DIR.left];
+  return dirs[sector + 4]!;
+}
+
+export class Actors {
+  /** How sub-agents appear. */
+  effect: SpawnEffect = 'split';
+  mode: SpeciesMode = 'family';
+  hover?: string;
+  private readonly scene: Scene;
+  private readonly bank: SpriteBank;
+  private readonly roster: Species[];
+  private readonly grid: Grid;
+  private readonly actors = new Map<string, Actor>();
+  /** Agents whose actor already left; they stay in snapshots for a little while. */
+  private readonly retired = new Set<string>();
+  private readonly taken = new Map<string, string>();
+  private sparks: Spark[] = [];
+  private first = true;
+  private readonly scratch = makeCanvas(192, 192);
+
+  constructor(scene: Scene, bank: SpriteBank, roster: Species[]) {
+    this.scene = scene;
+    this.bank = bank;
+    this.roster = roster;
+    this.grid = { cols: COLS, rows: ROWS, solid: scene.solid };
+  }
+
+  update(agents: readonly AgentView[], now: number): void {
+    const seen = new Set<string>();
+    for (const agent of [...agents].sort((a, b) => a.depth - b.depth)) {
+      seen.add(agent.id);
+      if (this.retired.has(agent.id)) continue;
+      if (agent.activity === 'done' && !this.actors.has(agent.id)) {
+        this.retired.add(agent.id);
+        continue;
+      }
+      const actor = this.actors.get(agent.id) ?? this.spawn(agent, now);
+      actor.agent = agent;
+      if ((agent.lastErrorAt ?? 0) > actor.hurtAt) {
+        actor.hurtAt = agent.lastErrorAt!;
+        actor.hurtUntil = now + HURT_MS;
+        const hurt = this.firstAnim(actor, HURT);
+        if (hurt) actor.action = { name: hurt, start: now };
+      }
+      if (agent.activity === 'done') this.finish(actor, now);
+      else this.retarget(actor, now);
+    }
+    for (const actor of this.actors.values()) if (!seen.has(actor.id) && !actor.leaving) this.leave(actor, now, 'exit');
+    for (const id of this.retired) if (!seen.has(id)) this.retired.delete(id);
+    this.first = false;
+  }
+
+  /** Workstations with an agent at work. */
+  busy(): Set<Piece> {
+    const out = new Set<Piece>();
+    for (const a of this.actors.values()) if (!a.leaving && !a.path.length && a.goal?.piece) out.add(a.goal.piece);
+    return out;
+  }
+
+  step(now: number, dt: number): void {
+    for (const actor of this.actors.values()) {
+      if (actor.leaving) {
+        const { start, kind } = actor.leaving;
+        const end = start + (kind === 'exit' ? FADE_MS : CHEER_MS + (kind === 'recall' ? RECALL_MS : FADE_MS));
+        if (now >= end) {
+          const parent = actor.agent.parentId ? this.actors.get(actor.agent.parentId) : undefined;
+          if (kind === 'recall' && parent) parent.flashAt = now;
+          this.release(actor);
+          this.actors.delete(actor.id);
+        }
+        continue;
+      }
+      if (actor.entry === 'ball' && !actor.popped && now >= actor.born + SPAWN_MS * 0.62) {
+        actor.popped = true;
+        this.burst(actor.x, actor.y - 10, 14, [C.white, C.y4, C.r4], now);
+      }
+      if (actor.entry !== 'instant' && now < actor.born + SPAWN_MS) continue;
+      this.move(actor, dt, now);
+      if (!actor.path.length) this.behave(actor, now);
+    }
+    this.sparks = this.sparks.filter((s) => now - s.born < s.life);
+    for (const s of this.sparks) {
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vy += 30 * dt;
+    }
+    for (const actor of this.actors.values()) actor.look = this.lookOf(actor, now);
+  }
+
+  /** Actors in drawing order, back to front. */
+  sorted(): Actor[] {
+    return [...this.actors.values()].filter((a) => !a.look.hidden).sort((a, b) => a.look.y - b.look.y);
+  }
+
+  actorAt(x: number, y: number): Actor | undefined {
+    let best: Actor | undefined;
+    for (const a of this.actors.values()) {
+      const { look } = a;
+      if (look.hidden || Math.abs(x - look.x) > 10 || y > look.y + 3 || y < look.y - this.setOf(a).headroom) continue;
+      if (!best || look.y > best.look.y) best = a;
+    }
+    return best;
+  }
+
+  drawShadows(p: Pix): void {
+    for (const a of this.actors.values()) {
+      if (a.look.hidden || a.look.alpha < 0.2) continue;
+      const set = this.setOf(a);
+      const [rx, ry] = SHADOW[set.state === 'ready' ? set.shadow : 0]!;
+      p.ellipse(Math.round(a.look.x), Math.round(a.look.y), rx, ry, `rgba(10, 8, 24, ${(0.3 * a.look.alpha).toFixed(2)})`);
+    }
+  }
+
+  drawActor(p: Pix, actor: Actor, now: number): void {
+    const set = this.setOf(actor);
+    const { look } = actor;
+    if (set.state !== 'ready') {
+      this.drawBall(p, look.x, look.y - 4, now, true);
+      return;
+    }
+    const pose = this.pose(actor, set, now);
+    if (!pose) return;
+    const { anim, img } = pose.sheet;
+    const fw = anim.frameWidth;
+    const fh = anim.frameHeight;
+    const frame = frameAt(anim.durations, pose.ms, pose.loop);
+    const rows = Math.max(1, Math.floor(img.height / fh));
+    const sx = frame * fw;
+    const sy = (rows >= 8 ? actor.dir : 0) * fh;
+    const dx = Math.round(look.x - fw / 2);
+    const dy = Math.round(look.y - fh / 2 - 4);
+    const ctx = p.ctx;
+    ctx.globalAlpha = look.alpha;
+    if (look.white > 0.01) {
+      const [canvas, g] = this.scratch;
+      if (canvas.width < fw || canvas.height < fh) [canvas.width, canvas.height] = [Math.max(fw, canvas.width), Math.max(fh, canvas.height)];
+      g.clearRect(0, 0, fw, fh);
+      g.drawImage(img, sx, sy, fw, fh, 0, 0, fw, fh);
+      g.globalCompositeOperation = 'source-atop';
+      g.globalAlpha = look.white;
+      g.fillStyle = look.tint;
+      g.fillRect(0, 0, fw, fh);
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'source-over';
+      ctx.drawImage(canvas, 0, 0, fw, fh, dx, dy, fw, fh);
+    } else ctx.drawImage(img, sx, sy, fw, fh, dx, dy, fw, fh);
+    ctx.globalAlpha = 1;
+  }
+
+  /** Effects, team links, bubbles, name tags and the hover card, drawn above the lighting. */
+  drawOverlay(p: Pix, now: number): void {
+    for (const a of this.actors.values()) this.drawEffects(p, a, now);
+    for (const s of this.sparks) {
+      const k = (now - s.born) / s.life;
+      p.px(Math.round(s.x), Math.round(s.y), s.color);
+      if (k < 0.4) {
+        p.px(Math.round(s.x) - 1, Math.round(s.y), s.color);
+        p.px(Math.round(s.x) + 1, Math.round(s.y), s.color);
+      }
+    }
+    const hovered = this.hover ? this.actors.get(this.hover) : undefined;
+    if (hovered) this.drawLinks(p, hovered);
+    const placed: [number, number, number, number][] = [];
+    for (const a of this.sorted()) {
+      if (a.look.alpha < 0.5) continue;
+      const icon = this.iconOf(a, now);
+      const head = this.setOf(a).headroom;
+      if (icon) drawBubble(p, Math.round(a.look.x) - 6, Math.round(a.look.y) - head - 15 + Math.round(Math.sin(now / 320 + a.born)), icon, now);
+      // sub-agents only show their tag while their team is hovered, so a busy floor stays readable
+      if (a.agent.kind !== 'orchestrator' && a.agent.sessionId !== hovered?.agent.sessionId) continue;
+      const tag = label(clip(a.agent.title, a.agent.kind === 'orchestrator' ? 24 : 18), a.team);
+      const x = Math.round(Math.min(W - tag.width - 1, Math.max(1, a.look.x - tag.width / 2)));
+      let y = Math.round(a.look.y) + 3;
+      // ponytail: greedy downward nudge, enough for a handful of tags
+      while (placed.some(([tx, ty, tw, th]) => x < tx + tw && tx < x + tag.width && y < ty + th && ty < y + tag.height)) y += tag.height;
+      placed.push([x, y, tag.width, tag.height]);
+      p.ctx.drawImage(tag, x, y);
+    }
+    if (hovered) this.drawCard(p, hovered);
+  }
+
+  // ------------------------------------------------------------ lifecycle
+
+  private spawn(agent: AgentView, now: number): Actor {
+    const parent = agent.parentId ? this.actors.get(agent.parentId) : undefined;
+    const seed = hash(agent.id);
+    const species = pickSpecies(this.roster, seed, parent?.species, this.mode) ?? this.roster[0]!;
+    const door = this.scene.pieces.find((p) => p.name === 'Door')?.slots[0] ?? { x: W / 2, y: 40, face: DIR.down };
+    const entry = this.first ? 'instant' : parent ? this.effect : 'door';
+    const from = parent ? { x: parent.x, y: parent.y } : { x: door.x, y: door.y };
+    let at = from;
+    if (parent && entry === 'split') at = this.walkable(from.x + (from.x < W / 2 ? 14 : -14), from.y + 4) ?? from;
+    if (parent && entry === 'ball') at = this.walkable(from.x + (from.x < W / 2 ? 22 : -22), from.y + 8) ?? from;
+    const actor: Actor = {
+      id: agent.id,
+      agent,
+      species,
+      shiny: species.shiny && (seed >>> 9) % SHINY_ONE_IN === 0,
+      team: parent?.team ?? TEAM[hash(agent.sessionId) % TEAM.length]!,
+      x: at.x,
+      y: at.y,
+      dir: DIR.down,
+      path: [],
+      nextAction: now + 2000,
+      wanderAt: now + 3000,
+      born: now,
+      entry,
+      from,
+      hurtAt: agent.lastErrorAt ?? 0,
+      hurtUntil: 0,
+      look: { x: at.x, y: at.y, alpha: 0, white: 0, tint: C.white, hidden: true },
+    };
+    if (parent && (entry === 'split' || entry === 'ball')) parent.flashAt = now;
+    this.actors.set(agent.id, actor);
+    return actor;
+  }
+
+  private retarget(actor: Actor, now: number): void {
+    const activity = actor.agent.activity;
+    if (activity === actor.activity) return;
+    actor.activity = activity;
+    if (activity === 'thinking' && actor.goal) return;
+    const spot = activity === 'idle' || activity === 'thinking' ? this.wanderSpot() : (this.stationSpot(actor, activity) ?? this.wanderSpot());
+    this.go(actor, spot, now);
+    if (actor.entry === 'instant' && now === actor.born) {
+      actor.x = spot.x;
+      actor.y = spot.y;
+      actor.path = [];
+      actor.dir = spot.face;
+    }
+  }
+
+  private finish(actor: Actor, now: number): void {
+    const parent = actor.agent.parentId ? this.actors.get(actor.agent.parentId) : undefined;
+    this.leave(actor, now, parent && !parent.leaving ? 'recall' : 'done');
+    const cheer = this.firstAnim(actor, CHEER);
+    if (cheer) actor.action = { name: cheer, start: now };
+  }
+
+  private leave(actor: Actor, now: number, kind: 'recall' | 'done' | 'exit'): void {
+    actor.leaving = { start: now, kind };
+    actor.path = [];
+    this.release(actor);
+    this.retired.add(actor.id);
+    if (kind === 'exit') this.burst(actor.x, actor.y - 10, 10, [C.white, C.y4], now);
+  }
+
+  // ------------------------------------------------------------ movement
+
+  private go(actor: Actor, spot: Spot, now: number): void {
+    if (spot.key) {
+      this.release(actor);
+      this.taken.set(spot.key, actor.id);
+    } else if (actor.goal?.key !== spot.key) this.release(actor);
+    actor.goal = spot;
+    actor.path = this.route(actor, spot);
+    actor.action = undefined;
+    actor.nextAction = now + 1200 + Math.random() * 2500;
+    actor.wanderAt = now + 5000 + Math.random() * 8000;
+  }
+
+  private release(actor: Actor): void {
+    const key = actor.goal?.key;
+    if (key && this.taken.get(key) === actor.id) this.taken.delete(key);
+  }
+
+  private move(actor: Actor, dt: number, now: number): void {
+    const next = actor.path[0];
+    if (!next) return;
+    const dx = next.x - actor.x;
+    const dy = next.y - actor.y;
+    const d = Math.hypot(dx, dy);
+    const step = SPEED * dt;
+    actor.dir = dirOf(dx, dy, actor.dir);
+    if (d > step) {
+      actor.x += (dx / d) * step;
+      actor.y += (dy / d) * step;
+      return;
+    }
+    actor.x = next.x;
+    actor.y = next.y;
+    actor.path.shift();
+    if (!actor.path.length && actor.goal) {
+      actor.dir = actor.goal.face;
+      actor.nextAction = now + 600 + Math.random() * 1500;
+    }
+  }
+
+  private behave(actor: Actor, now: number): void {
+    const activity = actor.agent.activity;
+    if (activity === 'idle' && now > actor.wanderAt) {
+      this.go(actor, this.wanderSpot(), now);
+      return;
+    }
+    if (actor.action && now - actor.action.start > this.lengthOf(actor, actor.action.name)) actor.action = undefined;
+    if (activity === 'sleeping' || actor.action || now < actor.nextAction) return;
+    const name = this.firstAnim(actor, ACTION[activity] ?? []);
+    if (name) actor.action = { name, start: now };
+    actor.nextAction = now + (activity === 'waiting' ? 900 : 2400) + Math.random() * 3500;
+  }
+
+  private tileOf(x: number, y: number): Tile {
+    return [Math.min(COLS - 1, Math.max(0, Math.floor(x / TILE))), Math.min(ROWS - 1, Math.max(0, Math.floor(y / TILE)))];
+  }
+
+  private walkable(x: number, y: number): Point | undefined {
+    const [c, r] = this.tileOf(x, y);
+    return x > 4 && x < W - 4 && y < H - 4 && free(this.grid, c, r) ? { x, y } : undefined;
+  }
+
+  private route(from: Point, to: Point): Point[] {
+    const [sc, sr] = this.tileOf(from.x, from.y);
+    const start = free(this.grid, sc, sr) ? ([sc, sr] as Tile) : nearestFree(this.grid, sc, sr);
+    const [gc, gr] = this.tileOf(to.x, to.y);
+    const goal = free(this.grid, gc, gr) ? ([gc, gr] as Tile) : nearestFree(this.grid, gc, gr);
+    const tiles = start && goal ? findPath(this.grid, start, goal) : undefined;
+    if (!tiles) return [{ x: to.x, y: to.y }];
+    const points = [from, ...tiles.slice(0, -1).map(([c, r]) => ({ x: c * TILE + 8, y: r * TILE + 8 })), { x: to.x, y: to.y }];
+    // keep only the turns
+    return points.filter((pt, i) => {
+      if (i === 0) return false;
+      const a = points[i - 1]!;
+      const b = points[i + 1];
+      return !b || Math.sign(pt.x - a.x) !== Math.sign(b.x - pt.x) || Math.sign(pt.y - a.y) !== Math.sign(b.y - pt.y);
+    });
+  }
+
+  private stationSpot(actor: Actor, activity: Activity): Spot | undefined {
+    const pieces = this.scene.pieces.filter((p) => p.activity === activity && p.slots.length);
+    if (!pieces.length) return undefined;
+    if (actor.goal?.piece?.activity === activity) return actor.goal;
+    for (const [i, piece] of pieces.entries()) {
+      for (const [j, slot] of piece.slots.entries()) {
+        const key = `${activity}:${i}:${j}`;
+        if (!this.taken.has(key)) return { ...slot, key, piece };
+      }
+    }
+    for (const piece of pieces) {
+      for (const slot of piece.slots) {
+        for (const [ox, oy] of OVERFLOW) {
+          const spot = this.walkable(slot.x + ox, slot.y + oy);
+          const key = `${activity}:${slot.x + ox}:${slot.y + oy}`;
+          if (!spot || this.taken.has(key)) continue;
+          return { ...spot, key, piece, face: dirOf(piece.x + piece.w / 2 - spot.x, piece.y + piece.h / 2 - spot.y, DIR.up) };
+        }
+      }
+    }
+    return { ...pieces[0]!.slots[0]!, piece: pieces[0]! };
+  }
+
+  private wanderSpot(): Spot {
+    const lounge = this.scene.pieces.find((p) => p.activity === 'idle');
+    for (let i = 0; lounge && i < 12; i++) {
+      const spot = this.walkable(lounge.x + 8 + Math.random() * (lounge.w - 16), lounge.y + 12 + Math.random() * (lounge.h - 18));
+      if (spot) return { ...spot, face: [DIR.down, DIR.downLeft, DIR.downRight, DIR.left, DIR.right][i % 5]! };
+    }
+    return { x: 64, y: 200, face: DIR.down };
+  }
+
+  // ------------------------------------------------------------ animation
+
+  private setOf(actor: Actor): SpriteSet {
+    if (actor.shiny) {
+      const shiny = this.bank.get(spriteKey(actor.species, true));
+      if (shiny.state !== 'failed') return shiny;
+    }
+    return this.bank.get(spriteKey(actor.species, false));
+  }
+
+  private firstAnim(actor: Actor, chain: readonly string[]): string | undefined {
+    const set = this.setOf(actor);
+    return set.state === 'ready' ? chain.find((n) => set.sheets.has(n)) : undefined;
+  }
+
+  private lengthOf(actor: Actor, name: string): number {
+    const sheet = this.setOf(actor).sheets.get(name);
+    return sheet ? animMs(sheet.anim.durations) : 0;
+  }
+
+  private pose(actor: Actor, set: SpriteSet, now: number): { sheet: Sheet; ms: number; loop: boolean } | undefined {
+    const get = (names: readonly string[]) => names.map((n) => set.sheets.get(n)).find(Boolean);
+    const moving = actor.path.length > 0 && !actor.leaving && (actor.entry === 'instant' || now >= actor.born + SPAWN_MS);
+    if (moving) {
+      const walk = get(['Walk', 'Idle']);
+      return walk && { sheet: walk, ms: now, loop: true };
+    }
+    if (actor.action) {
+      const sheet = set.sheets.get(actor.action.name);
+      if (sheet && now - actor.action.start < animMs(sheet.anim.durations)) return { sheet, ms: now - actor.action.start, loop: false };
+    }
+    if (actor.agent.activity === 'sleeping' && !actor.leaving) {
+      const sleep = get(SLEEP);
+      if (sleep) return { sheet: sleep, ms: now, loop: true };
+    }
+    const idle = get(['Idle', 'Walk']);
+    return idle && { sheet: idle, ms: now + actor.born, loop: true };
+  }
+
+  private lookOf(actor: Actor, now: number): Look {
+    const look: Look = { x: actor.x, y: actor.y, alpha: 1, white: 0, tint: C.white, hidden: false };
+    const age = now - actor.born;
+    if (actor.entry !== 'instant' && actor.entry !== 'none' && age < SPAWN_MS) {
+      const k = age / SPAWN_MS;
+      if (actor.entry === 'door') look.alpha = k;
+      if (actor.entry === 'split') {
+        const e = 1 - (1 - k) ** 3;
+        look.x = lerp(actor.from.x, actor.x, e);
+        look.y = lerp(actor.from.y, actor.y, e);
+        look.white = 1 - k * k;
+      }
+      if (actor.entry === 'ball') {
+        look.hidden = k < 0.62;
+        look.white = 1 - (k - 0.62) / 0.38;
+      }
+    }
+    if (actor.leaving) {
+      const { start, kind } = actor.leaving;
+      const t = now - start - (kind === 'exit' ? 0 : CHEER_MS);
+      if (t > 0) {
+        const k = Math.min(1, t / (kind === 'recall' ? RECALL_MS : FADE_MS));
+        look.alpha = 1 - k;
+        look.white = Math.min(1, k * 2.5);
+        look.tint = kind === 'recall' ? C.r4 : C.white;
+      }
+    }
+    if (actor.flashAt !== undefined && now - actor.flashAt < 320) look.white = Math.max(look.white, 1 - (now - actor.flashAt) / 320);
+    return look;
+  }
+
+  private iconOf(actor: Actor, now: number): IconName | undefined {
+    if (actor.leaving) return actor.leaving.kind === 'exit' ? undefined : 'check';
+    if (now < actor.hurtUntil) return 'cross';
+    if (actor.agent.maybeWaiting) return 'maybe';
+    if (actor.path.length && actor.agent.activity !== 'waiting') return undefined;
+    return BUBBLE[actor.agent.activity];
+  }
+
+  // ------------------------------------------------------------ effects
+
+  private burst(x: number, y: number, n: number, colors: readonly string[], now: number): void {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
+      const v = 18 + Math.random() * 26;
+      this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, born: now, life: 450 + Math.random() * 350, color: colors[i % colors.length]! });
+    }
+  }
+
+  private drawBall(p: Pix, x: number, y: number, now: number, wobble: boolean): void {
+    const shake = wobble && Math.floor(now / 140) % 6 < 2 ? (Math.floor(now / 70) % 2 ? 1 : -1) : 0;
+    p.map(Math.round(x) - 3 + shake, Math.round(y) - 3, BALL.rows, BALL.pal);
+  }
+
+  private drawEffects(p: Pix, actor: Actor, now: number): void {
+    const age = now - actor.born;
+    if (actor.entry === 'ball' && age < SPAWN_MS) {
+      const k = age / (SPAWN_MS * 0.62);
+      if (k < 1) {
+        const x = lerp(actor.from.x, actor.x, k);
+        const y = lerp(actor.from.y - 14, actor.y - 4, k) - Math.sin(k * Math.PI) * 22;
+        this.drawBall(p, x, y, now, false);
+      }
+    }
+    if (actor.leaving?.kind === 'recall') {
+      const parent = actor.agent.parentId ? this.actors.get(actor.agent.parentId) : undefined;
+      const t = now - actor.leaving.start - CHEER_MS;
+      if (parent && t > 0) {
+        const k = t / RECALL_MS;
+        const [x0, y0, x1, y1] = [parent.look.x, parent.look.y - 10, actor.look.x, actor.look.y - 10];
+        const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 2));
+        for (let i = 0; i <= n; i++) {
+          if ((i + Math.floor(now / 40)) % 3 === 0) continue;
+          const jitter = Math.round(Math.sin(i * 1.7 + now / 30));
+          p.px(Math.round(lerp(x0, x1, i / n)), Math.round(lerp(y0, y1, i / n)) + jitter, i % 2 ? C.r4 : C.white);
+        }
+        if (k > 0.5) {
+          const q = (k - 0.5) * 2;
+          const ox = Math.round(lerp(x1, x0, q));
+          const oy = Math.round(lerp(y1, y0, q));
+          p.rect(ox - 1, oy - 1, 3, 3, C.r4);
+          p.px(ox, oy, C.white);
+        }
+      }
+    }
+  }
+
+  private drawLinks(p: Pix, actor: Actor): void {
+    for (const a of this.actors.values()) {
+      if (a.agent.sessionId !== actor.agent.sessionId || !a.agent.parentId) continue;
+      const parent = this.actors.get(a.agent.parentId);
+      if (!parent) continue;
+      const [x0, y0, x1, y1] = [parent.look.x, parent.look.y - 6, a.look.x, a.look.y - 6];
+      const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0)));
+      for (let i = 0; i <= n; i++) if (i % 4 < 2) p.px(Math.round(lerp(x0, x1, i / n)), Math.round(lerp(y0, y1, i / n)), a.team);
+    }
+  }
+
+  private drawCard(p: Pix, actor: Actor): void {
+    const { agent, species } = actor;
+    const detail = agent.detail ? `: ${clip(agent.detail, 26)}` : '';
+    const lines: [string, string][] = [
+      [`${species.name}${actor.shiny ? ' (shiny)' : ''} · ${agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? 'sub-agent')}`, actor.team],
+      [clip(agent.title, 34), C.pa3],
+      [`${agent.maybeWaiting ? 'Waiting for approval?' : ACTIVITY_LABEL[agent.activity]}${detail}`, C.y4],
+      [`Sprite: ${clip((actor.shiny && species.shinyCredit) || species.credit || 'PMD Sprite Collab', 30)}`, C.t2],
+    ];
+    const tags = lines.map(([text, color]) => label(text, color));
+    const w = Math.max(...tags.map((t) => t.width)) + 6;
+    const h = tags.length * 9 + 5;
+    const x = Math.round(Math.min(W - w - 2, Math.max(2, actor.look.x - w / 2)));
+    const top = actor.look.y - this.setOf(actor).headroom - h - 18;
+    const y = Math.round(top < 2 ? actor.look.y + 14 : top);
+    p.rect(x, y, w, h, C.ink);
+    p.rect(x + 1, y + 1, w - 2, h - 2, C.ink2);
+    p.h(x + 1, y + 1, w - 2, C.shade);
+    tags.forEach((t, i) => p.ctx.drawImage(t, x + 2, y + 2 + i * 9));
+  }
+}
