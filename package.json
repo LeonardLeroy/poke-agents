@@ -138,6 +138,19 @@
           "default": {},
           "markdownDescription": "Species per agent type, by English or French name or Pokédex number. Use `orchestrator` for top-level agents, for example `{ \"orchestrator\": \"Pikachu\", \"Explore\": \"Abra\", \"Plan\": 65 }`. Agents you customized in the lab keep their own choice."
         },
+        "pokemonAgents.generations": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "uniqueItems": true,
+          "default": [],
+          "markdownDescription": "Generations the Pokémon of your agents come from, for example `[1]` for the original 151 only. Empty for every generation. Species picked in the lab or set by agent type are not limited."
+        },
         "pokemonAgents.shinyRate": {
           "type": "number",
           "default": 32,

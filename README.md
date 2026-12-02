@@ -67,6 +67,7 @@ generation and type, and previews the walk cycle before you apply it.
 | `pokemonAgents.spawnEffect` | `split` | `split`, `ball` or `none` |
 | `pokemonAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |
 | `pokemonAgents.speciesByAgentType` | `{}` | For example `{ "orchestrator": "Pikachu", "Explore": "Abra", "Plan": 65 }` |
+| `pokemonAgents.generations` | `[]` | Generations the automatic picks come from, for example `[1]`; every one when empty |
 | `pokemonAgents.shinyRate` | `32` | One agent in this many is shiny, `0` for never |
 | `pokemonAgents.evolution` | `true` | Levels and evolution; when off, orchestrators appear fully evolved |
 | `pokemonAgents.showNames` | `true` | Orchestrator names under their Pokémon |
@@ -92,7 +93,7 @@ npm run package   # build a .vsix
 The browser harness replays a scripted team session through the real parser. URL
 parameters mirror the settings: `effect=ball`, `mode=random`, `shiny=1`, `names=0`,
 `bubbles=0`, `links=0`, `evolution=0`, `reduced`, `time=night`, `lang=fr`,
-`type=Explore:Abra`, plus `hour=21` to force the clock and `sheet` to show the bitmap font.
+`type=Explore:Abra`, `gen=1`, plus `hour=21` to force the clock and `sheet` to show the bitmap font.
 
 The roster is generated with `node scripts/build-roster.mjs <generation...>` from the
 PokeAPI data and the Sprite Collab tracker. It also rewrites `CREDITS.md`.

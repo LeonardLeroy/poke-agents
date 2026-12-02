@@ -151,6 +151,7 @@ function config(): ViewConfig {
     speciesMode: pick('mode', ['family', 'random', 'parent'], 'family'),
     shinyRate: params.has('shiny') ? Number(params.get('shiny')) || 0 : 32,
     typeSpecies: Object.fromEntries(params.getAll('type').map((pair) => [pair.split(':')[0]!, pair.split(':')[1] ?? ''])),
+    generations: params.getAll('gen').map(Number),
     names: flag('names'),
     bubbles: flag('bubbles'),
     links: flag('links'),

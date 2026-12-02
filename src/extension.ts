@@ -28,6 +28,7 @@ function viewConfig(overrides: Record<string, Override>): ViewConfig {
   const config = vscode.workspace.getConfiguration('pokemonAgents');
   const names = config.get<'auto' | 'english' | 'french'>('speciesNames', 'auto');
   const byType = config.get<Record<string, unknown>>('speciesByAgentType', {});
+  const gens = config.get<unknown>('generations', []);
   return {
     spawnEffect: config.get<SpawnEffect>('spawnEffect', 'split'),
     speciesMode: config.get<SpeciesMode>('speciesMode', 'family'),
@@ -37,6 +38,7 @@ function viewConfig(overrides: Record<string, Override>): ViewConfig {
         .filter(([, v]) => typeof v === 'string' || typeof v === 'number')
         .map(([k, v]) => [k, String(v)]),
     ),
+    generations: Array.isArray(gens) ? gens.filter((g): g is number => Number.isInteger(g)) : [],
     names: config.get<boolean>('showNames', true),
     bubbles: config.get<boolean>('showBubbles', true),
     links: config.get<boolean>('showTeamLinks', true),

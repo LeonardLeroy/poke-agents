@@ -2,7 +2,7 @@
 import { animMs, frameAt } from '../core/animdata.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
 import { evolveTo } from '../core/progress.ts';
-import { findSpecies, type Fx, pickSpecies, type Species, spriteKey, TYPE_FX } from '../core/species.ts';
+import { findSpecies, type Fx, ofGenerations, pickSpecies, type Species, spriteKey, TYPE_FX } from '../core/species.ts';
 import { type Activity, type AgentView, DEFAULT_CONFIG, type SpawnEffect, type ViewConfig } from '../shared/protocol.ts';
 import { drawBubble, type IconName, label } from './font.ts';
 import { ACTIVITY_LABEL } from './panel.ts';
@@ -425,18 +425,19 @@ export class Actors {
     return actor;
   }
 
-  /** Override first, then the species set for the agent type, then the automatic pick, grown to the agent's level. */
+  /** Override first, then the species set for the agent type, then the automatic pick among the allowed generations, grown to the agent's level. */
   private choose(agent: AgentView, parent?: Species): [Species, boolean] {
     const seed = hash(agent.id);
     const usable = (s?: Species) => (s?.sprite ? s : undefined);
     const own = this.config.overrides[agent.id];
     const typed = this.config.typeSpecies[agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? '')];
     const evolve = this.config.evolution;
-    const auto = pickSpecies(this.roster, seed, parent, this.config.speciesMode, evolve);
+    const pool = ofGenerations(this.roster, this.config.generations);
+    const auto = pickSpecies(pool, seed, parent, this.config.speciesMode, evolve);
     const species =
       usable(own?.species === undefined ? undefined : findSpecies(this.roster, own.species)) ??
       usable(typed === undefined ? undefined : findSpecies(this.roster, typed)) ??
-      (auto && evolve ? evolveTo(this.roster, auto, agent.level, seed >>> 12) : auto) ??
+      (auto && evolve ? evolveTo(pool, auto, agent.level, seed >>> 12) : auto) ??
       this.roster[0]!;
     const rate = this.config.shinyRate;
     const shiny = own?.shiny ?? (rate > 0 && (seed >>> 9) % rate === 0);
