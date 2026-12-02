@@ -1,0 +1,70 @@
+{
+  "name": "pokemon-agents",
+  "displayName": "Pokémon Agents",
+  "description": "Watch your coding agents and their sub-agents work as animated Pokémon in a pixel-art lab.",
+  "version": "0.1.0",
+  "publisher": "leonardleroy",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LeonardLeroy/pokemon_extension.git"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "agents",
+    "sub-agents",
+    "pixel art",
+    "pokemon",
+    "visualization"
+  ],
+  "main": "./dist/extension.cjs",
+  "contributes": {
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "pokemonAgents",
+          "title": "Pokémon Agents",
+          "icon": "media/panel.svg"
+        }
+      ]
+    },
+    "views": {
+      "pokemonAgents": [
+        {
+          "type": "webview",
+          "id": "pokemonAgents.lab",
+          "name": "Lab"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "pokemonAgents.show",
+        "title": "Show Lab",
+        "category": "Pokémon Agents"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "check": "tsc --noEmit -p .",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/vscode": "~1.100.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
