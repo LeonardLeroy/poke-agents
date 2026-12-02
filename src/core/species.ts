@@ -22,6 +22,34 @@ export interface Species {
 /** How sub-agents get their species: a younger stage of the parent's family, any species, or the parent's. */
 export type SpeciesMode = 'family' | 'random' | 'parent';
 
+/** Sparks hop, embers and glows rise, drops fall, leaves and dust drift. */
+export type Fx = 'spark' | 'ember' | 'glow' | 'drop' | 'leaf' | 'dust';
+
+/**
+ * Type affinities: the particles a Pokémon gives off while it works, in colors of the lab
+ * palette, and the furniture it likes to work next to when several workstations are free.
+ */
+export const TYPE_FX: Record<string, { fx: Fx; colors: readonly string[]; near?: string }> = {
+  normal: { fx: 'dust', colors: ['#c7d0e0', '#e4e9f2'] },
+  fire: { fx: 'ember', colors: ['#ff8475', '#ffcf4d', '#fff1a6'], near: 'Coffee corner' },
+  water: { fx: 'drop', colors: ['#559ce6', '#a1d2ff'], near: 'Water cooler' },
+  electric: { fx: 'spark', colors: ['#fff1a6', '#ffcf4d', '#ffffff'], near: 'Server rack' },
+  grass: { fx: 'leaf', colors: ['#76c256', '#b4e27a'], near: 'Reading table' },
+  ice: { fx: 'drop', colors: ['#ffffff', '#c0fff0'], near: 'Water cooler' },
+  fighting: { fx: 'dust', colors: ['#da4545', '#c7d0e0'], near: 'Workbench' },
+  poison: { fx: 'glow', colors: ['#ad6dd4', '#7743a6'] },
+  ground: { fx: 'dust', colors: ['#b47b45', '#d6a26a'] },
+  flying: { fx: 'leaf', colors: ['#ffffff', '#c7d0e0'], near: 'Radio station' },
+  psychic: { fx: 'glow', colors: ['#ff8cc6', '#ffc2e0'], near: 'Map table' },
+  bug: { fx: 'leaf', colors: ['#b4e27a', '#ffcf4d'], near: 'Reading table' },
+  rock: { fx: 'dust', colors: ['#949fb6', '#c6cedc'] },
+  ghost: { fx: 'glow', colors: ['#ad6dd4', '#4a2870'], near: 'Library' },
+  dragon: { fx: 'ember', colors: ['#ad6dd4', '#559ce6', '#ff8475'], near: 'Teleporter' },
+  dark: { fx: 'dust', colors: ['#3a3352', '#7d88a3'] },
+  steel: { fx: 'spark', colors: ['#eef2f8', '#a1d2ff'], near: 'Workbench' },
+  fairy: { fx: 'glow', colors: ['#ffc2e0', '#ffffff'], near: 'Meditation corner' },
+};
+
 /** One orchestrator in this many is legendary or mythical. */
 const RARE_ONE_IN = 48;
 

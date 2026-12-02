@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { findSpecies, matchSpecies, pickSpecies, type Species, spriteKey } from '../src/core/species.ts';
+import { findSpecies, matchSpecies, pickSpecies, type Species, spriteKey, TYPE_FX } from '../src/core/species.ts';
 import { cleanOverride } from '../src/shared/protocol.ts';
 
 const sp = (id: number, chain: number, stage: number, extra: Partial<Species> = {}): Species => ({
@@ -58,6 +59,17 @@ test('species are found by number or by name in either language', () => {
   assert.equal(findSpecies(dex, 'Nidoran♂')?.id, 32);
   assert.equal(findSpecies(dex, 'missingno'), undefined);
   assert.ok(matchSpecies(dex[4]!, 'pté') && matchSpecies(dex[4]!, 'aero') && matchSpecies(dex[0]!, '2') && !matchSpecies(dex[0]!, '3'));
+});
+
+test('every roster type has particles, and liked furniture exists in the lab', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const types = new Set((JSON.parse(read('../data/pokedex.json')).species as Species[]).flatMap((s) => s.types));
+  for (const t of types) assert.ok(TYPE_FX[t], `no effect for ${t}`);
+  const scene = read('../src/webview/scene.ts');
+  for (const [t, { near, colors }] of Object.entries(TYPE_FX)) {
+    assert.ok(colors.length && colors.every((c) => /^#[0-9a-f]{6}$/.test(c)), t);
+    if (near) assert.ok(scene.includes(`name: '${near}'`), `${t} likes a missing piece: ${near}`);
+  }
 });
 
 test('overrides keep only valid fields', () => {
