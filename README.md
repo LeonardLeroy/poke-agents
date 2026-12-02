@@ -21,6 +21,9 @@ touch and when they wait for you.
   are rare, shinies show up from time to time.
 - **Levels and evolution.** Tool calls, finished todos and finished sub-agents earn
   experience. Pokémon evolve at levels 6 and 12, with a flash of light.
+- **A Pokédex.** Every species your agents bring to the lab is recorded with the number of
+  sessions and sub-agents that used it, with counters per generation and silhouettes for
+  the species still to meet.
 - **Delegation you can see.** The orchestrator splits into a glowing copy or throws a ball
   for each sub-agent. Finished sub-agents celebrate and fly back to their parent as light.
 - **Faithful animation.** Walk cycles in eight directions, idle, sleep, hurt and gesture
@@ -45,6 +48,7 @@ the open workspace appear on their own.
 | Clear the selection | Escape, or click the empty floor |
 | Change species, shiny, nickname | Buttons of the details card |
 | Open a touched file | Click it in the details card |
+| Open the Pokédex | The `Dex` button |
 
 The species picker searches English and French names and Pokédex numbers, filters by
 generation and type, and previews the walk cycle before you apply it.
@@ -68,7 +72,7 @@ generation and type, and previews the walk cycle before you apply it.
 | `pokemonAgents.timeOfDay` | `clock` | `clock`, `day` or `night` |
 | `pokemonAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
 
-Commands: `Show Lab`, `Clear Sprite Cache`, `Reset Customizations`.
+Commands: `Show Lab`, `Clear Sprite Cache`, `Reset Customizations`, `Reset Pokédex`.
 
 ## Development
 

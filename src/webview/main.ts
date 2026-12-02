@@ -1,7 +1,9 @@
 import './style.css';
 import pokedex from '../../data/pokedex.json';
+import type { Dex } from '../core/pokedex.ts';
 import type { Species } from '../core/species.ts';
 import { DEFAULT_CONFIG, type Override, type ViewConfig } from '../shared/protocol.ts';
+import { Pokedex } from './dex.ts';
 import { connect } from './host.ts';
 import { Lab } from './lab.ts';
 import { TeamPanel } from './panel.ts';
@@ -20,6 +22,8 @@ let selected: string | undefined;
 const lab = new Lab(stage, bank, roster);
 const name = (s: Species) => lab.actors.speciesName(s);
 const picker = new SpeciesPicker(roster, bank, name);
+const dexView = new Pokedex(roster, bank, name);
+let dex: Dex = {};
 /** Merges a change into the agent's saved choices; undefined fields are dropped by the host. */
 const override = (id: string, change: Override) => host.post({ type: 'override', id, override: { ...config.overrides[id], ...change } });
 
@@ -51,13 +55,16 @@ function configure(next: ViewConfig): void {
 }
 
 lab.onSelect = select;
-app.append(stage, panel.el, picker.el);
+lab.onDex = () => dexView.open(dex);
+lab.actors.onSeen = (agent, species, shiny) => host.post({ type: 'seen', id: agent.id, kind: agent.kind, species: species.id, shiny });
+app.append(stage, panel.el, picker.el, dexView.el);
 const hour = new URLSearchParams(location.search).get('hour');
 if (hour !== null && Number.isFinite(Number(hour))) lab.hour = Number(hour);
 reducedMotion.addEventListener('change', () => configure(config));
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (picker.el.hidden) select(undefined);
+  if (!dexView.el.hidden) dexView.close();
+  else if (picker.el.hidden) select(undefined);
   else picker.close();
 });
 
@@ -68,6 +75,10 @@ host.listen((m) => {
     if (selected && !m.agents.some((a) => a.id === selected)) select(undefined);
   } else if (m.type === 'sprite') bank.receive(m);
   else if (m.type === 'config') configure(m.config);
+  else if (m.type === 'dex') {
+    dex = m.dex;
+    dexView.update(dex);
+  }
 });
 panel.update([]);
 host.post({ type: 'ready' });

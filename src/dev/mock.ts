@@ -9,6 +9,7 @@
 import { promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';
 import { parseAnimData, pickWanted, SPRITE_SOURCE } from '../core/animdata.ts';
+import { type Dex, recordSeen } from '../core/pokedex.ts';
 import { parseLine } from '../core/transcript.ts';
 import { cleanOverride, DEFAULT_CONFIG, type HostMessage, type Override, type ViewConfig, type ViewMessage } from '../shared/protocol.ts';
 import { drawBubble, drawText, LINE_HEIGHT } from '../webview/font.ts';
@@ -16,6 +17,7 @@ import { C, makeCanvas, Pix } from '../webview/pix.ts';
 
 const LOOP_MS = 100_000;
 const OVERRIDES_KEY = 'pokemon-agents.overrides';
+const DEX_KEY = 'pokemon-agents.dex';
 const params = new URLSearchParams(location.search);
 const MAIN = 'dev-main';
 const DOCS = 'dev-docs';
@@ -169,6 +171,8 @@ function saveOverride(id: string, override: unknown): void {
   send({ type: 'config', config: config() });
 }
 
+const dexState = (): { dex: Dex; counted: string[] } => JSON.parse(localStorage.getItem(DEX_KEY) ?? '{"dex":{},"counted":[]}');
+
 function publish(): void {
   const now = Date.now();
   if (now - t0 > LOOP_MS) restart(now);
@@ -180,8 +184,16 @@ window.mockHost = {
   postMessage(m: ViewMessage) {
     if (m.type === 'ready') {
       send({ type: 'config', config: config() });
+      send({ type: 'dex', dex: dexState().dex });
       publish();
     } else if (m.type === 'sprite') void sprite(m.key);
+    else if (m.type === 'seen') {
+      const { dex, counted } = dexState();
+      const next = recordSeen(dex, counted, m, Date.now());
+      if (!next) return;
+      localStorage.setItem(DEX_KEY, JSON.stringify(next));
+      send({ type: 'dex', dex: next.dex });
+    }
     else if (m.type === 'override') saveOverride(m.id, m.override);
     else if (m.type === 'rename') {
       const nickname = prompt(`Nickname for "${m.title}"`, overrides()[m.id]?.nickname ?? '');

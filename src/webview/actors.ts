@@ -107,6 +107,8 @@ interface Actor {
   hurtAt: number;
   hurtUntil: number;
   popped?: boolean;
+  /** Species and shiny state last reported to the Pokédex. */
+  shown?: string;
   look: Look;
 }
 
@@ -133,6 +135,8 @@ export class Actors {
   hover?: string;
   /** Agent picked in the panel or by a click: its ring, team names and links stay on. */
   selected?: string;
+  /** Each species and shiny state a Pokémon shows, once per actor, for the Pokédex. */
+  onSeen?: (agent: AgentView, species: Species, shiny: boolean) => void;
   private readonly scene: Scene;
   private readonly bank: SpriteBank;
   private readonly roster: Species[];
@@ -244,6 +248,12 @@ export class Actors {
         this.burst(actor.x, actor.y - 12, 18, [C.white, C.b4, C.y4], now);
       }
       if (evo && now >= evo.start + EVOLVE_MS) actor.evolution = undefined;
+      // one place catches every change: spawn, evolution, settings and picks in the lab
+      const shown = `${actor.species.id}:${actor.shiny}`;
+      if (actor.shown !== shown) {
+        actor.shown = shown;
+        this.onSeen?.(actor.agent, actor.species, actor.shiny);
+      }
       if (actor.entry !== 'instant' && now < actor.born + SPAWN_MS) continue;
       this.move(actor, dt, now);
       if (actor.thinkAt !== undefined && now > actor.thinkAt) {

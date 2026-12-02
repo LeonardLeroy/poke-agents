@@ -18,6 +18,8 @@ export class Lab {
   hour?: number;
   /** A Pokémon (its agent id) or the empty floor was clicked. */
   onSelect?: (id?: string) => void;
+  /** The Pokédex button was pressed. */
+  onDex?: () => void;
   readonly actors: Actors;
   private readonly ctx = this.canvas.getContext('2d')!;
   private readonly world: HTMLCanvasElement;
@@ -167,6 +169,7 @@ export class Lab {
       ['−', 'Zoom out', () => this.zoomBy(-1)],
       ['+', 'Zoom in', () => this.zoomBy(1)],
       ['⤢', 'Fit the lab (double-click)', () => this.refit()],
+      ['Dex', 'Pokédex', () => this.onDex?.()],
     ];
     for (const [text, title, run] of tools) {
       const button = document.createElement('button');

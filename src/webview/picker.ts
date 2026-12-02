@@ -3,7 +3,7 @@ import { matchSpecies, type Species, spriteKey } from '../core/species.ts';
 import { el, typeChips } from './panel.ts';
 import { drawFrame, type SpriteBank } from './sprites.ts';
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 /** Each preview direction is shown this long. */
 const TURN_MS = 900;
 
