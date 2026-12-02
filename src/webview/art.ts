@@ -1,0 +1,935 @@
+/**
+ * Original procedural pixel art for the lab: floors, walls and furniture.
+ * Static pieces render once into canvases; animated details are drawn every frame.
+ */
+import { C, hash, makeCanvas, pick, Pix, rng } from './pix.ts';
+
+export function sprite(w: number, h: number, draw: (p: Pix) => void): HTMLCanvasElement {
+  const [canvas, ctx] = makeCanvas(w, h);
+  draw(new Pix(ctx));
+  return canvas;
+}
+
+/** Smooth value noise on a coarse random grid, values in [0, 1]. */
+function noise(seed: number, cells: number): (x: number, y: number) => number {
+  const r = rng(seed);
+  const grid = Array.from({ length: (cells + 2) * (cells + 2) }, () => r());
+  const at = (i: number, j: number) => grid[j * (cells + 2) + i]!;
+  const s = (t: number) => t * t * (3 - 2 * t);
+  return (x, y) => {
+    const gx = x * cells;
+    const gy = y * cells;
+    const i = Math.floor(gx);
+    const j = Math.floor(gy);
+    const fx = s(gx - i);
+    const fy = s(gy - j);
+    const top = at(i, j) * (1 - fx) + at(i + 1, j) * fx;
+    const bottom = at(i, j + 1) * (1 - fx) + at(i + 1, j + 1) * fx;
+    return top * (1 - fy) + bottom * fy;
+  };
+}
+
+// ---------------------------------------------------------------- floors and walls
+
+export function woodFloor(p: Pix, x0: number, y0: number, w: number, h: number, seed: number): void {
+  const r = rng(seed);
+  for (let y = y0; y < y0 + h; y += 4) {
+    let x = x0 - Math.floor(r() * 24);
+    while (x < x0 + w) {
+      const len = 18 + Math.floor(r() * 30);
+      const tone = r();
+      const [hi, base, grain] = tone < 0.25 ? [C.w5, C.w4, C.w3] : tone < 0.6 ? [C.w4, C.w3, C.w2] : [C.w4, '#835231', C.w2];
+      const xs = Math.max(x, x0);
+      const xe = Math.min(x + len, x0 + w);
+      p.h(xs, y, xe - xs, hi);
+      p.rect(xs, y + 1, xe - xs, 2, base);
+      p.h(xs, y + 3, xe - xs, C.w1);
+      for (let i = 0; i < len / 7; i++) {
+        const gx = Math.max(xs, x + Math.floor(r() * len));
+        p.h(gx, y + 1 + Math.floor(r() * 2), Math.min(2 + Math.floor(r() * 4), xe - gx), grain);
+      }
+      if (r() < 0.12) {
+        const kx = x + 3 + Math.floor(r() * (len - 6));
+        if (kx >= xs && kx + 1 < xe) {
+          p.px(kx, y + 1, C.w1);
+          p.px(kx + 1, y + 2, grain);
+        }
+      }
+      if (x + len < x0 + w && x + len >= x0) p.v(x + len, y, 4, C.w1);
+      x += len + 1;
+    }
+  }
+}
+
+export function labFloor(p: Pix, x0: number, y0: number, w: number, h: number, seed: number): void {
+  const r = rng(seed);
+  for (let ty = 0; ty < h; ty += 16) {
+    for (let tx = 0; tx < w; tx += 16) {
+      const x = x0 + tx;
+      const y = y0 + ty;
+      p.rect(x, y, 16, 16, ((tx + ty) / 16) % 2 ? '#99a4bd' : C.t2);
+      p.h(x, y, 16, C.t0);
+      p.v(x, y, 16, C.t0);
+      p.h(x + 1, y + 1, 15, C.t3);
+      p.v(x + 1, y + 1, 15, C.t3);
+      p.h(x + 1, y + 15, 15, C.t1);
+      p.v(x + 15, y + 1, 14, C.t1);
+      for (let i = 0; i < 3; i++) p.px(x + 3 + Math.floor(r() * 11), y + 3 + Math.floor(r() * 11), r() < 0.5 ? C.t1 : C.t3);
+      if (r() < 0.2) {
+        p.h(x + 3, y + 3, 3, C.t4);
+        p.px(x + 3, y + 4, C.t4);
+      }
+    }
+  }
+}
+
+export function wall(p: Pix, w: number): void {
+  p.rect(0, 0, w, 3, C.ink2);
+  p.h(0, 3, w, C.wa0);
+  p.rect(0, 4, w, 16, C.wa2);
+  for (let x = 0; x < w; x += 8) {
+    p.v(x, 4, 16, C.wa1);
+    p.v(x + 4, 4, 16, '#3f5c87');
+  }
+  for (let y = 7; y < 19; y += 6) {
+    for (let x = 2; x < w; x += 8) {
+      p.px(x, y, C.wa3);
+      p.px(x - 1, y + 1, C.wa3);
+      p.px(x + 1, y + 1, C.wa3);
+      p.px(x, y + 2, C.wa3);
+    }
+  }
+  p.h(0, 19, w, C.wa1);
+  p.h(0, 20, w, C.w5);
+  p.h(0, 21, w, C.w3);
+  p.h(0, 22, w, C.w1);
+  p.rect(0, 23, w, 7, C.wc2);
+  for (let x = 0; x < w; x += 20) {
+    p.h(x + 2, 24, 16, C.wc3);
+    p.v(x + 2, 24, 5, C.wc3);
+    p.h(x + 3, 28, 15, C.wc1);
+    p.v(x + 17, 25, 4, C.wc1);
+  }
+  p.h(0, 30, w, C.w3);
+  p.h(0, 31, w, C.w1);
+}
+
+/** Dark room border: side walls and the front lip. */
+export function roomEdges(p: Pix, w: number, h: number): void {
+  p.rect(0, 0, 3, h, C.wa0);
+  p.v(3, 0, h, C.ink);
+  p.rect(w - 3, 0, 3, h, C.wa0);
+  p.v(w - 4, 0, h, C.ink);
+  p.rect(0, h - 3, w, 3, C.wa0);
+  p.h(0, h - 4, w, C.ink);
+}
+
+/** Soft contact shadow below a piece of furniture. */
+export function contactShadow(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h = 3): void {
+  ctx.fillStyle = 'rgba(10, 8, 24, 0.28)';
+  ctx.fillRect(x + 1, y, w - 2, h);
+  ctx.fillStyle = 'rgba(10, 8, 24, 0.16)';
+  ctx.fillRect(x, y + h, w, 1);
+}
+
+// ---------------------------------------------------------------- wall decorations
+
+export function windowFrame(p: Pix, x: number, y: number): void {
+  p.h(x - 5, y - 2, 42, C.m3);
+  p.px(x - 6, y - 2, C.m5);
+  p.px(x + 37, y - 2, C.m5);
+  p.box(x, y, 32, 20, C.w2, C.w0);
+  p.h(x + 1, y + 1, 30, C.w3);
+  p.rect(x - 2, y + 20, 36, 2, C.w4);
+  p.h(x - 2, y + 20, 36, C.w5);
+  p.h(x - 2, y + 22, 36, C.w1);
+  for (const cx of [x - 4, x + 31]) {
+    p.rect(cx, y - 1, 5, 22, C.r2);
+    for (let j = 0; j < 22; j += 1) {
+      p.px(cx + 1 + ((j >> 2) % 2), y - 1 + j, C.r3);
+      p.px(cx + 3 + ((j >> 2) % 2), y - 1 + j, C.r1);
+    }
+    p.h(cx, y + 11, 5, C.y2);
+    p.h(cx, y + 12, 5, C.y1);
+  }
+}
+
+/** Sky seen through a window: changes with darkness (0 day, 1 night). */
+export function sky(p: Pix, x: number, y: number, w: number, h: number, dark: number, t: number): void {
+  const ctx = p.ctx;
+  const bands = dark < 0.25 ? [C.b3, '#73b4ef', C.b4] : dark < 0.75 ? [C.p2, C.r4, C.y3] : [C.b0, '#18224f', C.p0];
+  for (let j = 0; j < h; j++) {
+    const k = (j / h) * 3;
+    const band = Math.floor(k);
+    const next = Math.min(2, band + 1);
+    p.h(x, y + j, w, bands[band]!);
+    if (k - band > 0.65 && band < 2) for (let i = (j % 2); i < w; i += 2) p.px(x + i, y + j, bands[next]!);
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  if (dark >= 0.75) {
+    for (let i = 0; i < 9; i++) {
+      const sx = x + (hash(`star${i}`) % w);
+      const sy = y + (hash(`sky${i}`) % (h - 2));
+      if ((Math.floor(t / 700) + i) % 5 !== 0) p.px(sx, sy, i % 3 ? C.y4 : C.white);
+    }
+    p.ellipse(x + w - 7, y + 4, 2, 2, C.pa3);
+    p.ellipse(x + w - 6, y + 3, 2, 2, bands[0]!);
+  } else {
+    for (let i = 0; i < 2; i++) {
+      const cx = x - 10 + ((t / (1800 + i * 900) + i * 17) % (w + 14));
+      const cy = y + 3 + i * 6;
+      const cloud = dark < 0.25 ? C.white : C.pk2;
+      p.rect(cx + 1, cy, 6, 2, cloud);
+      p.rect(cx, cy + 1, 9, 2, cloud);
+      p.h(cx + 1, cy + 3, 8, dark < 0.25 ? C.b4 : C.r4);
+    }
+  }
+  ctx.restore();
+  // mullions on top of the sky
+  p.rect(x + 13, y, 2, h, C.w2);
+  p.h(x + 13, y, 1, C.w3);
+  p.rect(x, y + 7, w, 2, C.w2);
+  p.h(x, y + 7, w, C.w3);
+}
+
+export function clockFace(p: Pix, cx: number, cy: number): void {
+  p.ellipse(cx, cy, 7, 7, C.ink);
+  p.ellipse(cx, cy, 6, 6, C.r2);
+  p.ellipse(cx, cy, 5, 5, C.pa3);
+  p.px(cx - 4, cy - 2, C.white);
+  p.px(cx - 3, cy - 3, C.white);
+  for (const [dx, dy] of [[0, -4], [4, 0], [0, 4], [-4, 0]] as const) p.px(cx + dx, cy + dy, C.ink2);
+  p.rect(cx - 1, cy + 7, 3, 1, C.ink);
+}
+
+export function clockHands(p: Pix, cx: number, cy: number, date: Date): void {
+  const m = date.getMinutes() + date.getSeconds() / 60;
+  const hr = (date.getHours() % 12) + m / 60;
+  const hand = (turns: number, len: number, c: string) => {
+    const a = turns * Math.PI * 2;
+    p.line(cx, cy, cx + Math.round(Math.sin(a) * len), cy - Math.round(Math.cos(a) * len), c);
+  };
+  hand(hr / 12, 2, C.ink);
+  hand(m / 60, 4, C.ink2);
+  const s = (date.getSeconds() / 60) * Math.PI * 2;
+  p.px(cx + Math.round(Math.sin(s) * 4), cy - Math.round(Math.cos(s) * 4), C.r3);
+  p.px(cx, cy, C.r2);
+}
+
+export function door(p: Pix, x: number, y: number): void {
+  p.box(x, y, 24, 28, C.w1, C.w0);
+  p.rect(x + 2, y + 2, 20, 26, C.w3);
+  p.v(x + 2, y + 2, 26, C.w4);
+  const panel = (px: number, py: number, w: number, h: number) => {
+    p.rect(px, py, w, h, C.w2);
+    p.h(px, py, w, C.w1);
+    p.v(px, py, h, C.w1);
+    p.h(px + 1, py + h - 1, w - 1, C.w4);
+    p.v(px + w - 1, py + 1, h - 1, C.w4);
+  };
+  panel(x + 5, y + 4, 14, 9);
+  panel(x + 5, y + 16, 14, 10);
+  p.rect(x + 7, y + 6, 10, 5, C.b4);
+  p.dither(x + 7, y + 6, 10, 5, C.pa3);
+  p.px(x + 19, y + 15, C.y3);
+  p.px(x + 19, y + 16, C.y1);
+  p.px(x + 18, y + 15, C.y4);
+}
+
+export function doorMat(p: Pix, x: number, y: number): void {
+  p.box(x, y, 28, 9, C.r1, C.ink);
+  p.frame(x + 2, y + 2, 24, 5, C.y2);
+  p.dither(x + 3, y + 3, 22, 3, C.r2);
+}
+
+export function whiteboard(p: Pix, x: number, y: number, seed: number): void {
+  const r = rng(seed);
+  p.box(x, y, 48, 24, C.m5, C.ink);
+  p.frame(x + 1, y + 1, 46, 22, C.m4);
+  p.rect(x + 2, y + 2, 44, 20, C.pa3);
+  for (let i = 0; i < 3; i++) p.line(x + 6 + i * 14, y + 21, x + 14 + i * 14, y + 3, C.t4);
+  p.frame(x + 4, y + 4, 9, 5, C.b2);
+  p.frame(x + 4, y + 13, 9, 5, C.b2);
+  p.line(x + 13, y + 6, x + 19, y + 9, C.r2);
+  p.line(x + 13, y + 15, x + 19, y + 11, C.r2);
+  p.frame(x + 19, y + 8, 9, 5, C.g2);
+  for (let i = 0; i < 4; i++) p.h(x + 31, y + 4 + i * 3, 4 + Math.floor(r() * 9), C.ink2);
+  for (let i = 0; i < 4; i++) p.v(x + 32 + i * 3, y + 20 - (2 + i * 2), 2 + i * 2, i === 3 ? C.r3 : C.g3);
+  const notes = [C.y3, C.pk, C.b4, C.g5];
+  notes.forEach((c, i) => {
+    const nx = x + 6 + i * 4 + (i > 1 ? 24 : 0);
+    const ny = y + 1 + (i % 2) * 2;
+    if (i < 2) return;
+    p.rect(nx, ny, 5, 5, c);
+    p.px(nx + 4, ny + 4, C.pa0);
+    p.px(nx + 2, ny, C.r2);
+  });
+  p.rect(x + 3, y + 24, 42, 2, C.m3);
+  p.h(x + 3, y + 24, 42, C.m4);
+  p.h(x + 8, y + 23, 3, C.r2);
+  p.h(x + 13, y + 23, 3, C.b2);
+  p.h(x + 18, y + 23, 3, C.g2);
+  p.rect(x + 36, y + 22, 5, 2, C.b1);
+  p.h(x + 36, y + 22, 5, C.pa1);
+}
+
+export function badgeCase(p: Pix, x: number, y: number): void {
+  p.box(x, y, 26, 14, C.r1, C.ink);
+  p.frame(x + 1, y + 1, 24, 12, C.w3);
+  const colors = [C.y3, C.b3, C.r3, C.g4, C.p3, C.pk, C.m4, C.s4];
+  colors.forEach((c, i) => {
+    const bx = x + 3 + (i % 4) * 5;
+    const by = y + 3 + Math.floor(i / 4) * 5;
+    p.rect(bx + 1, by, 2, 4, c);
+    p.rect(bx, by + 1, 4, 2, c);
+    p.px(bx + 1, by + 1, C.white);
+    p.px(bx + 2, by + 3, C.ink2);
+  });
+}
+
+// ---------------------------------------------------------------- furniture sprites
+
+const BOOKS: readonly (readonly [string, string, string])[] = [
+  [C.r2, C.r1, C.r3], [C.b2, C.b1, C.b3], [C.g3, C.g2, C.g4], [C.y2, C.y1, C.y3], [C.p2, C.p1, C.p3],
+  [C.w4, C.w2, C.w5], [C.pa1, C.pa0, C.pa2], [C.s3, C.s2, C.s4], [C.m3, C.m2, C.m4], [C.r3, C.r2, C.r4],
+];
+
+function shelfDecor(p: Pix, r: () => number, x: number, bottom: number): number {
+  const kind = Math.floor(r() * 4);
+  if (kind === 0) {
+    // potted sprout
+    p.rect(x + 1, bottom - 3, 4, 3, C.w4);
+    p.h(x + 1, bottom - 3, 4, C.w5);
+    p.px(x + 2, bottom - 4, C.g3);
+    p.px(x + 3, bottom - 5, C.g4);
+    p.px(x + 1, bottom - 5, C.g4);
+    p.px(x + 4, bottom - 6, C.g5);
+  } else if (kind === 1) {
+    // capture ball
+    p.rect(x + 1, bottom - 4, 4, 2, C.r3);
+    p.rect(x + 1, bottom - 2, 4, 2, C.white);
+    p.h(x + 1, bottom - 2, 4, C.ink);
+    p.px(x + 2, bottom - 4, C.r4);
+  } else if (kind === 2) {
+    // trophy
+    p.rect(x + 1, bottom - 5, 4, 2, C.y3);
+    p.px(x + 2, bottom - 3, C.y2);
+    p.rect(x + 1, bottom - 2, 4, 2, C.y1);
+    p.px(x + 1, bottom - 5, C.y4);
+  } else {
+    // globe
+    p.rect(x + 1, bottom - 6, 4, 4, C.b3);
+    p.px(x + 2, bottom - 5, C.g4);
+    p.px(x + 3, bottom - 4, C.g4);
+    p.rect(x + 2, bottom - 2, 2, 2, C.w1);
+  }
+  return 6;
+}
+
+function books(p: Pix, r: () => number, x0: number, y0: number, w: number, h: number): void {
+  let x = x0;
+  while (x < x0 + w - 1) {
+    const roll = r();
+    if (roll < 0.07 && x0 + w - x > 7) {
+      x += shelfDecor(p, r, x, y0 + h);
+      continue;
+    }
+    if (roll < 0.13) {
+      // a book leaning on its neighbour
+      if (x0 + w - x > 4) {
+        const [base, dark] = pick(r, BOOKS);
+        for (let j = 0; j < h - 1; j++) p.h(x + Math.floor(j / 3), y0 + h - 1 - j, 2, j % 4 === 0 ? dark : base);
+        x += 4;
+      } else x += 1;
+      continue;
+    }
+    const bw = 2 + Math.floor(r() * 3);
+    if (x + bw > x0 + w) break;
+    const bh = h - Math.floor(r() * 3);
+    const [base, dark, light] = pick(r, BOOKS);
+    const top = y0 + h - bh;
+    p.rect(x, top, bw, bh, base);
+    p.v(x, top, bh, light);
+    p.v(x + bw - 1, top, bh, dark);
+    p.h(x, top, bw, light);
+    if (r() < 0.55) p.h(x, top + Math.max(1, Math.floor(bh / 3)), bw, r() < 0.5 ? C.y3 : C.pa2);
+    if (r() < 0.35 && bh > 5) p.h(x, top + bh - 2, bw, dark);
+    x += bw;
+  }
+}
+
+export function bookshelf(seed: number): HTMLCanvasElement {
+  return sprite(32, 44, (p) => {
+    const r = rng(seed);
+    p.rect(0, 0, 32, 44, C.ink);
+    p.rect(1, 1, 30, 42, C.w2);
+    p.v(1, 1, 42, C.w3);
+    p.v(30, 1, 42, C.w1);
+    p.h(1, 1, 30, C.w4);
+    p.h(1, 2, 30, C.w3);
+    p.rect(3, 4, 26, 36, C.w1);
+    for (let x = 5; x < 29; x += 4) p.v(x, 4, 36, '#3f2519');
+    for (const [top, height] of [[4, 8], [14, 8], [24, 8], [34, 6]] as const) {
+      p.h(3, top, 26, C.w0);
+      books(p, r, 3, top + 1, 26, height - 1);
+    }
+    for (const by of [12, 22, 32]) {
+      p.h(2, by, 28, C.w4);
+      p.h(2, by + 1, 28, C.w2);
+    }
+    p.rect(2, 40, 28, 3, C.w2);
+    p.h(2, 40, 28, C.w3);
+    p.h(2, 42, 28, C.w0);
+  });
+}
+
+export function rack(): HTMLCanvasElement {
+  return sprite(24, 44, (p) => {
+    p.rect(0, 0, 24, 44, C.ink);
+    p.rect(1, 1, 22, 42, C.m1);
+    p.v(1, 1, 42, C.m2);
+    p.v(22, 1, 42, C.m0);
+    p.h(1, 1, 22, C.m4);
+    p.h(1, 2, 22, C.m3);
+    p.h(1, 3, 22, C.m2);
+    p.rect(3, 5, 18, 36, C.m0);
+    for (let i = 0; i < 6; i++) {
+      const uy = 6 + i * 6;
+      p.rect(4, uy, 16, 5, C.m2);
+      p.h(4, uy, 16, C.m3);
+      p.h(4, uy + 4, 16, C.m1);
+      for (let vy = uy + 1; vy < uy + 4; vy += 2) p.h(10, vy, 9, C.m0);
+      p.px(5, uy + 2, C.m0);
+      p.px(7, uy + 2, C.m0);
+    }
+    p.rect(10, 7, 9, 3, C.s0);
+    p.rect(2, 41, 4, 2, C.m0);
+    p.rect(18, 41, 4, 2, C.m0);
+  });
+}
+
+/** Blinking status LEDs and a scope trace on a rack drawn at (x, y). */
+export function rackLights(p: Pix, x: number, y: number, seed: number, t: number, busy: boolean): void {
+  for (let i = 0; i < 6; i++) {
+    const uy = y + 6 + i * 6;
+    for (const [k, lx] of [[0, 5], [1, 7]] as const) {
+      const rate = 180 + ((seed * 31 + i * 17 + k * 7) % 9) * 90;
+      const phase = Math.floor(t / (busy ? rate / 2 : rate)) + seed + i * 3 + k;
+      const color = (i + k + seed) % 7 === 0 ? C.y3 : (i * 5 + seed) % 11 === 0 ? C.r3 : C.s4;
+      if (phase % 3 !== 0) p.px(x + lx, uy + 2, color);
+    }
+  }
+  for (let i = 0; i < 9; i++) {
+    const v = Math.sin(t / (busy ? 90 : 260) + i * 0.9 + seed) * 1.2;
+    p.px(x + 10 + i, y + 8 + Math.round(v), busy ? C.s4 : C.s3);
+  }
+}
+
+export function cables(p: Pix, x: number): void {
+  const colors = [C.b2, C.r2, C.y2, C.g3];
+  colors.forEach((c, i) => p.v(x + 9 + i * 2, 0, 5, c));
+}
+
+const MUGS = [C.r2, C.b2, C.y2, C.g3, C.p2] as const;
+
+export function desk(seed: number): HTMLCanvasElement {
+  return sprite(32, 26, (p) => {
+    const r = rng(seed);
+    p.rect(0, 12, 32, 10, C.ink);
+    p.rect(1, 13, 30, 5, C.w4);
+    p.h(1, 13, 30, C.w5);
+    for (let i = 0; i < 4; i++) p.h(2 + Math.floor(r() * 22), 15 + Math.floor(r() * 2), 3 + Math.floor(r() * 5), C.w3);
+    p.rect(1, 18, 30, 3, C.w2);
+    p.h(1, 18, 30, C.w3);
+    p.h(1, 21, 30, C.w0);
+    for (const lx of [1, 28]) {
+      p.rect(lx, 22, 3, 4, C.ink);
+      p.v(lx + 1, 22, 3, C.w1);
+    }
+    // monitor
+    p.rect(7, 0, 18, 12, C.ink);
+    p.rect(8, 1, 16, 10, C.m1);
+    p.h(8, 1, 16, C.m2);
+    p.rect(9, 2, 14, 7, C.s0);
+    p.px(22, 10, C.s4);
+    p.rect(14, 11, 4, 2, C.m1);
+    p.rect(12, 13, 8, 1, C.m2);
+    // keyboard and mouse
+    p.rect(5, 14, 12, 3, C.ink);
+    p.rect(6, 14, 10, 2, C.m4);
+    p.dither(6, 14, 10, 2, C.m5);
+    p.rect(19, 15, 2, 2, C.m5);
+    p.px(19, 15, C.white);
+    // personal items
+    if (r() < 0.6) {
+      const mug = pick(r, MUGS);
+      p.rect(25, 12, 4, 5, C.ink);
+      p.rect(26, 13, 2, 3, mug);
+      p.px(26, 13, C.white);
+      p.px(29, 14, C.ink);
+    } else {
+      p.rect(25, 13, 4, 4, C.w4);
+      p.h(25, 13, 4, C.w5);
+      p.px(26, 11, C.g3);
+      p.px(27, 10, C.g4);
+      p.px(28, 12, C.g4);
+      p.px(25, 12, C.g5);
+    }
+    if (r() < 0.5) {
+      p.rect(1, 13, 5, 4, C.pa2);
+      p.h(2, 14, 3, C.pa0);
+      p.h(2, 15, 2, C.pa0);
+    }
+    if (r() < 0.5) p.rect(22, 1, 2, 2, pick(r, [C.y3, C.pk, C.g5]));
+  });
+}
+
+/** Scrolling code on a desk monitor drawn at (x, y). */
+export function deskScreen(p: Pix, x: number, y: number, seed: number, t: number, busy: boolean): void {
+  const sx = x + 9;
+  const sy = y + 2;
+  p.rect(sx, sy, 14, 7, busy ? C.s1 : C.s0);
+  const scroll = Math.floor(t / (busy ? 220 : 1400));
+  const colors = [C.s4, C.b3, C.y3, C.pk, C.pa3, C.s3];
+  for (let row = 0; row < 3; row++) {
+    const line = scroll + row;
+    const r = rng(seed * 977 + line);
+    let cx = sx + 1 + Math.floor(r() * 3);
+    const segments = 1 + Math.floor(r() * 3);
+    for (let s = 0; s < segments && cx < sx + 13; s++) {
+      const len = Math.min(2 + Math.floor(r() * 4), sx + 13 - cx);
+      p.h(cx, sy + 1 + row * 2, len, pick(r, colors));
+      cx += len + 1;
+    }
+  }
+  if (busy && Math.floor(t / 400) % 2) p.px(sx + 12, sy + 5, C.s5);
+}
+
+/** Steam curling up from (x, y). */
+export function steam(p: Pix, x: number, y: number, t: number, height = 6): void {
+  for (let i = 0; i < 3; i++) {
+    const k = ((t / 900 + i / 3) % 1) * height;
+    const dx = Math.round(Math.sin((t / 300) + i * 2) * 1);
+    p.px(x + dx, y - Math.round(k), i === 1 ? C.white : C.pa2);
+  }
+}
+
+export function mapTable(seed: number): HTMLCanvasElement {
+  return sprite(48, 30, (p) => {
+    const r = rng(seed);
+    p.rect(0, 4, 48, 18, C.ink);
+    p.rect(1, 5, 46, 16, C.w3);
+    p.h(1, 5, 46, C.w4);
+    p.h(1, 20, 46, C.w2);
+    const n = noise(seed, 4);
+    for (let j = 0; j < 12; j++) {
+      for (let i = 0; i < 42; i++) {
+        const dx = (i - 21) / 21;
+        const dy = (j - 6) / 6;
+        const v = n(i / 42, j / 12) * 0.7 + (1 - Math.sqrt(dx * dx + dy * dy)) * 0.55;
+        const c = v > 0.92 ? C.m5 : v > 0.82 ? C.m3 : v > 0.7 ? C.g3 : v > 0.6 ? C.g4 : v > 0.55 ? C.y3 : v > 0.45 ? C.b4 : C.b3;
+        p.px(3 + i, 7 + j, c);
+      }
+    }
+    for (const [cx, cy] of [[3, 7], [44, 7], [3, 18], [44, 18]] as const) p.px(cx, cy, C.w3);
+    for (let i = 0; i < 12; i += 2) p.px(12 + i, 12 + Math.round(Math.sin(i / 2) * 2), C.r2);
+    p.rect(11, 11, 2, 2, C.ink);
+    p.rect(25, 12, 2, 2, C.ink);
+    p.line(33, 9, 35, 11, C.r3);
+    p.line(35, 9, 33, 11, C.r3);
+    p.px(5, 16, C.ink2);
+    p.px(5, 14, C.ink2);
+    p.px(4, 15, C.ink2);
+    p.px(6, 15, C.ink2);
+    // magnifying glass
+    p.ellipse(38, 15, 3, 3, C.m4);
+    p.ellipse(38, 15, 2, 2, C.b4);
+    p.px(37, 14, C.white);
+    p.line(41, 18, 44, 20, C.w1);
+    // scroll
+    p.rect(1, 1, 10, 3, C.pa1);
+    p.h(1, 1, 10, C.pa2);
+    p.px(5, 2, C.r2);
+    if (r() < 2) p.px(11, 2, C.pa0);
+    p.rect(0, 22, 48, 4, C.ink);
+    p.rect(1, 22, 46, 3, C.w2);
+    p.h(1, 22, 46, C.w3);
+    for (const lx of [2, 22, 43]) {
+      p.rect(lx, 26, 3, 4, C.ink);
+      p.v(lx + 1, 26, 3, C.w1);
+    }
+  });
+}
+
+export function radio(): HTMLCanvasElement {
+  return sprite(32, 40, (p) => {
+    p.rect(0, 24, 32, 8, C.ink);
+    p.rect(1, 25, 30, 3, C.w4);
+    p.h(1, 25, 30, C.w5);
+    p.rect(1, 28, 30, 3, C.w2);
+    for (const lx of [1, 28]) {
+      p.rect(lx, 32, 3, 8, C.ink);
+      p.v(lx + 1, 32, 7, C.w1);
+    }
+    p.rect(2, 11, 28, 15, C.ink);
+    p.rect(3, 12, 26, 13, C.m2);
+    p.h(3, 12, 26, C.m3);
+    p.h(3, 24, 26, C.m1);
+    for (let j = 0; j < 8; j += 2) for (let i = 0; i < 8; i += 2) p.px(5 + i + (j % 4 ? 1 : 0), 15 + j, C.m0);
+    p.rect(15, 14, 12, 4, C.ink);
+    p.rect(16, 15, 10, 2, C.s1);
+    for (let i = 0; i < 10; i += 2) p.px(16 + i, 15, C.s3);
+    for (const kx of [17, 23]) {
+      p.rect(kx, 20, 3, 3, C.y1);
+      p.rect(kx, 20, 2, 2, C.y2);
+      p.px(kx, 20, C.y4);
+    }
+    p.rect(24, 9, 4, 3, C.m3);
+    p.v(26, 1, 9, C.m4);
+    p.v(27, 1, 9, C.m1);
+    p.px(26, 4, C.m5);
+    p.px(26, 7, C.m5);
+  });
+}
+
+/** Tuning needle, antenna light and signal waves on a radio drawn at (x, y). */
+export function radioLights(p: Pix, x: number, y: number, t: number, busy: boolean): void {
+  const needle = Math.round((Math.sin(t / (busy ? 300 : 2000)) * 0.5 + 0.5) * 9);
+  p.v(x + 16 + needle, y + 15, 2, C.r3);
+  if (Math.floor(t / (busy ? 250 : 900)) % 2) p.px(x + 26, y, C.r3);
+  if (!busy) return;
+  const k = (t / 600) % 1;
+  for (let i = 0; i < 2; i++) {
+    const rad = 2 + Math.floor(((k + i / 2) % 1) * 5);
+    p.px(x + 26 - rad, y - 1, C.b4);
+    p.px(x + 26 + rad, y - 1, C.b4);
+    p.px(x + 26 - rad + 1, y - 2, C.b4);
+    p.px(x + 26 + rad - 1, y - 2, C.b4);
+  }
+}
+
+export function workbench(seed: number): HTMLCanvasElement {
+  return sprite(48, 28, (p) => {
+    const r = rng(seed);
+    p.rect(0, 8, 48, 12, C.ink);
+    for (let x = 1; x < 47; x += 3) p.rect(x, 9, 3, 5, (x / 3) % 2 ? C.w4 : C.w3);
+    p.h(1, 9, 46, C.w5);
+    p.rect(1, 14, 46, 5, C.w2);
+    p.h(1, 14, 46, C.w3);
+    for (const dx of [6, 30]) {
+      p.frame(dx, 15, 12, 3, C.w1);
+      p.px(dx + 6, 16, C.m4);
+    }
+    for (const lx of [1, 44]) {
+      p.rect(lx, 19, 3, 9, C.ink);
+      p.v(lx + 1, 19, 8, C.w1);
+    }
+    p.rect(3, 23, 42, 2, C.w2);
+    p.rect(26, 19, 12, 4, C.r1);
+    p.rect(26, 19, 12, 1, C.r3);
+    p.h(30, 18, 4, C.m4);
+    // vise
+    p.rect(2, 4, 8, 5, C.ink);
+    p.rect(3, 5, 6, 3, C.m3);
+    p.h(3, 5, 6, C.m4);
+    p.h(0, 7, 3, C.m4);
+    // hammer, wrench, screwdrivers
+    p.line(13, 11, 19, 7, C.w5);
+    p.rect(18, 5, 3, 3, C.m4);
+    p.px(18, 5, C.m5);
+    p.line(22, 12, 27, 8, C.m4);
+    p.px(27, 7, C.m4);
+    p.px(28, 8, C.m4);
+    p.h(30, 11, 3, C.r3);
+    p.h(33, 11, 3, C.m5);
+    p.h(30, 13, 3, C.y3);
+    p.h(33, 13, 4, C.m5);
+    // gear and blueprint
+    p.ellipse(42, 6, 3, 3, C.y2);
+    for (const [gx, gy] of [[42, 2], [46, 6], [42, 10], [38, 6]] as const) p.px(gx, gy, C.y1);
+    p.px(42, 6, C.ink);
+    p.rect(36, 10, 10, 3, C.b2);
+    for (let i = 0; i < 10; i += 3) p.v(36 + i, 10, 3, C.b4);
+    if (r() < 0.5) p.px(10, 12, C.m5);
+  });
+}
+
+export function counter(): HTMLCanvasElement {
+  return sprite(48, 24, (p) => {
+    p.rect(0, 8, 48, 16, C.ink);
+    p.rect(1, 9, 46, 3, C.w4);
+    p.h(1, 9, 46, C.w5);
+    p.h(1, 12, 46, C.w2);
+    p.rect(1, 13, 46, 8, C.wc2);
+    for (const px of [3, 18, 33]) {
+      p.rect(px, 14, 12, 6, C.wc2);
+      p.h(px, 14, 12, C.wc3);
+      p.v(px, 14, 6, C.wc3);
+      p.h(px + 1, 19, 11, C.wc1);
+      p.v(px + 11, 15, 4, C.wc1);
+    }
+    p.rect(1, 21, 46, 2, C.w1);
+    // service bell
+    p.rect(20, 7, 9, 2, C.m4);
+    p.h(20, 8, 9, C.m3);
+    p.rect(21, 3, 7, 4, C.y2);
+    p.rect(22, 2, 5, 1, C.y2);
+    p.px(22, 3, C.y4);
+    p.px(23, 3, C.y4);
+    p.h(21, 6, 7, C.y1);
+    p.px(24, 1, C.y1);
+    // notepad and pen
+    p.rect(6, 6, 7, 4, C.pa3);
+    p.h(7, 7, 5, C.ink2);
+    p.h(7, 8, 3, C.ink2);
+    p.line(14, 9, 17, 6, C.b2);
+    // sign
+    p.rect(35, 3, 7, 6, C.ink);
+    p.rect(36, 4, 5, 4, C.pa2);
+    p.v(38, 4, 2, C.r3);
+    p.px(38, 7, C.r3);
+  });
+}
+
+export function readingTable(): HTMLCanvasElement {
+  return sprite(32, 24, (p) => {
+    p.ellipse(16, 11, 15, 6, C.ink);
+    p.ellipse(16, 11, 14, 5, C.w2);
+    p.ellipse(16, 10, 14, 5, C.w4);
+    p.h(6, 6, 12, C.w5);
+    p.h(4, 7, 4, C.w5);
+    p.rect(14, 16, 4, 5, C.ink);
+    p.rect(15, 16, 2, 5, C.w1);
+    p.ellipse(16, 22, 6, 1, C.ink);
+    p.h(12, 22, 9, C.w2);
+    // open book
+    p.rect(8, 8, 11, 4, C.b1);
+    p.rect(8, 7, 5, 4, C.pa3);
+    p.rect(14, 7, 5, 4, C.pa3);
+    p.v(13, 7, 4, C.pa0);
+    p.h(9, 8, 3, C.pa0);
+    p.h(15, 8, 3, C.pa0);
+    p.h(9, 9, 2, C.pa0);
+    p.h(15, 9, 3, C.pa0);
+    // lamp
+    p.v(25, 3, 6, C.m3);
+    p.rect(23, 9, 5, 1, C.m2);
+    p.rect(22, 0, 7, 3, C.y1);
+    p.rect(23, 0, 5, 2, C.y3);
+    p.px(23, 0, C.y4);
+  });
+}
+
+export function rug(p: Pix, x: number, y: number, w: number, h: number): void {
+  p.box(x, y, w, h, C.r1, C.ink);
+  p.frame(x + 3, y + 3, w - 6, h - 6, C.y2);
+  for (let i = x + 4; i < x + w - 4; i += 2) {
+    p.px(i, y + 1, C.r2);
+    p.px(i, y + h - 2, C.r2);
+  }
+  p.rect(x + 5, y + 5, w - 10, h - 10, C.b1);
+  for (let j = 0; j < h - 10; j++) {
+    for (let i = 0; i < w - 10; i++) {
+      const d = (i + j) % 10;
+      const e = (i - j + 1000) % 10;
+      if (d === 0 || e === 0) p.px(x + 5 + i, y + 5 + j, C.p1);
+    }
+  }
+  const cx = x + Math.floor(w / 2);
+  const cy = y + Math.floor(h / 2);
+  for (const [rad, c] of [[12, C.y2], [10, C.r2], [7, C.pa2], [5, C.r1], [2, C.y3]] as const) {
+    for (let j = -rad; j <= rad; j++) {
+      const half = rad - Math.abs(j);
+      p.h(cx - half * 2, cy + j, half * 4 + 1, c);
+    }
+  }
+  for (let j = y + 2; j < y + h - 2; j += 2) {
+    p.h(x - 2, j, 2, C.pa1);
+    p.h(x + w, j, 2, C.pa1);
+  }
+}
+
+export function cushion(p: Pix, x: number, y: number, base: string, dark: string, light: string): void {
+  p.ellipse(x + 9, y + 6, 9, 6, C.ink);
+  p.ellipse(x + 9, y + 6, 8, 5, dark);
+  p.ellipse(x + 9, y + 5, 8, 4, base);
+  p.ellipse(x + 7, y + 4, 4, 2, light);
+  p.h(x + 3, y + 6, 13, dark);
+  p.px(x + 9, y + 6, C.ink2);
+}
+
+export function floorLamp(): HTMLCanvasElement {
+  return sprite(12, 38, (p) => {
+    p.ellipse(6, 35, 5, 2, C.ink);
+    p.ellipse(6, 35, 4, 1, C.m2);
+    p.v(6, 9, 26, C.m3);
+    p.v(5, 9, 26, C.m1);
+    p.rect(2, 1, 9, 9, C.ink);
+    p.rect(3, 2, 7, 7, C.y3);
+    p.rect(1, 8, 11, 2, C.ink);
+    p.h(2, 8, 9, C.y2);
+    p.v(3, 2, 6, C.y4);
+    p.h(3, 2, 7, C.y4);
+  });
+}
+
+export function plant(seed: number): HTMLCanvasElement {
+  return sprite(20, 32, (p) => {
+    const r = rng(seed);
+    const leaves = 7 + Math.floor(r() * 4);
+    for (let i = 0; i < leaves; i++) {
+      const a = -1.25 + (2.5 * i) / (leaves - 1) + (r() - 0.5) * 0.2;
+      const len = 9 + Math.floor(r() * 8);
+      for (let s = 0; s <= len; s++) {
+        const k = s / len;
+        const bend = k * k * 3;
+        const lx = 10 + Math.sin(a) * s * 0.8 + Math.sign(a) * bend;
+        const ly = 22 - Math.cos(a) * s * 0.9 + bend * 0.6;
+        const width = k < 0.15 ? 0 : Math.round(Math.sin(k * Math.PI) * 2);
+        const c = k > 0.75 ? C.g4 : k > 0.35 ? C.g3 : C.g2;
+        p.rect(Math.round(lx) - width, Math.round(ly), width * 2 + 1, 1, c);
+        if (width > 0 && k > 0.3) p.px(Math.round(lx) - width, Math.round(ly), C.g5);
+        if (width > 1) p.px(Math.round(lx) + width, Math.round(ly), C.g1);
+      }
+    }
+    p.rect(4, 22, 12, 2, C.ink);
+    p.h(5, 22, 10, C.w5);
+    p.rect(5, 23, 10, 1, C.w0);
+    p.rect(5, 24, 10, 7, C.ink);
+    p.rect(6, 24, 8, 6, '#c0613a');
+    p.v(6, 24, 6, '#de8a5a');
+    p.v(13, 24, 6, '#8e3f25');
+    p.h(6, 27, 8, '#a84f30');
+  });
+}
+
+export function coffeeCorner(): HTMLCanvasElement {
+  return sprite(32, 36, (p) => {
+    p.rect(0, 16, 32, 20, C.ink);
+    p.rect(1, 16, 30, 2, C.pa2);
+    p.h(1, 16, 30, C.pa3);
+    p.rect(1, 18, 30, 17, C.w2);
+    p.frame(2, 19, 13, 15, C.w1);
+    p.frame(17, 19, 13, 15, C.w1);
+    p.px(13, 26, C.m4);
+    p.px(18, 26, C.m4);
+    p.h(1, 34, 30, C.w0);
+    p.rect(3, 1, 15, 16, C.ink);
+    p.rect(4, 2, 13, 14, C.m1);
+    p.h(4, 2, 13, C.m2);
+    p.h(4, 4, 13, C.r2);
+    p.px(14, 6, C.s4);
+    p.rect(6, 9, 9, 6, C.m0);
+    p.rect(8, 10, 5, 5, C.b4);
+    p.rect(8, 12, 5, 3, C.w1);
+    p.px(8, 10, C.white);
+    p.v(13, 11, 3, C.m0);
+    for (let i = 0; i < 3; i++) {
+      p.rect(21, 13 - i * 2, 6, 2, C.pa3);
+      p.h(21, 14 - i * 2, 6, C.r2);
+    }
+  });
+}
+
+export function waterCooler(): HTMLCanvasElement {
+  return sprite(14, 32, (p) => {
+    p.rect(2, 0, 10, 13, C.ink);
+    p.rect(3, 1, 8, 11, C.b4);
+    p.dither(3, 4, 8, 8, C.b3);
+    p.v(4, 2, 8, C.white);
+    p.h(3, 3, 8, C.b3);
+    p.rect(5, 12, 4, 1, C.b2);
+    p.rect(1, 13, 12, 19, C.ink);
+    p.rect(2, 13, 10, 18, C.m5);
+    p.v(2, 13, 18, C.m6);
+    p.v(11, 13, 18, C.m4);
+    p.px(4, 16, C.r3);
+    p.px(9, 16, C.b3);
+    p.rect(3, 20, 8, 2, C.m3);
+    p.frame(3, 23, 8, 6, C.m4);
+  });
+}
+
+export function bubbles(p: Pix, x: number, y: number, t: number): void {
+  for (let i = 0; i < 3; i++) {
+    const k = (t / 1500 + i / 3) % 1;
+    p.px(x + 4 + ((i * 3) % 6), y + 11 - Math.round(k * 8), C.white);
+  }
+}
+
+/** Swivel chair seen from behind, its backrest hiding the lower body of whoever sits in it. */
+export function chair(base: string, dark: string, light: string): HTMLCanvasElement {
+  return sprite(14, 13, (p) => {
+    p.rect(2, 0, 10, 2, C.ink);
+    p.h(3, 0, 8, C.m2);
+    p.rect(1, 1, 12, 8, C.ink);
+    p.rect(2, 2, 10, 6, base);
+    p.h(2, 2, 10, light);
+    p.v(2, 3, 4, light);
+    p.h(3, 7, 9, dark);
+    p.v(11, 3, 4, dark);
+    p.rect(6, 9, 2, 2, C.m3);
+    p.v(7, 9, 2, C.m1);
+    p.rect(1, 11, 12, 1, C.m2);
+    p.h(2, 11, 4, C.m3);
+    for (const x of [0, 6, 12]) p.rect(x, 12, 2, 1, C.ink);
+  });
+}
+
+export function bin(): HTMLCanvasElement {
+  return sprite(10, 12, (p) => {
+    p.ellipse(5, 3, 4, 2, C.ink);
+    p.rect(1, 3, 9, 8, C.ink);
+    p.rect(2, 4, 7, 7, C.m3);
+    for (let x = 3; x < 9; x += 2) p.v(x, 5, 5, C.m2);
+    p.v(2, 4, 7, C.m4);
+    p.ellipse(5, 3, 3, 1, C.m1);
+    p.rect(3, 1, 3, 2, C.pa3);
+    p.px(4, 1, C.pa1);
+    p.px(6, 2, C.pa2);
+    p.h(2, 11, 7, C.m1);
+  });
+}
+
+/** Anti-static mat under a group of desks. */
+export function deskMat(p: Pix, x: number, y: number, w: number, h: number): void {
+  p.rect(x, y, w, h, C.t0);
+  p.rect(x + 1, y + 1, w - 2, h - 2, '#6c7794');
+  p.frame(x + 2, y + 2, w - 4, h - 4, C.t1);
+  for (const [cx, cy] of [[x + 4, y + 4], [x + w - 5, y + 4], [x + 4, y + h - 5], [x + w - 5, y + h - 5]] as const) {
+    p.px(cx, cy, C.t3);
+    p.px(cx + 1, cy + 1, C.t0);
+  }
+}
+
+export function padBase(p: Pix, cx: number, cy: number): void {
+  // hazard ring painted on the floor
+  for (let i = 0; i < 96; i++) {
+    const a = (i / 96) * Math.PI * 2;
+    const c = Math.floor(i / 6) % 2 ? C.ink2 : C.y3;
+    p.px(cx + Math.round(Math.cos(a) * 18), cy + Math.round(Math.sin(a) * 14), c);
+    p.px(cx + Math.round(Math.cos(a) * 19), cy + Math.round(Math.sin(a) * 15), c);
+  }
+  p.ellipse(cx, cy, 15, 11, C.ink);
+  p.ellipse(cx, cy, 14, 10, C.m2);
+  p.ellipse(cx, cy - 1, 13, 9, C.m3);
+  p.ellipse(cx, cy, 11, 8, C.ink2);
+  p.ellipse(cx, cy, 10, 7, C.b0);
+  p.ellipse(cx, cy, 7, 5, C.b1);
+  p.ellipse(cx, cy, 3, 2, C.s2);
+  for (const [dx, dy] of [[0, -9], [13, 0], [0, 9], [-13, 0]] as const) p.px(cx + dx, cy + dy, C.m5);
+}
+
+/** Rotating lights and pulsing core of the teleporter pad. */
+export function padGlow(p: Pix, cx: number, cy: number, t: number, boost: number): void {
+  for (let i = 0; i < 8; i++) {
+    const a = t / (boost > 0 ? 250 : 900) + (i * Math.PI) / 4;
+    p.px(cx + Math.round(Math.cos(a) * 9), cy + Math.round(Math.sin(a) * 6), i % 2 ? C.s4 : C.s5);
+  }
+  const pulse = (Math.sin(t / 400) + 1) / 2;
+  p.ellipse(cx, cy, 2, 1, pulse > 0.5 || boost > 0 ? C.s4 : C.s3);
+  if (boost > 0) p.ellipse(cx, cy, 2 + Math.round(boost * 6), 1 + Math.round(boost * 4), C.s5);
+}
