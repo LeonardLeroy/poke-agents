@@ -1,0 +1,120 @@
+// Generates data/pokedex.json for the given generations from the PokeAPI CSV data and the
+// PMD Sprite Collab tracker (sprite availability and artist credits).
+// Usage: node scripts/build-roster.mjs <generation 1-9> [...]. Downloads are cached in .cache/roster.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const cacheDir = path.join(root, '.cache', 'roster');
+const out = path.join(root, 'data', 'pokedex.json');
+const POKEAPI = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/';
+const COLLAB = 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/';
+const LANG = { fr: '5', en: '9' };
+
+const gens = process.argv.slice(2).map(Number);
+if (!gens.length || gens.some((g) => !Number.isInteger(g) || g < 1 || g > 9)) {
+  console.error('usage: node scripts/build-roster.mjs <generation 1-9> [...]');
+  process.exit(1);
+}
+
+async function get(url) {
+  const target = path.join(cacheDir, path.basename(url));
+  try {
+    return await fs.readFile(target, 'utf8');
+  } catch {}
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  const text = await res.text();
+  await fs.mkdir(cacheDir, { recursive: true });
+  await fs.writeFile(target, text);
+  return text;
+}
+
+/** Minimal CSV reader (quoted cells, no line breaks inside cells). */
+function csv(text) {
+  const [head, ...rows] = text
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((line) => {
+      const cells = [];
+      let cell = '';
+      let quoted = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (quoted && ch === '"' && line[i + 1] === '"') (cell += '"'), i++;
+        else if (ch === '"') quoted = !quoted;
+        else if (ch === ',' && !quoted) cells.push(cell), (cell = '');
+        else cell += ch;
+      }
+      return [...cells, cell];
+    });
+  return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+}
+
+const [species, names, types, typeRows, trackerText, creditText] = await Promise.all([
+  get(POKEAPI + 'pokemon_species.csv').then(csv),
+  get(POKEAPI + 'pokemon_species_names.csv').then(csv),
+  get(POKEAPI + 'pokemon_types.csv').then(csv),
+  get(POKEAPI + 'types.csv').then(csv),
+  get(COLLAB + 'tracker.json'),
+  get(COLLAB + 'credit_names.txt'),
+]);
+const tracker = JSON.parse(trackerText);
+const idKey = (id) => id.replace(/\D/g, '') || id.trim();
+const artists = new Map(
+  creditText
+    .split(/\r?\n/)
+    .slice(1)
+    .map((line) => line.split('\t'))
+    .filter((cells) => cells.length >= 2 && cells[0].trim())
+    .map(([name, id]) => [idKey(id), name.trim()]),
+);
+const credits = (credit) =>
+  [...new Set([credit?.primary, ...(credit?.secondary ?? [])].filter(Boolean).map((id) => artists.get(idKey(id))).filter(Boolean))].join(', ');
+
+const typeName = new Map(typeRows.map((t) => [t.id, t.identifier]));
+const typesOf = new Map();
+for (const t of types) {
+  const list = typesOf.get(t.pokemon_id) ?? [];
+  list[Number(t.slot) - 1] = typeName.get(t.type_id);
+  typesOf.set(t.pokemon_id, list);
+}
+const nameOf = new Map(names.filter((n) => n.local_language_id === LANG.en || n.local_language_id === LANG.fr).map((n) => [`${n.pokemon_species_id}/${n.local_language_id}`, n.name]));
+const byId = new Map(species.map((s) => [s.id, s]));
+const stageOf = (s) => (s.evolves_from_species_id ? stageOf(byId.get(s.evolves_from_species_id)) + 1 : 0);
+
+const entries = species
+  .filter((s) => gens.includes(Number(s.generation_id)))
+  .map((s) => {
+    const node = tracker[s.id.padStart(4, '0')];
+    const shiny = node?.subgroups?.['0000']?.subgroups?.['0001'];
+    const credit = credits(node?.sprite_credit);
+    const shinyCredit = credits(shiny?.sprite_credit);
+    return {
+      id: Number(s.id),
+      name: nameOf.get(`${s.id}/${LANG.en}`) ?? s.identifier,
+      fr: nameOf.get(`${s.id}/${LANG.fr}`) ?? nameOf.get(`${s.id}/${LANG.en}`) ?? s.identifier,
+      types: (typesOf.get(s.id) ?? []).filter(Boolean),
+      gen: Number(s.generation_id),
+      chain: Number(s.evolution_chain_id),
+      stage: stageOf(s),
+      ...(s.is_legendary === '1' && { legendary: true }),
+      ...(s.is_mythical === '1' && { mythical: true }),
+      ...(s.is_baby === '1' && { baby: true }),
+      sprite: (node?.sprite_complete ?? 0) > 0,
+      shiny: (shiny?.sprite_complete ?? 0) > 0,
+      credit,
+      ...(shinyCredit && shinyCredit !== credit && { shinyCredit }),
+    };
+  });
+
+let kept = [];
+try {
+  kept = JSON.parse(await fs.readFile(out, 'utf8')).species.filter((e) => !gens.includes(e.gen));
+} catch {}
+const all = [...kept, ...entries].sort((a, b) => a.id - b.id);
+await fs.mkdir(path.dirname(out), { recursive: true });
+await fs.writeFile(out, `{\n  "species": [\n${all.map((e) => `    ${JSON.stringify(e)}`).join(',\n')}\n  ]\n}\n`);
+const missing = entries.filter((e) => !e.sprite).map((e) => e.name);
+console.log(`${entries.length} species for generation ${gens.join(', ')}, ${all.length} in total.${missing.length ? ` No sprite: ${missing.join(', ')}` : ''}`);
