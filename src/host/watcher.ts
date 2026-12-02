@@ -20,13 +20,10 @@ interface Tail {
   sessionId: string;
   offset: number;
   rest: Buffer;
-  skipPartial: boolean;
   meta?: string;
 }
 
-/** Files above this size are read from their last part only on first sight. */
-const BIG_FILE = 8 * 1024 * 1024;
-const BIG_FILE_TAIL = 2 * 1024 * 1024;
+/** Transcripts are read in chunks of this size, a long one seen for the first time in several. */
 const MAX_READ = 4 * 1024 * 1024;
 
 const readdir = (dir: string): Promise<Dirent[]> => fs.readdir(dir, { withFileTypes: true }).catch(() => []);
@@ -119,7 +116,7 @@ export class SessionWatcher {
           if (!stat || now - stat.mtimeMs > opts.activeMs) continue;
           const sessionId = f.name.slice(0, -'.jsonl'.length);
           live.add(sessionId);
-          this.track(file, sessionId, this.store.ensureSession(sessionId, stat.mtimeMs), stat.size);
+          this.track(file, sessionId, this.store.ensureSession(sessionId, stat.mtimeMs));
           await this.scanSubagents(path.join(projectDir, sessionId, 'subagents'), sessionId, now, opts.activeMs);
         }
       }
@@ -149,15 +146,14 @@ export class SessionWatcher {
         // meta written while we read it: retry on next scan
       }
       const agentId = this.store.ensureSubagent(sessionId, fileAgentId, meta, stat.mtimeMs);
-      this.track(file, sessionId, agentId, stat.size).meta = metaText;
+      this.track(file, sessionId, agentId).meta = metaText;
     }
   }
 
-  private track(file: string, sessionId: string, agentId: string, size: number): Tail {
+  private track(file: string, sessionId: string, agentId: string): Tail {
     let tail = this.tails.get(file);
     if (!tail) {
-      const big = size > BIG_FILE;
-      tail = { file, sessionId, agentId, offset: big ? size - BIG_FILE_TAIL : 0, rest: Buffer.alloc(0), skipPartial: big };
+      tail = { file, sessionId, agentId, offset: 0, rest: Buffer.alloc(0) };
       this.tails.set(file, tail);
     }
     return tail;
@@ -165,10 +161,15 @@ export class SessionWatcher {
 
   async poll(): Promise<void> {
     for (const tail of this.tails.values()) {
-      const lines = await readNewLines(tail).catch(() => []);
-      if (!lines.length) continue;
-      const events = lines.filter((l) => RELEVANT_LINE.test(l)).flatMap(parseLine);
-      this.store.apply(tail.agentId, events);
+      // Every transcript is read to its end before the next snapshot: a long session seen for the first
+      // time counts its whole experience, and the lab never replays its old activity.
+      let read: number;
+      do {
+        const from = tail.offset;
+        const lines = await readNewLines(tail).catch(() => []);
+        read = tail.offset - from;
+        this.store.apply(tail.agentId, lines.filter((l) => RELEVANT_LINE.test(l)).flatMap(parseLine));
+      } while (read === MAX_READ);
     }
   }
 }
@@ -194,12 +195,7 @@ export async function readNewLines(tail: Tail): Promise<string[]> {
       return [];
     }
     tail.rest = Buffer.from(data.subarray(end + 1));
-    let lines = data.subarray(0, end).toString('utf8').split('\n');
-    if (tail.skipPartial) {
-      lines = lines.slice(1);
-      tail.skipPartial = false;
-    }
-    return lines.filter((l) => l.length > 1);
+    return data.subarray(0, end).toString('utf8').split('\n').filter((l) => l.length > 1);
   } finally {
     await handle.close();
   }
