@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { activityOf, detailOf } from '../src/core/activity.ts';
+import { activityOf, detailOf, itemOf } from '../src/core/activity.ts';
 import { cleanText, parseLine } from '../src/core/transcript.ts';
 import { promptLine, resultLine, textLine, toolLine } from './fixtures.ts';
 
@@ -21,6 +21,28 @@ test('typed prompts are cleaned, injected content is ignored', () => {
   assert.deepEqual(parseLine(promptLine('hidden', 1, { isMeta: true })), []);
   assert.ok(parseLine(promptLine('[Request interrupted by user]', 5)).some((e) => e.kind === 'interrupt'));
   assert.equal(cleanText('a <system-reminder>secret</system-reminder> b'), 'a b');
+});
+
+test('held items follow the file or tool at work', () => {
+  const cases: [string, string, string | undefined][] = [
+    ['Grep', 'TODO', 'map'],
+    ['Glob', '**/*.md', 'map'],
+    ['WebSearch', 'pixel art dithering', 'map'],
+    ['Read', 'README.md', 'scroll'],
+    ['Write', 'notes.txt', 'scroll'],
+    ['Edit', 'package.json', 'gear'],
+    ['Read', '.eslintrc', 'gear'],
+    ['Edit', 'vite.config.ts', 'gear'],
+    ['Read', 'ci.yml', 'gear'],
+    ['Edit', 'species.test.ts', 'potion'],
+    ['Bash', 'npm test', 'potion'],
+    ['Bash', 'Run unit tests', 'potion'],
+    ['Bash', 'pytest -q', 'potion'],
+    ['Edit', 'agents.ts', undefined],
+    ['Bash', 'npm run build', undefined],
+    ['Read', 'latest.ts', undefined],
+  ];
+  for (const [tool, detail, item] of cases) assert.equal(itemOf(tool, detail), item, `${tool} ${detail}`);
 });
 
 test('titles and garbage lines', () => {

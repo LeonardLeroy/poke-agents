@@ -34,7 +34,9 @@ touch and when they wait for you.
   for each sub-agent. Finished sub-agents celebrate and fly back to their parent as light.
 - **Faithful animation.** Walk cycles in eight directions, idle, sleep, hurt and gesture
   animations from the PMD Sprite Collab sheets, with ground shadows.
-- **Details at a glance.** Activity bubbles, a hover card, and a details card for the
+- **Details at a glance.** Activity bubbles, held items for what a Pokémon works on (a
+  scroll for docs, a gear for config files, a potion for tests, a map to search), a hover
+  card, and a details card for the
   selected agent: task, todo list, files touched, recent actions with durations, tokens,
   model, branch and timers.
 - **Make it yours.** Pick any species for any agent, toggle shiny colors, give nicknames,

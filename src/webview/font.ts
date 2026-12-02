@@ -111,9 +111,20 @@ const ICON_ROWS: Record<string, { rows: string[]; pal: Record<string, string> }>
   wrench: { rows: ['...kk.k', '...kmkk', '..kmmk.', '.kmk...', 'kmk....', 'kk.....', '.......'], pal: { k: C.ink, m: C.m4 } },
   heart: { rows: ['.kk.kk.', 'kppkppk', 'kpppppk', '.kpppk.', '..kpk..', '...k...', '.......'], pal: { k: C.r2, p: C.pk } },
   star: { rows: ['...k...', '..kyk..', 'kkyyykk', '.kyyyk.', '.kykyk.', 'kk...kk', '.......'], pal: { k: C.y1, y: C.y4 } },
+  // held items
+  scroll: { rows: ['.kkkkk.', 'kwwwwwk', '.opppo.', '.olllo.', '.opppo.', 'kwwwwwk', '.kkkkk.'], pal: { k: C.w1, w: C.pa1, o: C.pa0, p: C.pa3, l: C.m3 } },
+  gear: { rows: ['.k.k.k.', 'kmmmmmk', '.mmkmm.', 'kmk.kmk', '.mmkmm.', 'kmmmmmk', '.k.k.k.'], pal: { k: C.m1, m: C.m4 } },
+  potion: { rows: ['..ccc..', '..kwk..', '.kwwwk.', 'kwwwwwk', 'kgggggk', 'kgggggk', '.kkkkk.'], pal: { c: C.w4, k: C.ink, w: C.b4, g: C.g4 } },
+  map: { rows: ['kkkkkkk', 'kgprprk', 'kggprpk', 'kpgrprk', 'kpggppk', 'kppggpk', 'kkkkkkk'], pal: { k: C.w2, p: C.pa2, g: C.g4, r: C.r3 } },
 };
 
 export type IconName = keyof typeof ICON_ROWS | 'dots';
+
+/** A bare 7x7 icon, for the items Pokémon hold. */
+export function drawIcon(p: Pix, x: number, y: number, icon: Exclude<IconName, 'dots'>): void {
+  const def = ICON_ROWS[icon]!;
+  p.map(x, y, def.rows, def.pal);
+}
 
 /** Speech bubble (13x13 with tail) holding an icon. `dots` animates with `t`. */
 export function drawBubble(p: Pix, x: number, y: number, icon: IconName, t = 0): void {
