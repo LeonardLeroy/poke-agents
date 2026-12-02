@@ -2,7 +2,7 @@
 import { animMs, frameAt } from '../core/animdata.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
 import { evolveTo } from '../core/progress.ts';
-import { findSpecies, pickSpecies, type Species, spriteKey } from '../core/species.ts';
+import { findSpecies, type Fx, pickSpecies, type Species, spriteKey, TYPE_FX } from '../core/species.ts';
 import { type Activity, type AgentView, DEFAULT_CONFIG, type SpawnEffect, type ViewConfig } from '../shared/protocol.ts';
 import { drawBubble, type IconName, label } from './font.ts';
 import { ACTIVITY_LABEL } from './panel.ts';
@@ -23,6 +23,20 @@ const EVOLVE_MS = 1600;
 const TEAM = [C.y3, C.b4, C.pk, C.g5, C.r4, C.p3, C.s4, C.w6];
 const SHADOW = [[4, 2], [7, 3], [10, 4]] as const;
 const OVERFLOW = [[-15, 9], [15, 9], [0, 15], [-20, -2], [20, -2], [-12, 20], [12, 20]] as const;
+/** Type particles in the air around a Pokémon at work, on average, and the most alive at once overall. */
+const FX_ALIVE = 3;
+const MAX_SPARKS = 300;
+/** Horizontal spread, upward speed, gravity (negative rises) and life of each particle kind. */
+const FX_MOTION: Record<Fx, readonly [number, number, number, number]> = {
+  spark: [24, -26, 90, 320],
+  ember: [5, -16, -6, 1000],
+  glow: [4, -9, -2, 1100],
+  drop: [10, -18, 80, 650],
+  leaf: [12, -5, 6, 1200],
+  dust: [14, -6, 12, 500],
+};
+/** Activities that give off type particles. */
+const WORKING = new Set<Activity>(['reading', 'writing', 'running', 'searching', 'browsing', 'planning', 'delegating', 'tooling', 'thinking']);
 
 /** Gestures played from time to time at each workstation, first available wins. */
 const ACTION: Partial<Record<Activity, readonly string[]>> = {
@@ -118,6 +132,8 @@ interface Spark extends Point {
   born: number;
   life: number;
   color: string;
+  /** Gravity, 30 when unset. */
+  g?: number;
 }
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -262,12 +278,14 @@ export class Actors {
         if (spot && spot !== actor.goal) this.go(actor, spot, now);
       }
       if (!actor.path.length) this.behave(actor, now);
+      const working = !actor.path.length && actor.goal?.piece?.activity === actor.agent.activity && WORKING.has(actor.agent.activity);
+      if (working && !this.config.reducedMotion) this.emit(actor, now, dt);
     }
     this.sparks = this.sparks.filter((s) => now - s.born < s.life);
     for (const s of this.sparks) {
       s.x += s.vx * dt;
       s.y += s.vy * dt;
-      s.vy += 30 * dt;
+      s.vy += (s.g ?? 30) * dt;
     }
     for (const actor of this.actors.values()) actor.look = this.lookOf(actor, now);
   }
@@ -556,12 +574,12 @@ export class Actors {
     const pieces = this.scene.pieces.filter((p) => p.activity === activity && p.slots.length);
     if (!pieces.length) return undefined;
     if (actor.goal?.piece?.activity === activity) return actor.goal;
-    for (const [i, piece] of pieces.entries()) {
-      for (const [j, slot] of piece.slots.entries()) {
-        const key = `${activity}:${i}:${j}`;
-        if (!this.taken.has(key)) return { ...slot, key, piece };
-      }
-    }
+    const open = pieces.flatMap((piece, i) => piece.slots.map((slot, j) => ({ ...slot, key: `${activity}:${i}:${j}`, piece }))).filter((s) => !this.taken.has(s.key));
+    // among the free slots, the one closest to the furniture the Pokémon's type likes
+    const near = actor.species.types.map((t) => TYPE_FX[t]?.near).find(Boolean);
+    const likes = near ? this.scene.pieces.filter((p) => p.name === near).map((p) => ({ x: p.x + p.w / 2, y: p.y + p.h / 2 })) : [];
+    const gap = (s: Point) => Math.min(...likes.map((l) => (s.x - l.x) ** 2 + (s.y - l.y) ** 2));
+    if (open.length) return likes.length ? open.reduce((best, s) => (gap(s) < gap(best) ? s : best)) : open[0];
     for (const piece of pieces) {
       for (const slot of piece.slots) {
         for (const [ox, oy] of OVERFLOW) {
@@ -676,6 +694,18 @@ export class Actors {
       const v = 18 + Math.random() * 26;
       this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, born: now, life: 450 + Math.random() * 350, color: colors[i % colors.length]! });
     }
+  }
+
+  /** Now and then a particle of the Pokémon's first type, around its body, or at its feet for dust. */
+  private emit(actor: Actor, now: number, dt: number): void {
+    const style = TYPE_FX[actor.species.types[0] ?? ''];
+    if (!style || this.sparks.length >= MAX_SPARKS) return;
+    const [spread, vy, g, life] = FX_MOTION[style.fx];
+    // short-lived kinds come more often, so each keeps about the same number in the air
+    if (Math.random() >= (FX_ALIVE * dt * 1000) / life) return;
+    const y = style.fx === 'dust' ? actor.y - 1 : actor.y - 4 - Math.random() * this.setOf(actor).headroom * 0.8;
+    const color = style.colors[Math.floor(Math.random() * style.colors.length)]!;
+    this.sparks.push({ x: actor.x + (Math.random() - 0.5) * 14, y, vx: (Math.random() - 0.5) * 2 * spread, vy: vy * (0.6 + Math.random() * 0.8), g, born: now, life: life * (0.8 + Math.random() * 0.4), color });
   }
 
   private drawBall(p: Pix, x: number, y: number, now: number, wobble: boolean): void {

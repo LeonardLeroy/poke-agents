@@ -19,6 +19,10 @@ touch and when they wait for you.
 - **One Pokémon per agent.** Orchestrators start at the first stage of an evolution family
   and their sub-agents a younger stage of the same family. Legendary and mythical Pokémon
   are rare, shinies show up from time to time.
+- **Type affinities.** Pokémon give off particles of their type while they work: sparks,
+  embers, drops, leaves, glows or dust. When several workstations are free they take the
+  one closest to the furniture their type likes, Electric types by the server racks,
+  Psychic types by the map table, Fire types by the coffee corner.
 - **Levels and evolution.** Tool calls, finished todos and finished sub-agents earn
   experience. Pokémon evolve at levels 6 and 12, with a flash of light.
 - **A Pokédex.** Every species your agents bring to the lab is recorded with the number of
