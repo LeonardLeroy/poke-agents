@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { findSpecies, matchSpecies, pickSpecies, type Species, spriteKey, TYPE_FX } from '../src/core/species.ts';
+import { findSpecies, matchSpecies, ofGenerations, pickSpecies, type Species, spriteKey, TYPE_FX } from '../src/core/species.ts';
 import { cleanOverride } from '../src/shared/protocol.ts';
 
 const sp = (id: number, chain: number, stage: number, extra: Partial<Species> = {}): Species => ({
@@ -48,6 +48,16 @@ test('legendary species are rare and sprite keys address shiny folders', () => {
   assert.equal(spriteKey(roster[0]!, false), '0001');
   assert.equal(spriteKey(roster[0]!, true), '0001/0000/0001');
   assert.equal(spriteKey(sp(5, 2, 0, { shiny: false }), true), '0005');
+});
+
+test('generations limit the automatic picks', () => {
+  const pikachus = [sp(25, 10, 1), sp(26, 10, 2), sp(172, 10, 0, { gen: 2, baby: true })];
+  const ids = (list: readonly Species[]) => list.map((s) => s.id);
+  assert.deepEqual(ids(ofGenerations(pikachus, [])), [25, 26, 172]);
+  assert.deepEqual(ids(ofGenerations(pikachus, [1])), [25, 26]);
+  assert.deepEqual(ids(ofGenerations(pikachus, [3])), [25, 26, 172], 'a generation missing from the roster limits nothing');
+  assert.equal(pickSpecies(pikachus, 7, undefined, 'family', true)?.id, 172, 'evolving families start at their baby');
+  assert.equal(pickSpecies(ofGenerations(pikachus, [1]), 7, undefined, 'family', true)?.id, 25, 'unless its generation is left out');
 });
 
 test('species are found by number or by name in either language', () => {

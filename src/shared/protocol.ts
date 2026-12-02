@@ -90,6 +90,8 @@ export interface ViewConfig {
   shinyRate: number;
   /** Species name or number per agent type, `orchestrator` for top-level agents. */
   typeSpecies: Record<string, string>;
+  /** Generations automatic picks come from, every one when empty. */
+  generations: number[];
   names: boolean;
   bubbles: boolean;
   links: boolean;
@@ -107,6 +109,7 @@ export const DEFAULT_CONFIG: ViewConfig = {
   speciesMode: 'family',
   shinyRate: 32,
   typeSpecies: {},
+  generations: [],
   names: true,
   bubbles: true,
   links: true,

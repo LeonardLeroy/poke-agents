@@ -63,6 +63,12 @@ function anySpecies(usable: readonly Species[], seed: number): Species {
   return at(rare.length && seed % RARE_ONE_IN === 0 ? rare : common.length ? common : usable, seed >>> 6);
 }
 
+/** The roster limited to `gens`; the whole roster when no generation is set or none of them is in it. */
+export function ofGenerations(roster: readonly Species[], gens: readonly number[]): readonly Species[] {
+  const pool = roster.filter((s) => gens.includes(s.gen));
+  return pool.length ? pool : roster;
+}
+
 /** Orchestrators are the last stage of a family, or its first with `first` (they evolve later); sub-agents follow `mode`. */
 export function pickSpecies(roster: readonly Species[], seed: number, parent?: Species, mode: SpeciesMode = 'family', first = false): Species | undefined {
   const usable = roster.filter((s) => s.sprite);
