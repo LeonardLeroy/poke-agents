@@ -50,6 +50,11 @@
         "command": "pokemonAgents.show",
         "title": "Show Lab",
         "category": "Pokémon Agents"
+      },
+      {
+        "command": "pokemonAgents.clearSpriteCache",
+        "title": "Clear Sprite Cache",
+        "category": "Pokémon Agents"
       }
     ],
     "configuration": {
@@ -81,6 +86,21 @@
           "default": 20,
           "minimum": 1,
           "description": "Hide sessions whose transcript has not changed for this many minutes."
+        },
+        "pokemonAgents.spawnEffect": {
+          "type": "string",
+          "enum": [
+            "split",
+            "ball",
+            "none"
+          ],
+          "enumDescriptions": [
+            "The orchestrator splits off a glowing copy that turns into the sub-agent.",
+            "The orchestrator throws a ball that opens on the new sub-agent.",
+            "Sub-agents simply appear."
+          ],
+          "default": "split",
+          "description": "How sub-agents appear when an agent delegates work."
         }
       }
     }

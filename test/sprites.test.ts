@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { SPRITE_SOURCE } from '../src/core/animdata.ts';
+import { SpriteCache } from '../src/host/sprites.ts';
+
+const XML = `<AnimData><ShadowSize>1</ShadowSize><Anims>
+<Anim><Name>Walk</Name><FrameWidth>32</FrameWidth><FrameHeight>40</FrameHeight><Durations><Duration>8</Duration></Durations></Anim>
+<Anim><Name>Idle</Name><CopyOf>Walk</CopyOf></Anim>
+<Anim><Name>Sleep</Name><FrameWidth>32</FrameWidth><FrameHeight>32</FrameHeight><Durations><Duration>30</Duration></Durations></Anim>
+<Anim><Name>Twirl</Name><FrameWidth>32</FrameWidth><FrameHeight>32</FrameHeight><Durations><Duration>3</Duration></Durations></Anim>
+</Anims></AnimData>`;
+
+test('sprite cache downloads wanted sheets once and drops missing ones', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pokemon-sprites-'));
+  const asked: string[] = [];
+  const fetcher = async (url: string) => {
+    asked.push(url.slice(SPRITE_SOURCE.length));
+    const body = url.endsWith('.xml') ? XML : url.endsWith('Walk-Anim.png') ? 'png' : undefined;
+    return { ok: body !== undefined, status: body ? 200 : 404, arrayBuffer: async () => new TextEncoder().encode(body ?? '').buffer as ArrayBuffer };
+  };
+  const cache = new SpriteCache(dir, fetcher);
+  const info = await cache.ensure('0025/0000/0001');
+  assert.deepEqual(Object.keys(info.anims).sort(), ['Idle', 'Walk']);
+  assert.deepEqual(asked.sort(), ['0025/0000/0001/AnimData.xml', '0025/0000/0001/Sleep-Anim.png', '0025/0000/0001/Walk-Anim.png']);
+  assert.equal(await fs.readFile(path.join(dir, '0025', '0000', '0001', 'Walk-Anim.png'), 'utf8'), 'png');
+
+  asked.length = 0;
+  await new SpriteCache(dir, fetcher).ensure('0025/0000/0001');
+  assert.deepEqual(asked, ['0025/0000/0001/Sleep-Anim.png'], 'cached files are not downloaded again');
+  await assert.rejects(cache.ensure('../etc'), /Invalid sprite key/);
+});
