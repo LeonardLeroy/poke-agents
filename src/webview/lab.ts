@@ -1,9 +1,12 @@
 /** World renderer: integer-scaled pixel canvas with zoom, pan, layers and lighting. */
-import type { Activity, AgentView } from '../shared/protocol.ts';
+import type { Species } from '../core/species.ts';
+import type { AgentView, ViewConfig } from '../shared/protocol.ts';
+import { Actors } from './actors.ts';
 import { label } from './font.ts';
 import { ACTIVITY_LABEL } from './panel.ts';
 import { C, makeCanvas, Pix } from './pix.ts';
 import { darkness, H, type Piece, Scene, W } from './scene.ts';
+import type { SpriteBank } from './sprites.ts';
 
 const FPS = 30;
 const MAX_SCALE = 12;
@@ -17,7 +20,7 @@ export class Lab {
   private readonly world: HTMLCanvasElement;
   private readonly pix: Pix;
   private readonly scene = new Scene();
-  private busy = new Set<Piece>();
+  private readonly actors: Actors;
   private scale = 1;
   private ox = 0;
   private oy = 0;
@@ -26,7 +29,8 @@ export class Lab {
   private drag?: { x: number; y: number; ox: number; oy: number };
   private last = 0;
 
-  constructor(stage: HTMLElement) {
+  constructor(stage: HTMLElement, bank: SpriteBank, roster: Species[]) {
+    this.actors = new Actors(this.scene, bank, roster);
     const [world, wctx] = makeCanvas(W, H);
     this.world = world;
     this.pix = new Pix(wctx);
@@ -37,9 +41,11 @@ export class Lab {
   }
 
   update(agents: readonly AgentView[]): void {
-    const counts = new Map<Activity, number>();
-    for (const a of agents) counts.set(a.activity, (counts.get(a.activity) ?? 0) + 1);
-    this.busy = this.scene.occupy(counts);
+    this.actors.update(agents, performance.now());
+  }
+
+  configure(config: ViewConfig): void {
+    this.actors.effect = config.spawnEffect;
   }
 
   private clock(): Date {
@@ -51,6 +57,7 @@ export class Lab {
   private readonly frame = (now: number): void => {
     requestAnimationFrame(this.frame);
     if (document.hidden || now - this.last < 1000 / FPS - 2) return;
+    this.actors.step(now, Math.min(0.1, (now - this.last) / 1000));
     this.last = now;
     this.render(now);
   };
@@ -59,12 +66,23 @@ export class Lab {
     const p = this.pix;
     const date = this.clock();
     const dark = darkness(date);
+    const busy = this.actors.busy();
     p.ctx.drawImage(this.scene.background, 0, 0);
-    this.scene.drawWall(p, t, date, dark, this.busy);
-    this.scene.drawFloor(p, t, this.busy);
-    this.scene.drawPieces(p, t, this.busy);
-    this.scene.light(p.ctx, dark, this.busy, t);
-    if (this.hover) this.drawHover(this.hover);
+    this.scene.drawWall(p, t, date, dark, busy);
+    this.scene.drawFloor(p, t, busy);
+    this.actors.drawShadows(p);
+    // furniture and actors interleaved by their bottom edge
+    const pieces = this.scene.sorted;
+    const actors = this.actors.sorted();
+    for (let i = 0, j = 0; i < pieces.length || j < actors.length; ) {
+      const piece = pieces[i];
+      const actor = actors[j];
+      if (piece && (!actor || piece.y + piece.h <= actor.look.y)) this.scene.drawPiece(p, pieces[i++]!, t, busy.has(piece));
+      else this.actors.drawActor(p, actors[j++]!, t);
+    }
+    this.scene.light(p.ctx, dark, busy, t);
+    this.actors.drawOverlay(p, t);
+    if (this.hover && !this.actors.hover) this.drawHover(this.hover);
 
     const { ctx, canvas } = this;
     ctx.imageSmoothingEnabled = false;
@@ -161,6 +179,7 @@ export class Lab {
         return;
       }
       const [x, y] = this.toWorld(e);
+      this.actors.hover = this.actors.actorAt(x, y)?.id;
       this.hover = this.scene.pieceAt(x, y);
     });
     const end = () => {
@@ -169,7 +188,10 @@ export class Lab {
     };
     c.addEventListener('pointerup', end);
     c.addEventListener('pointercancel', end);
-    c.addEventListener('pointerleave', () => (this.hover = undefined));
+    c.addEventListener('pointerleave', () => {
+      this.hover = undefined;
+      this.actors.hover = undefined;
+    });
     c.addEventListener('dblclick', () => {
       this.fit = true;
       this.fitView();
