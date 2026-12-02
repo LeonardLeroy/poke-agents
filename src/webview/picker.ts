@@ -31,6 +31,7 @@ export class SpeciesPicker {
   private request?: PickRequest;
   private shown: Species[] = [];
   private current?: Species;
+  private animating = false;
 
   constructor(roster: Species[], bank: SpriteBank, name: (s: Species) => string) {
     this.roster = roster.filter((s) => s.sprite);
@@ -118,7 +119,10 @@ export class SpeciesPicker {
     this.filter();
     this.choose(request.current);
     this.search.focus();
-    requestAnimationFrame(this.animate);
+    if (!this.animating) {
+      this.animating = true;
+      requestAnimationFrame(this.animate);
+    }
   }
 
   close(): void {
@@ -162,7 +166,10 @@ export class SpeciesPicker {
   }
 
   private readonly animate = (t: number): void => {
-    if (this.el.hidden) return;
+    if (this.el.hidden) {
+      this.animating = false;
+      return;
+    }
     requestAnimationFrame(this.animate);
     const s = this.current;
     const g = this.preview.getContext('2d')!;
