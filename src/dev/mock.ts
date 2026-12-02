@@ -1,0 +1,143 @@
+/**
+ * Browser stand-in for the extension host. Replays a scripted team session through the real
+ * transcript parser and agent store, so the preview shows what VS Code would show.
+ * `?sheet` overlays the bitmap font and bubble icons for visual checks.
+ */
+import { promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
+import { AgentStore } from '../core/agents.ts';
+import { parseLine } from '../core/transcript.ts';
+import type { HostMessage, ViewMessage } from '../shared/protocol.ts';
+import { drawBubble, drawText, LINE_HEIGHT } from '../webview/font.ts';
+import { C, makeCanvas, Pix } from '../webview/pix.ts';
+
+const LOOP_MS = 100_000;
+const MAIN = 'dev-main';
+const DOCS = 'dev-docs';
+
+interface Step {
+  at: number;
+  run(t: number): void;
+}
+
+/** The orchestrator plans, splits into sub-agents, waits on a command, fixes a failing test, asks, ships. */
+function script(store: AgentStore): Step[] {
+  const steps: Step[] = [];
+  let n = 0;
+  const at = (s: number, run: (t: number) => void) => steps.push({ at: s * 1000, run });
+  const feed = (agent: string, line: string) => store.apply(agent, parseLine(line));
+  const tool = (agent: string, s: number, dur: number, name: string, input: Record<string, unknown>, error = false) => {
+    const id = `tool_${++n}`;
+    at(s, (t) => feed(agent, toolLine(id, name, input, t)));
+    at(s + dur, (t) => feed(agent, resultLine(id, t, error)));
+    return id;
+  };
+  const end = (agent: string, s: number, text: string) => at(s, (t) => feed(agent, textLine(text, t)));
+  const spawn = (s: number, until: number, type: string, description: string, body: (sub: string) => void) =>
+    body(`${MAIN}/${tool(MAIN, s, until - s, 'Agent', { description, subagent_type: type, prompt: description })}`);
+  const todos = (items: [string, string][]) => ({ todos: items.map(([content, status]) => ({ content, status })) });
+
+  at(0, (t) => {
+    feed(MAIN, titleLine('Add OAuth login'));
+    feed(MAIN, promptLine('Add GitHub OAuth login, with tests and docs', t));
+  });
+  tool(MAIN, 1, 2.5, 'TodoWrite', todos([['Map the auth module', 'in_progress'], ['Research provider docs', 'pending'], ['Implement the OAuth flow', 'pending'], ['Write tests and docs', 'pending']]));
+  tool(MAIN, 4, 2, 'Read', { file_path: '/work/app/src/auth/session.ts' });
+  tool(MAIN, 6.5, 1.5, 'Grep', { pattern: 'createSession' });
+  spawn(8.5, 31, 'Explore', 'Map the auth module', (sub) => {
+    tool(sub, 9.5, 1.5, 'Glob', { pattern: 'src/**/*.ts' });
+    tool(sub, 11.5, 2, 'Read', { file_path: '/work/app/src/auth/index.ts' });
+    tool(sub, 14, 2, 'Read', { file_path: '/work/app/src/auth/tokens.ts' });
+    tool(sub, 16.5, 2, 'Grep', { pattern: 'refreshToken' });
+    tool(sub, 19, 3, 'Read', { file_path: '/work/app/src/http/client.ts' });
+    end(sub, 29.5, 'Session and token modules mapped.');
+  });
+  spawn(9, 27, 'general-purpose', 'Research provider docs', (sub) => {
+    tool(sub, 10, 3, 'WebSearch', { query: 'GitHub OAuth device flow' });
+    tool(sub, 13.5, 4, 'WebFetch', { url: 'https://docs.github.com/en/apps/oauth-apps' });
+    tool(sub, 18, 4, 'WebFetch', { url: 'https://datatracker.ietf.org/doc/html/rfc6749' });
+    end(sub, 25.5, 'Device flow fits best.');
+  });
+  spawn(9.5, 22, 'Plan', 'Design the login flow', (sub) => {
+    tool(sub, 10.5, 2, 'TodoWrite', todos([['Token storage', 'in_progress'], ['Callback route', 'pending']]));
+    tool(sub, 13, 3, 'Read', { file_path: '/work/app/docs/architecture.md' });
+    tool(sub, 17, 2, 'ExitPlanMode', { plan: 'Store tokens in the keychain.' });
+    end(sub, 20.5, 'Plan ready.');
+  });
+  tool(MAIN, 32, 3, 'Write', { file_path: '/work/app/src/auth/oauth.ts' });
+  tool(MAIN, 35.5, 2.5, 'Edit', { file_path: '/work/app/src/auth/session.ts' });
+  tool(MAIN, 38.5, 10, 'Bash', { command: 'npm test', description: 'Run the test suite' }, true);
+  spawn(49, 66, 'general-purpose', 'Fix the failing token test', (sub) => {
+    tool(sub, 50, 2, 'Read', { file_path: '/work/app/test/oauth.test.ts' });
+    tool(sub, 52.5, 2, 'Edit', { file_path: '/work/app/test/oauth.test.ts' });
+    tool(sub, 55, 4, 'Bash', { command: 'npm test -- oauth' }, true);
+    tool(sub, 59.5, 2, 'Edit', { file_path: '/work/app/src/auth/oauth.ts' });
+    tool(sub, 62, 3, 'Bash', { command: 'npm test -- oauth' });
+    end(sub, 65.5, 'Tests pass.');
+  });
+  spawn(49.5, 60, 'docs-writer', 'Document the login flow', (sub) => {
+    tool(sub, 50.5, 2, 'Read', { file_path: '/work/app/README.md' });
+    tool(sub, 53, 3, 'Edit', { file_path: '/work/app/README.md' });
+    tool(sub, 56.5, 2.5, 'Write', { file_path: '/work/app/docs/oauth.md' });
+    end(sub, 59.5, 'Docs written.');
+  });
+  tool(MAIN, 66.5, 4, 'mcp__preview__deploy', { branch: 'feat/oauth' });
+  tool(MAIN, 71, 8, 'AskUserQuestion', { questions: [{ question: 'Ship it?' }] });
+  tool(MAIN, 79.5, 2, 'Bash', { command: 'git commit -m "feat: oauth login"' });
+  end(MAIN, 82, 'OAuth login is in, with tests and docs.');
+  return steps.sort((a, b) => a.at - b.at);
+}
+
+let store = new AgentStore();
+let steps: Step[] = [];
+let next = 0;
+let t0 = 0;
+
+function restart(now: number): void {
+  store = new AgentStore();
+  t0 = now;
+  next = 0;
+  store.ensureSession(MAIN, now);
+  // a second session idle for long enough to be asleep
+  const old = now - 7 * 60_000;
+  store.ensureSession(DOCS, old);
+  for (const line of [titleLine('Docs cleanup'), promptLine('Tidy the changelog', old), toolLine('d1', 'Edit', { file_path: '/work/app/CHANGELOG.md' }, old + 3000), resultLine('d1', old + 5000), textLine('Changelog tidied.', old + 8000)]) {
+    store.apply(DOCS, parseLine(line));
+  }
+  steps = script(store);
+}
+
+function publish(): void {
+  const now = Date.now();
+  if (now - t0 > LOOP_MS) restart(now);
+  while (next < steps.length && steps[next]!.at <= now - t0) steps[next++]!.run(now);
+  const data: HostMessage = { type: 'agents', agents: store.snapshot(now), now };
+  window.dispatchEvent(new MessageEvent('message', { data }));
+}
+
+window.mockHost = {
+  postMessage(m: ViewMessage) {
+    if (m.type === 'ready') publish();
+    else console.info('open', m.path);
+  },
+};
+restart(Date.now());
+setInterval(publish, 500);
+
+function sheet(): void {
+  const lines = [
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789',
+    'abcdefghijklmnopqrstuvwxyz',
+    `.,:;!?'"-_+=/\\()[]<>#%&*@$^\`|~{}…·×–—`,
+    'éèêëàâäçîïôöùûü ÉÈÀÇ ♀♂ ’“”',
+    'Pikachu ♂ · Nidoran♀ · Évoli, Florizarre',
+  ];
+  const icons = ['book', 'pencil', 'terminal', 'magnifier', 'globe', 'checklist', 'ball', 'split', 'alert', 'maybe', 'sleep', 'check', 'cross', 'wrench', 'heart', 'star', 'dots'];
+  const [canvas, ctx] = makeCanvas(260, lines.length * (LINE_HEIGHT + 1) + 20);
+  const p = new Pix(ctx);
+  p.rect(0, 0, canvas.width, canvas.height, C.pa2);
+  lines.forEach((line, i) => drawText(p, line, 3, 3 + i * (LINE_HEIGHT + 1), C.ink));
+  icons.forEach((icon, i) => drawBubble(p, 3 + i * 15, canvas.height - 16, icon, 1000));
+  canvas.style.cssText = `position:fixed;left:8px;top:8px;width:${canvas.width * 3}px;image-rendering:pixelated;z-index:9;outline:2px solid #000`;
+  document.body.append(canvas);
+}
+if (location.search.includes('sheet')) addEventListener('DOMContentLoaded', sheet);
