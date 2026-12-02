@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { discoverRoots, projectKey, readNewLines, SessionWatcher } from '../src/host/watcher.ts';
+import { promptLine, toolLine } from './fixtures.ts';
+
+async function tempHome() {
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), 'pokemon-agents-'));
+  const root = path.join(home, '.agentcli', 'projects');
+  const project = path.join(root, projectKey('/work/app'));
+  await fs.mkdir(project, { recursive: true });
+  return { home, root, project };
+}
+
+test('roots are discovered in hidden home folders', async () => {
+  const { home, root, project } = await tempHome();
+  await fs.writeFile(path.join(project, 's1.jsonl'), '');
+  await fs.mkdir(path.join(home, '.empty', 'projects', 'x'), { recursive: true });
+  assert.deepEqual(await discoverRoots([], home), [root]);
+  assert.deepEqual((await discoverRoots(['~/custom'], home))[0], path.join(home, 'custom'));
+});
+
+test('tailing keeps partial lines and split UTF-8 for the next read', async () => {
+  const { project } = await tempHome();
+  const file = path.join(project, 'u.jsonl');
+  const line = JSON.stringify({ text: 'Pokémon' });
+  const bytes = Buffer.from(line + '\n' + line, 'utf8');
+  const cut = bytes.indexOf(Buffer.from('é')) + 1;
+  await fs.writeFile(file, bytes.subarray(0, cut));
+  const tail = { file, agentId: 'a', sessionId: 's', offset: 0, rest: Buffer.alloc(0), skipPartial: false };
+  assert.deepEqual(await readNewLines(tail), []);
+  await fs.appendFile(file, bytes.subarray(cut));
+  assert.deepEqual(await readNewLines(tail), [line]);
+  await fs.appendFile(file, '\n');
+  assert.deepEqual(await readNewLines(tail), [line]);
+});
+
+test('watcher builds the agent tree from sessions and sub-agent folders', async () => {
+  const { home, project } = await tempHome();
+  const now = Date.now();
+  await fs.writeFile(
+    path.join(project, 's1.jsonl'),
+    [promptLine('build it', now - 1000), toolLine('sp1', 'Agent', { description: 'Explore', subagent_type: 'Explore', prompt: 'look' }, now - 500)].join('\n') + '\n',
+  );
+  const subDir = path.join(project, 's1', 'subagents');
+  await fs.mkdir(subDir, { recursive: true });
+  await fs.writeFile(path.join(subDir, 'agent-a1.meta.json'), JSON.stringify({ agentType: 'Explore', toolUseId: 'sp1', spawnDepth: 1 }));
+  await fs.writeFile(path.join(subDir, 'agent-a1.jsonl'), toolLine('g1', 'Glob', { pattern: '**/*.ts' }, now - 100) + '\n');
+  await fs.writeFile(path.join(home, 'unrelated.jsonl'), '');
+
+  const watcher = new SessionWatcher(() => ({ roots: [path.join(home, '.agentcli', 'projects')], activeMs: 60_000, scope: 'workspace', workspaceFolders: ['/work/app'] }), () => {});
+  await watcher.scan(now);
+  await watcher.poll();
+  const agents = watcher.store.snapshot(now);
+  assert.deepEqual(agents.map((a) => [a.id, a.activity, a.parentId]).sort(), [
+    ['s1', 'delegating', undefined],
+    ['s1/sp1', 'searching', 's1'],
+  ]);
+
+  const other = new SessionWatcher(() => ({ roots: [path.join(home, '.agentcli', 'projects')], activeMs: 60_000, scope: 'workspace', workspaceFolders: ['/elsewhere'] }), () => {});
+  await other.scan(now);
+  assert.deepEqual(other.store.snapshot(now), [], 'workspace scope hides other projects');
+});
