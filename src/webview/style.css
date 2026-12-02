@@ -120,3 +120,381 @@ canvas.dragging {
 .act-done .badge { background: #c8f7c5; }
 .act-sleeping .badge,
 .act-idle .badge { background: #7d7b98; }
+
+.row.selected {
+  background: var(--panel-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* zoom buttons over the lab */
+.tools {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+.tools button,
+.btn {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 2px solid var(--line);
+  box-shadow: inset -2px -2px 0 #22223a, inset 2px 2px 0 #4a4a78;
+  padding: 1px 6px;
+  cursor: pointer;
+}
+
+.tools button {
+  min-width: 24px;
+  opacity: 0.85;
+}
+
+.tools button:hover,
+.btn:hover:not(:disabled) {
+  background: #3c3c62;
+  opacity: 1;
+}
+
+.btn:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.btn.primary {
+  color: var(--ink);
+  background: var(--accent);
+  box-shadow: inset -2px -2px 0 #c79a00, inset 2px 2px 0 #fff2a8;
+}
+
+/* details of the selected agent */
+.card {
+  margin: 6px;
+  padding: 6px;
+  background: #1f1f36;
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 1px #3c3c62;
+}
+
+.card-head {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.card-head > .btn {
+  margin-left: auto;
+  padding: 0 5px;
+}
+
+.portrait {
+  width: 112px;
+  height: 112px;
+  flex: none;
+  image-rendering: pixelated;
+  cursor: default;
+  border: 2px solid var(--line);
+  background:
+    radial-gradient(ellipse 34% 10% at 50% 86%, #4f8a43 0 98%, transparent 100%),
+    linear-gradient(#5d6fb8, #9fb3e8 62%, #79b05f 62%, #5f9a4c);
+}
+
+.who {
+  min-width: 0;
+}
+
+.who .title,
+.about .title {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.sub,
+.dim {
+  color: var(--muted);
+}
+
+.types {
+  display: inline-flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.type {
+  padding: 0 4px;
+  font-size: 10px;
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  text-transform: capitalize;
+  background: #888;
+  box-shadow: 1px 1px 0 var(--line);
+}
+
+.t-normal { background: #a8a878; }
+.t-fire { background: #f08030; }
+.t-water { background: #6890f0; }
+.t-electric { background: #d8b020; }
+.t-grass { background: #68b048; }
+.t-ice { background: #78c8c8; }
+.t-fighting { background: #c03028; }
+.t-poison { background: #a040a0; }
+.t-ground { background: #c8a048; }
+.t-flying { background: #9880e0; }
+.t-psychic { background: #f85888; }
+.t-bug { background: #98a820; }
+.t-rock { background: #b8a038; }
+.t-ghost { background: #705898; }
+.t-dragon { background: #7038f8; }
+.t-dark { background: #705848; }
+.t-steel { background: #a0a0c0; }
+.t-fairy { background: #e890a8; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 2px;
+}
+
+.section h3 {
+  margin: 8px 0 2px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.task {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.todos,
+.files,
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo.completed {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.todo.in_progress {
+  color: #ffe37a;
+}
+
+.file {
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.file:hover {
+  color: var(--accent);
+}
+
+.mark {
+  display: inline-block;
+  width: 12px;
+  color: var(--muted);
+}
+
+.mark.write {
+  color: #8ce08a;
+}
+
+.history li {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.history li > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history .error {
+  color: #ff7a7a;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 8px;
+  margin: 0;
+}
+
+.stats dt {
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.credit {
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* species picker */
+.picker {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 8, 18, 0.6);
+}
+
+.picker[hidden] {
+  display: none;
+}
+
+.picker-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(560px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  padding: 8px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 2px #3c3c62, 4px 4px 0 rgba(0, 0, 0, 0.4);
+}
+
+.picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.picker-head h2 {
+  margin: 0;
+  font-size: 11px;
+  color: var(--accent);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.picker-filters {
+  display: flex;
+  gap: 4px;
+}
+
+.picker-filters input,
+.picker-filters select {
+  font: inherit;
+  color: var(--text);
+  background: var(--ink);
+  border: 2px solid var(--line);
+  padding: 2px 4px;
+}
+
+.picker-filters input {
+  flex: 1;
+  min-width: 0;
+}
+
+.picker-body {
+  display: flex;
+  gap: 8px;
+  min-height: 0;
+  flex: 1;
+}
+
+.picker-list {
+  flex: 1;
+  min-width: 0;
+  height: min(320px, calc(100vh - 140px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  background: var(--ink);
+  border: 2px solid var(--line);
+}
+
+.picker-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.picker-list li:hover {
+  background: var(--panel-2);
+}
+
+.picker-list li.selected {
+  background: #3c3c62;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.picker-list .num {
+  color: var(--muted);
+}
+
+.picker-list .nm {
+  font-weight: 700;
+}
+
+.picker-list .types {
+  margin-left: auto;
+}
+
+.picker-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 196px;
+  flex: none;
+}
+
+.preview {
+  width: 192px;
+  height: 192px;
+  image-rendering: pixelated;
+  cursor: default;
+  border: 2px solid var(--line);
+  background:
+    radial-gradient(ellipse 30% 9% at 50% 85%, #4f8a43 0 98%, transparent 100%),
+    linear-gradient(#5d6fb8, #9fb3e8 62%, #79b05f 62%, #5f9a4c);
+}
+
+.shiny {
+  cursor: pointer;
+}
+
+.picker-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.picker-foot .btn:first-child {
+  margin-right: auto;
+}
+
+@media (max-width: 560px) {
+  .picker-side {
+    display: none;
+  }
+}

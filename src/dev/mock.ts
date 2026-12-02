@@ -1,18 +1,22 @@
 /**
  * Browser stand-in for the extension host. Replays a scripted team session through the real
  * transcript parser and agent store, so the preview shows what VS Code would show.
- * Sprites come straight from Sprite Collab. `?effect=ball|split|none` picks the spawn effect,
+ * Sprites come straight from Sprite Collab; overrides live in localStorage. Settings come from the URL:
+ * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`,
+ * `reduced`, `time=day|night`, `lang=fr`, `type=<agent type>:<species>` (repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks.
  */
 import { promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';
 import { parseAnimData, pickWanted, SPRITE_SOURCE } from '../core/animdata.ts';
 import { parseLine } from '../core/transcript.ts';
-import type { HostMessage, SpawnEffect, ViewMessage } from '../shared/protocol.ts';
+import { cleanOverride, DEFAULT_CONFIG, type HostMessage, type Override, type ViewConfig, type ViewMessage } from '../shared/protocol.ts';
 import { drawBubble, drawText, LINE_HEIGHT } from '../webview/font.ts';
 import { C, makeCanvas, Pix } from '../webview/pix.ts';
 
 const LOOP_MS = 100_000;
+const OVERRIDES_KEY = 'pokemon-agents.overrides';
+const params = new URLSearchParams(location.search);
 const MAIN = 'dev-main';
 const DOCS = 'dev-docs';
 const REVIEW = 'dev-review';
@@ -130,6 +134,39 @@ async function sprite(key: string): Promise<void> {
   }
 }
 
+const overrides = (): Record<string, Override> => JSON.parse(localStorage.getItem(OVERRIDES_KEY) ?? '{}');
+
+function config(): ViewConfig {
+  const pick = <T extends string>(name: string, values: readonly T[], fallback: T): T => {
+    const value = params.get(name) as T;
+    return values.includes(value) ? value : fallback;
+  };
+  const flag = (name: string) => params.get(name) !== '0';
+  return {
+    ...DEFAULT_CONFIG,
+    spawnEffect: pick('effect', ['split', 'ball', 'none'], 'split'),
+    speciesMode: pick('mode', ['family', 'random', 'parent'], 'family'),
+    shinyRate: params.has('shiny') ? Number(params.get('shiny')) || 0 : 32,
+    typeSpecies: Object.fromEntries(params.getAll('type').map((pair) => [pair.split(':')[0]!, pair.split(':')[1] ?? ''])),
+    names: flag('names'),
+    bubbles: flag('bubbles'),
+    links: flag('links'),
+    reducedMotion: params.has('reduced'),
+    timeOfDay: pick('time', ['clock', 'day', 'night'], 'clock'),
+    language: pick('lang', ['en', 'fr'], 'en'),
+    overrides: overrides(),
+  };
+}
+
+function saveOverride(id: string, override: unknown): void {
+  const all = overrides();
+  delete all[id];
+  const clean = cleanOverride(override);
+  if (clean) all[id] = clean;
+  localStorage.setItem(OVERRIDES_KEY, JSON.stringify(all));
+  send({ type: 'config', config: config() });
+}
+
 function publish(): void {
   const now = Date.now();
   if (now - t0 > LOOP_MS) restart(now);
@@ -140,11 +177,14 @@ function publish(): void {
 window.mockHost = {
   postMessage(m: ViewMessage) {
     if (m.type === 'ready') {
-      const effect = new URLSearchParams(location.search).get('effect');
-      send({ type: 'config', config: { spawnEffect: (['split', 'ball', 'none'].includes(effect ?? '') ? effect : 'split') as SpawnEffect } });
+      send({ type: 'config', config: config() });
       publish();
     } else if (m.type === 'sprite') void sprite(m.key);
-    else console.info('open', m.path);
+    else if (m.type === 'override') saveOverride(m.id, m.override);
+    else if (m.type === 'rename') {
+      const nickname = prompt(`Nickname for "${m.title}"`, overrides()[m.id]?.nickname ?? '');
+      if (nickname !== null) saveOverride(m.id, { ...overrides()[m.id], nickname });
+    } else console.info('open', m.path);
   },
 };
 restart(Date.now());

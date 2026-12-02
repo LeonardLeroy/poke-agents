@@ -10,6 +10,80 @@ does what, their task list, the files they touch and when they wait for you.
 > Status: early development. See the [milestones](../../milestones) for the roadmap,
 > one generation of Pokémon per release.
 
+## Features
+
+- **A living lab.** Library, desks, server racks, map table, radio, workbench, help desk,
+  teleporter pad and a lounge, with daylight through the windows and lamps at night.
+- **One Pokémon per agent.** Orchestrators get the last stage of an evolution family and
+  their sub-agents a younger stage of the same family. Legendary and mythical Pokémon are
+  rare, shinies show up from time to time.
+- **Delegation you can see.** The orchestrator splits into a glowing copy or throws a ball
+  for each sub-agent. Finished sub-agents celebrate and fly back to their parent as light.
+- **Faithful animation.** Walk cycles in eight directions, idle, sleep, hurt and gesture
+  animations from the PMD Sprite Collab sheets, with ground shadows.
+- **Details at a glance.** Activity bubbles, a hover card, and a details card for the
+  selected agent: task, todo list, files touched, recent actions with durations, tokens,
+  model, branch and timers.
+- **Make it yours.** Pick any species for any agent, toggle shiny colors, give nicknames,
+  map agent types to species, choose spawn effects, lighting and what is displayed.
+
+## Using the lab
+
+Open the **Pokémon Agents** panel (command `Pokémon Agents: Show Lab`). Sessions found in
+the open workspace appear on their own.
+
+| Action | How |
+| --- | --- |
+| Zoom | Mouse wheel, or the `−` `+` buttons |
+| Pan | Drag the lab |
+| Fit the lab | Double-click, or the `⤢` button |
+| Select and follow an agent | Click its Pokémon or its row in the team panel |
+| Clear the selection | Escape, or click the empty floor |
+| Change species, shiny, nickname | Buttons of the details card |
+| Open a touched file | Click it in the details card |
+
+The species picker searches English and French names and Pokédex numbers, filters by
+generation and type, and previews the walk cycle before you apply it.
+
+## Settings
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `pokemonAgents.scope` | `workspace` | Sessions of the open workspace, or every session on this machine |
+| `pokemonAgents.sessionRoots` | `[]` | Extra transcript folders, laid out as `<root>/<project>/<session>.jsonl` |
+| `pokemonAgents.activeMinutes` | `20` | Hide sessions idle for longer |
+| `pokemonAgents.spawnEffect` | `split` | `split`, `ball` or `none` |
+| `pokemonAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |
+| `pokemonAgents.speciesByAgentType` | `{}` | For example `{ "orchestrator": "Pikachu", "Explore": "Abra", "Plan": 65 }` |
+| `pokemonAgents.shinyRate` | `32` | One agent in this many is shiny, `0` for never |
+| `pokemonAgents.showNames` | `true` | Orchestrator names under their Pokémon |
+| `pokemonAgents.showBubbles` | `true` | Activity bubbles |
+| `pokemonAgents.showTeamLinks` | `true` | Links between an agent and its sub-agents on hover or selection |
+| `pokemonAgents.reducedMotion` | `false` | No spawn effects, sparks, wandering or bobbing (the system preference is followed too) |
+| `pokemonAgents.timeOfDay` | `clock` | `clock`, `day` or `night` |
+| `pokemonAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
+
+Commands: `Show Lab`, `Clear Sprite Cache`, `Reset Customizations`.
+
+## Development
+
+```sh
+npm install
+npm run check     # typecheck
+npm test          # unit tests (node:test)
+npm run build     # bundle into dist/
+npm run preview   # browser harness at http://localhost:8777/dev/
+npm run package   # build a .vsix
+```
+
+The browser harness replays a scripted team session through the real parser. URL
+parameters mirror the settings: `effect=ball`, `mode=random`, `shiny=1`, `names=0`,
+`bubbles=0`, `links=0`, `reduced`, `time=night`, `lang=fr`, `type=Explore:Abra`, plus
+`hour=21` to force the clock and `sheet` to show the bitmap font.
+
+The roster is generated with `node scripts/build-roster.mjs <generation...>` from the
+PokeAPI data and the Sprite Collab tracker.
+
 ## Legal
 
 Unofficial fan project, not affiliated with or endorsed by Nintendo, Creatures Inc.,

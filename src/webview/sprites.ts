@@ -1,5 +1,5 @@
 /** Sprite sheets in the webview: requested from the host once per folder, then decoded as images. */
-import type { AnimInfo, SpriteInfo } from '../core/animdata.ts';
+import { type AnimInfo, frameAt, type SpriteInfo } from '../core/animdata.ts';
 import type { SpriteMessage } from '../shared/protocol.ts';
 
 export interface Sheet {
@@ -72,4 +72,21 @@ export class SpriteBank {
     }
     if (!pending) set.state = 'failed';
   }
+}
+
+/**
+ * Draws the current frame of the first available animation with the feet at `ground` pixels above the
+ * bottom center of the canvas. Returns false while the set is still loading.
+ */
+export function drawFrame(g: CanvasRenderingContext2D, set: SpriteSet, names: readonly string[], ms: number, dir = 0, ground = 6): boolean {
+  const sheet = set.state === 'ready' ? names.map((n) => set.sheets.get(n)).find(Boolean) : undefined;
+  if (!sheet) return false;
+  const { anim, img } = sheet;
+  const rows = Math.max(1, Math.floor(img.height / anim.frameHeight));
+  const frame = frameAt(anim.durations, ms, true);
+  const x = Math.round(g.canvas.width / 2 - anim.frameWidth / 2);
+  const y = Math.round(g.canvas.height - ground - anim.frameHeight / 2 - 4);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(img, frame * anim.frameWidth, (rows >= 8 ? dir : 0) * anim.frameHeight, anim.frameWidth, anim.frameHeight, x, y, anim.frameWidth, anim.frameHeight);
+  return true;
 }

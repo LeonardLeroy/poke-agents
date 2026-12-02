@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { pickSpecies, type Species, spriteKey } from '../src/core/species.ts';
+import { findSpecies, matchSpecies, pickSpecies, type Species, spriteKey } from '../src/core/species.ts';
+import { cleanOverride } from '../src/shared/protocol.ts';
 
 const sp = (id: number, chain: number, stage: number, extra: Partial<Species> = {}): Species => ({
   id, name: `S${id}`, fr: `S${id}`, types: [], gen: 1, chain, stage, sprite: true, shiny: true, credit: 'A', ...extra,
@@ -38,4 +39,22 @@ test('legendary species are rare and sprite keys address shiny folders', () => {
   assert.equal(spriteKey(roster[0]!, false), '0001');
   assert.equal(spriteKey(roster[0]!, true), '0001/0000/0001');
   assert.equal(spriteKey(sp(5, 2, 0, { shiny: false }), true), '0005');
+});
+
+test('species are found by number or by name in either language', () => {
+  const dex = [sp(25, 10, 1, { name: 'Pikachu', fr: 'Pikachu' }), sp(122, 61, 1, { name: 'Mr. Mime', fr: 'M. Mime' }), sp(29, 13, 0, { name: 'Nidoran♀', fr: 'Nidoran♀' }), sp(32, 14, 0, { name: 'Nidoran♂', fr: 'Nidoran♂' }), sp(142, 71, 0, { name: 'Aerodactyl', fr: 'Ptéra' })];
+  assert.equal(findSpecies(dex, 25)?.id, 25);
+  assert.equal(findSpecies(dex, '#025')?.id, 25);
+  assert.equal(findSpecies(dex, 'mr mime')?.id, 122);
+  assert.equal(findSpecies(dex, 'PTERA')?.id, 142, 'accents and case are ignored');
+  assert.equal(findSpecies(dex, 'Nidoran♂')?.id, 32);
+  assert.equal(findSpecies(dex, 'missingno'), undefined);
+  assert.ok(matchSpecies(dex[4]!, 'pté') && matchSpecies(dex[4]!, 'aero') && matchSpecies(dex[0]!, '2') && !matchSpecies(dex[0]!, '3'));
+});
+
+test('overrides keep only valid fields', () => {
+  assert.deepEqual(cleanOverride({ species: 25, shiny: true, nickname: '  Sparky  ', extra: 1 }), { species: 25, shiny: true, nickname: 'Sparky' });
+  assert.deepEqual(cleanOverride({ species: 2.5, shiny: 'yes', nickname: 'x'.repeat(40) }), { nickname: 'x'.repeat(24) });
+  assert.equal(cleanOverride({ nickname: '   ' }), undefined);
+  assert.equal(cleanOverride(null), undefined);
 });

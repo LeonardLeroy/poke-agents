@@ -1,0 +1,180 @@
+/** Species picker: search by name or number, generation and type filters, animated preview, shiny toggle. */
+import { matchSpecies, type Species, spriteKey } from '../core/species.ts';
+import { el, typeChips } from './panel.ts';
+import { drawFrame, type SpriteBank } from './sprites.ts';
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+/** Each preview direction is shown this long. */
+const TURN_MS = 900;
+
+export interface PickRequest {
+  title: string;
+  current: Species;
+  shiny: boolean;
+  /** No species means back to the automatic choice. */
+  apply(species?: number, shiny?: boolean): void;
+}
+
+export class SpeciesPicker {
+  readonly el = el('div', 'picker');
+  private readonly roster: Species[];
+  private readonly bank: SpriteBank;
+  private readonly name: (s: Species) => string;
+  private readonly heading = el('h2');
+  private readonly search = el('input', 'search');
+  private readonly gen = el('select');
+  private readonly type = el('select');
+  private readonly list = el('ul', 'picker-list');
+  private readonly preview = el('canvas', 'preview');
+  private readonly about = el('div', 'about');
+  private readonly shiny = el('input');
+  private request?: PickRequest;
+  private shown: Species[] = [];
+  private current?: Species;
+
+  constructor(roster: Species[], bank: SpriteBank, name: (s: Species) => string) {
+    this.roster = roster.filter((s) => s.sprite);
+    this.bank = bank;
+    this.name = name;
+    this.el.hidden = true;
+
+    this.search.type = 'search';
+    this.search.placeholder = 'Name or Pokédex number';
+    this.search.setAttribute('aria-label', 'Search species');
+    const option = (value: string, text: string) => Object.assign(el('option', undefined, text), { value });
+    this.gen.append(option('', 'All generations'), ...[...new Set(this.roster.map((s) => s.gen))].sort((a, b) => a - b).map((g) => option(String(g), `Generation ${ROMAN[g - 1] ?? g}`)));
+    this.type.append(option('', 'All types'), ...[...new Set(this.roster.flatMap((s) => s.types))].sort().map((t) => option(t, t)));
+    this.gen.setAttribute('aria-label', 'Generation');
+    this.type.setAttribute('aria-label', 'Type');
+    this.preview.width = 96;
+    this.preview.height = 96;
+    this.shiny.type = 'checkbox';
+    const shinyLabel = el('label', 'shiny');
+    shinyLabel.append(this.shiny, el('span', undefined, ' Shiny'));
+
+    const box = el('div', 'picker-box');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    const head = el('div', 'picker-head');
+    head.append(this.heading, Object.assign(el('button', 'btn', '×'), { title: 'Close' }));
+    (head.lastChild as HTMLElement).dataset.action = 'cancel';
+    const filters = el('div', 'picker-filters');
+    filters.append(this.search, this.gen, this.type);
+    const side = el('div', 'picker-side');
+    side.append(this.preview, this.about, shinyLabel);
+    const body = el('div', 'picker-body');
+    body.append(this.list, side);
+    const foot = el('div', 'picker-foot');
+    const action = (text: string, name: string, title: string) => Object.assign(el('button', `btn${name === 'apply' ? ' primary' : ''}`, text), { title, type: 'button' });
+    foot.append(action('Automatic', 'auto', 'Let the lab choose again'), action('Cancel', 'cancel', 'Keep the current Pokémon'), action('Apply', 'apply', 'Use this Pokémon (Enter)'));
+    for (const [i, name] of ['auto', 'cancel', 'apply'].entries()) (foot.children[i] as HTMLElement).dataset.action = name;
+    box.append(head, filters, body, foot);
+    this.el.append(box);
+
+    this.search.addEventListener('input', () => this.filter());
+    this.gen.addEventListener('change', () => this.filter());
+    this.type.addEventListener('change', () => this.filter());
+    this.list.addEventListener('pointerdown', (e) => {
+      const id = (e.target as HTMLElement).closest<HTMLElement>('[data-id]')?.dataset.id;
+      const s = id ? this.roster.find((x) => x.id === Number(id)) : undefined;
+      if (s) this.choose(s);
+    });
+    this.list.addEventListener('dblclick', () => this.apply());
+    this.el.addEventListener('click', (e) => {
+      if (e.target === this.el) return this.close();
+      const name = (e.target as HTMLElement).closest<HTMLElement>('[data-action]')?.dataset.action;
+      if (name === 'apply') this.apply();
+      else if (name === 'cancel') this.close();
+      else if (name === 'auto') {
+        this.request?.apply();
+        this.close();
+      }
+    });
+    this.el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation(); // keep the agent selected
+        this.close();
+      }
+      else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) this.apply();
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const i = this.current ? this.shown.indexOf(this.current) : -1;
+        const next = this.shown[Math.min(this.shown.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)))];
+        if (next) this.choose(next);
+      }
+    });
+  }
+
+  open(request: PickRequest): void {
+    this.request = request;
+    this.heading.textContent = `Choose a Pokémon for ${request.title}`;
+    this.search.value = '';
+    this.gen.value = '';
+    this.type.value = '';
+    this.shiny.checked = request.shiny;
+    this.current = request.current;
+    // visible first, so the current species can scroll into view
+    this.el.hidden = false;
+    this.filter();
+    this.choose(request.current);
+    this.search.focus();
+    requestAnimationFrame(this.animate);
+  }
+
+  close(): void {
+    this.el.hidden = true;
+    this.request = undefined;
+  }
+
+  private apply(): void {
+    if (!this.request || !this.current) return;
+    this.request.apply(this.current.id, this.shiny.checked && this.current.shiny);
+    this.close();
+  }
+
+  private filter(): void {
+    const gen = Number(this.gen.value);
+    const type = this.type.value;
+    this.shown = this.roster.filter((s) => (!gen || s.gen === gen) && (!type || s.types.includes(type)) && matchSpecies(s, this.search.value));
+    this.list.replaceChildren(
+      ...this.shown.map((s) => {
+        const item = el('li');
+        item.dataset.id = String(s.id);
+        const other = this.name(s) === s.name ? s.fr : s.name;
+        item.append(el('span', 'num', `#${String(s.id).padStart(3, '0')}`), el('span', 'nm', this.name(s)), el('span', 'dim', other === this.name(s) ? '' : other), typeChips(s));
+        return item;
+      }),
+    );
+    if (!this.shown.length) this.list.append(el('li', 'dim', 'No Pokémon matches.'));
+    const keep = this.current && this.shown.includes(this.current) ? this.current : this.shown[0];
+    if (keep) this.choose(keep);
+  }
+
+  private choose(s: Species): void {
+    this.current = s;
+    for (const item of this.list.children) item.classList.toggle('selected', (item as HTMLElement).dataset.id === String(s.id));
+    this.list.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
+    this.shiny.disabled = !s.shiny;
+    const rare = s.legendary ? ' · legendary' : s.mythical ? ' · mythical' : '';
+    const title = el('div', 'title', `#${String(s.id).padStart(3, '0')} ${this.name(s)}`);
+    const credit = el('div', 'dim', `Sprite by ${(this.shiny.checked && s.shinyCredit) || s.credit || 'unknown artist'}`);
+    this.about.replaceChildren(title, typeChips(s), el('div', 'dim', `Generation ${ROMAN[s.gen - 1] ?? s.gen}${rare}`), credit);
+  }
+
+  private readonly animate = (t: number): void => {
+    if (this.el.hidden) return;
+    requestAnimationFrame(this.animate);
+    const s = this.current;
+    const g = this.preview.getContext('2d')!;
+    g.clearRect(0, 0, this.preview.width, this.preview.height);
+    if (!s) return;
+    const shiny = this.shiny.checked && s.shiny;
+    let set = this.bank.get(spriteKey(s, shiny));
+    if (shiny && set.state === 'failed') set = this.bank.get(spriteKey(s, false));
+    if (drawFrame(g, set, ['Walk', 'Idle'], t, Math.floor(t / TURN_MS) % 8, 14)) return;
+    g.fillStyle = '#9c9ab8';
+    g.font = '10px monospace';
+    g.textAlign = 'center';
+    g.fillText(set.state === 'failed' ? 'no sprite' : 'loading…', 48, 52);
+  };
+}

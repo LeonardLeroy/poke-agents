@@ -3,7 +3,12 @@ import * as vscode from 'vscode';
 import { SpriteCache } from './host/sprites.ts';
 import { LabViewProvider } from './host/view.ts';
 import { SessionWatcher, type WatchOptions } from './host/watcher.ts';
-import type { AgentView, SpawnEffect, ViewConfig, ViewMessage } from './shared/protocol.ts';
+import type { SpeciesMode } from './core/species.ts';
+import { type AgentView, cleanOverride, NICKNAME_MAX, type Override, type SpawnEffect, type ViewConfig, type ViewMessage } from './shared/protocol.ts';
+
+const OVERRIDES = 'overrides';
+/** Oldest overrides are dropped past this many agents. */
+const MAX_OVERRIDES = 500;
 
 function watchOptions(): WatchOptions {
   const config = vscode.workspace.getConfiguration('pokemonAgents');
@@ -15,13 +20,57 @@ function watchOptions(): WatchOptions {
   };
 }
 
-function viewConfig(): ViewConfig {
+function viewConfig(overrides: Record<string, Override>): ViewConfig {
   const config = vscode.workspace.getConfiguration('pokemonAgents');
-  return { spawnEffect: config.get<SpawnEffect>('spawnEffect', 'split') };
+  const names = config.get<'auto' | 'english' | 'french'>('speciesNames', 'auto');
+  const byType = config.get<Record<string, unknown>>('speciesByAgentType', {});
+  return {
+    spawnEffect: config.get<SpawnEffect>('spawnEffect', 'split'),
+    speciesMode: config.get<SpeciesMode>('speciesMode', 'family'),
+    shinyRate: Math.max(0, Math.round(config.get<number>('shinyRate', 32))),
+    typeSpecies: Object.fromEntries(
+      Object.entries(byType)
+        .filter(([, v]) => typeof v === 'string' || typeof v === 'number')
+        .map(([k, v]) => [k, String(v)]),
+    ),
+    names: config.get<boolean>('showNames', true),
+    bubbles: config.get<boolean>('showBubbles', true),
+    links: config.get<boolean>('showTeamLinks', true),
+    reducedMotion: config.get<boolean>('reducedMotion', false),
+    timeOfDay: config.get<'clock' | 'day' | 'night'>('timeOfDay', 'clock'),
+    language: names === 'french' || (names === 'auto' && vscode.env.language.startsWith('fr')) ? 'fr' : 'en',
+    overrides,
+  };
 }
 
 export function activate(context: vscode.ExtensionContext): void {
   const sprites = new SpriteCache(path.join(context.globalStorageUri.fsPath, 'sprites'));
+  const overrides = () => context.globalState.get<Record<string, Override>>(OVERRIDES, {});
+  const postConfig = () => view.post({ type: 'config', config: viewConfig(overrides()) });
+
+  /** Replaces one agent's override; re-inserting keeps the most recent last so the cap drops old ones. */
+  const saveOverride = async (id: string, override: unknown) => {
+    const all = { ...overrides() };
+    delete all[id];
+    const clean = cleanOverride(override);
+    if (clean) all[id] = clean;
+    const keys = Object.keys(all);
+    for (const key of keys.slice(0, Math.max(0, keys.length - MAX_OVERRIDES))) delete all[key];
+    await context.globalState.update(OVERRIDES, all);
+    postConfig();
+  };
+
+  const rename = async (id: string, title: string) => {
+    const current = overrides()[id];
+    const nickname = await vscode.window.showInputBox({
+      title: 'Pokémon nickname',
+      prompt: `Nickname for "${title}". Leave empty to remove it.`,
+      value: current?.nickname ?? '',
+      validateInput: (v) => (v.trim().length > NICKNAME_MAX ? `Up to ${NICKNAME_MAX} characters.` : undefined),
+    });
+    if (nickname !== undefined) await saveOverride(id, { ...current, nickname });
+  };
+
   let agents: AgentView[] = [];
   let sent = '';
   const publish = (force = false) => {
@@ -42,9 +91,11 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const onMessage = (m: ViewMessage) => {
     if (m.type === 'ready') {
-      view.post({ type: 'config', config: viewConfig() });
+      postConfig();
       publish(true);
     } else if (m.type === 'sprite' && typeof m.key === 'string') void sendSprite(m.key);
+    else if (m.type === 'override' && typeof m.id === 'string') void saveOverride(m.id, m.override);
+    else if (m.type === 'rename' && typeof m.id === 'string') void rename(m.id, String(m.title ?? ''));
     else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
       void vscode.window.showTextDocument(vscode.Uri.file(m.path), { preview: true });
     }
@@ -68,10 +119,20 @@ export function activate(context: vscode.ExtensionContext): void {
       await sprites.clear();
       void vscode.window.showInformationMessage('Pokémon sprite cache cleared. Sprites will download again when needed.');
     }),
+    vscode.commands.registerCommand('pokemonAgents.resetCustomizations', async () => {
+      const answer = await vscode.window.showWarningMessage(
+        'Reset every Pokémon choice, shiny toggle and nickname you made for your agents?',
+        { modal: true },
+        'Reset',
+      );
+      if (answer !== 'Reset') return;
+      await context.globalState.update(OVERRIDES, undefined);
+      postConfig();
+    }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (!e.affectsConfiguration('pokemonAgents')) return;
       watcher.refresh();
-      view.post({ type: 'config', config: viewConfig() });
+      postConfig();
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(() => watcher.refresh()),
     { dispose: () => watcher.dispose() },
