@@ -1,0 +1,99 @@
+/** Normalizes agent transcript JSONL lines into a small set of events. */
+
+export type TranscriptEvent =
+  | { kind: 'title'; title: string }
+  | { kind: 'context'; cwd?: string; branch?: string }
+  | { kind: 'prompt'; text: string; t: number }
+  | { kind: 'interrupt'; t: number }
+  | { kind: 'thinking'; t: number }
+  | { kind: 'text'; text: string; t: number }
+  | { kind: 'tool'; id: string; name: string; input: Record<string, unknown>; t: number }
+  | { kind: 'result'; id: string; error: boolean; t: number }
+  | { kind: 'usage'; messageId: string; model?: string; output: number; context: number; t: number }
+  | { kind: 'turnEnd'; t: number };
+
+/** Cheap pre-filter so huge request dumps are not parsed for nothing. */
+export const RELEVANT_LINE = /"type":"(assistant|user|custom-title|agent-name|summary)"/;
+
+const TAG_BLOCKS = /<(system-reminder|local-command-stdout|local-command-stderr|command-message|command-args)>[\s\S]*?<\/\1>/g;
+
+/** Strips injected tags and collapses whitespace, keeping what a human typed. */
+export function cleanText(raw: string): string {
+  return raw
+    .replace(TAG_BLOCKS, ' ')
+    .replace(/<\/?[a-zA-Z][\w-]*(\s[^>]*)?>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const SYNTHETIC = /^\s*(<command-|<local-command|Caveat:|\[Request interrupted)/;
+
+type Json = Record<string, any>;
+
+export function parseLine(line: string): TranscriptEvent[] {
+  let o: Json;
+  try {
+    o = JSON.parse(line);
+  } catch {
+    return [];
+  }
+  if (!o || typeof o !== 'object') return [];
+  const t = typeof o.timestamp === 'string' ? Date.parse(o.timestamp) || 0 : 0;
+  const out: TranscriptEvent[] = [];
+
+  if (o.type === 'custom-title' && typeof o.customTitle === 'string') return [{ kind: 'title', title: o.customTitle }];
+  if (o.type === 'agent-name' && typeof o.agentName === 'string') return [{ kind: 'title', title: o.agentName }];
+  if (o.type === 'summary' && typeof o.summary === 'string') return [{ kind: 'title', title: o.summary }];
+  if ((o.type !== 'assistant' && o.type !== 'user') || o.isMeta) return [];
+
+  if (typeof o.cwd === 'string' || typeof o.gitBranch === 'string') {
+    out.push({ kind: 'context', cwd: o.cwd, branch: o.gitBranch || undefined });
+  }
+  const content = o.message?.content;
+
+  if (o.type === 'assistant') {
+    const msg = o.message ?? {};
+    for (const b of Array.isArray(content) ? content : []) {
+      if (b?.type === 'tool_use' && typeof b.id === 'string' && typeof b.name === 'string') {
+        out.push({ kind: 'tool', id: b.id, name: b.name, input: b.input && typeof b.input === 'object' ? b.input : {}, t });
+      } else if (b?.type === 'text' && typeof b.text === 'string' && b.text.trim()) {
+        out.push({ kind: 'text', text: cleanText(b.text), t });
+      } else if (b?.type === 'thinking' || b?.type === 'redacted_thinking') {
+        out.push({ kind: 'thinking', t });
+      }
+    }
+    const u = msg.usage;
+    if (u && typeof msg.id === 'string') {
+      const n = (k: string) => (typeof u[k] === 'number' ? u[k] : 0);
+      out.push({
+        kind: 'usage',
+        messageId: msg.id,
+        model: typeof msg.model === 'string' ? msg.model : undefined,
+        output: n('output_tokens'),
+        context: n('input_tokens') + n('cache_read_input_tokens') + n('cache_creation_input_tokens'),
+        t,
+      });
+    }
+    if (msg.stop_reason && msg.stop_reason !== 'tool_use') out.push({ kind: 'turnEnd', t });
+    return out;
+  }
+
+  // user line: tool results or typed prompts
+  let typed = '';
+  if (typeof content === 'string') typed = content;
+  for (const b of Array.isArray(content) ? content : []) {
+    if (b?.type === 'tool_result' && typeof b.tool_use_id === 'string') {
+      out.push({ kind: 'result', id: b.tool_use_id, error: b.is_error === true, t });
+    } else if (b?.type === 'text' && typeof b.text === 'string') {
+      typed += (typed ? '\n' : '') + b.text;
+    }
+  }
+  if (typed) {
+    if (/^\s*\[Request interrupted/.test(typed)) out.push({ kind: 'interrupt', t });
+    else if (o.origin?.kind === 'human' || o.isSidechain || !SYNTHETIC.test(typed)) {
+      const text = cleanText(typed);
+      if (text) out.push({ kind: 'prompt', text, t });
+    }
+  }
+  return out;
+}

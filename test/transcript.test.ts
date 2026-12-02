@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { activityOf, detailOf } from '../src/core/activity.ts';
+import { cleanText, parseLine } from '../src/core/transcript.ts';
+import { promptLine, resultLine, textLine, toolLine } from './fixtures.ts';
+
+test('tool calls, results, usage and turn end are extracted', () => {
+  const tool = parseLine(toolLine('t1', 'Read', { file_path: '/a/b/agents.ts' }, 1000));
+  assert.deepEqual(tool.find((e) => e.kind === 'tool'), { kind: 'tool', id: 't1', name: 'Read', input: { file_path: '/a/b/agents.ts' }, t: 1000 });
+  assert.ok(tool.some((e) => e.kind === 'usage' && e.context === 1015 && e.output === 50 && e.model === 'model-x'));
+  assert.ok(!tool.some((e) => e.kind === 'turnEnd'));
+  assert.deepEqual(parseLine(resultLine('t1', 2000, true)), [{ kind: 'result', id: 't1', error: true, t: 2000 }]);
+  assert.ok(parseLine(textLine('Done.', 3000)).some((e) => e.kind === 'turnEnd'));
+});
+
+test('typed prompts are cleaned, injected content is ignored', () => {
+  const p = parseLine(promptLine('\n\n<pasted_content id="x">\nfix   the bug\n</pasted_content>', 1));
+  assert.ok(p.some((e) => e.kind === 'prompt' && e.text === 'fix the bug'));
+  assert.ok(p.some((e) => e.kind === 'context' && e.cwd === '/work/app' && e.branch === 'main'));
+  assert.deepEqual(parseLine(promptLine('<command-name>/clear</command-name>', 1, { origin: undefined })).filter((e) => e.kind === 'prompt'), []);
+  assert.deepEqual(parseLine(promptLine('hidden', 1, { isMeta: true })), []);
+  assert.ok(parseLine(promptLine('[Request interrupted by user]', 5)).some((e) => e.kind === 'interrupt'));
+  assert.equal(cleanText('a <system-reminder>secret</system-reminder> b'), 'a b');
+});
+
+test('titles and garbage lines', () => {
+  assert.deepEqual(parseLine('{"type":"custom-title","customTitle":"Lab"}'), [{ kind: 'title', title: 'Lab' }]);
+  assert.deepEqual(parseLine('{"type":"agent-name","agentName":"Lab 2"}'), [{ kind: 'title', title: 'Lab 2' }]);
+  assert.deepEqual(parseLine('not json'), []);
+  assert.deepEqual(parseLine('{"type":"api-request","message":{}}'), []);
+});
+
+test('tools map to activities and short details', () => {
+  const cases: [string, string][] = [
+    ['Read', 'reading'], ['Edit', 'writing'], ['Write', 'writing'], ['Bash', 'running'], ['PowerShell', 'running'],
+    ['Grep', 'searching'], ['Glob', 'searching'], ['WebFetch', 'browsing'], ['WebSearch', 'browsing'],
+    ['TodoWrite', 'planning'], ['Agent', 'delegating'], ['Task', 'delegating'], ['AskUserQuestion', 'waiting'],
+    ['mcp__docs__update_plan', 'planning'], ['mcp__web__navigate', 'browsing'], ['mcp__x__do_magic', 'tooling'],
+  ];
+  for (const [tool, activity] of cases) assert.equal(activityOf(tool), activity, tool);
+  assert.equal(detailOf('Edit', { file_path: 'C:\\repo\\src\\main.ts' }), 'main.ts');
+  assert.equal(detailOf('Bash', { command: 'npm test\nnpm run build' }), 'npm test');
+  assert.equal(detailOf('Bash', { command: 'npm test', description: 'Run tests' }), 'Run tests');
+  assert.equal(detailOf('WebFetch', { url: 'https://example.com/docs/a' }), 'example.com/docs/a');
+  assert.equal(detailOf('TodoWrite', { todos: [{ content: 'a', status: 'pending' }] }), '1 tasks');
+  assert.equal(detailOf('Agent', { description: 'Map the repo', prompt: 'long' }), 'Map the repo');
+});
