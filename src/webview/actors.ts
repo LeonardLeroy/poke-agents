@@ -15,6 +15,8 @@ const CHEER_MS = 1400;
 const RECALL_MS = 650;
 const FADE_MS = 500;
 const HURT_MS = 2500;
+/** Thinking for longer than this sends an agent to the meditation corner; most pauses between two tools are shorter. */
+const THINK_MS = 8000;
 const TEAM = [C.y3, C.b4, C.pk, C.g5, C.r4, C.p3, C.s4, C.w6];
 const SHADOW = [[4, 2], [7, 3], [10, 4]] as const;
 const OVERFLOW = [[-15, 9], [15, 9], [0, 15], [-20, -2], [20, -2], [-12, 20], [12, 20]] as const;
@@ -89,6 +91,8 @@ interface Actor {
   action?: { name: string; start: number };
   nextAction: number;
   wanderAt: number;
+  /** When a think that started on the spot moves to the meditation corner. */
+  thinkAt?: number;
   born: number;
   entry: SpawnEffect | 'door' | 'instant';
   from: Point;
@@ -226,6 +230,11 @@ export class Actors {
       }
       if (actor.entry !== 'instant' && now < actor.born + SPAWN_MS) continue;
       this.move(actor, dt, now);
+      if (actor.thinkAt !== undefined && now > actor.thinkAt) {
+        actor.thinkAt = undefined;
+        const spot = this.stationSpot(actor, 'thinking');
+        if (spot && spot !== actor.goal) this.go(actor, spot, now);
+      }
       if (!actor.path.length) this.behave(actor, now);
     }
     this.sparks = this.sparks.filter((s) => now - s.born < s.life);
@@ -389,10 +398,13 @@ export class Actors {
     const activity = actor.agent.activity;
     if (activity === actor.activity) return;
     actor.activity = activity;
-    if (activity === 'thinking' && actor.goal) return;
-    const spot = activity === 'idle' || activity === 'thinking' ? this.wanderSpot() : (this.stationSpot(actor, activity) ?? this.wanderSpot());
+    actor.thinkAt = activity === 'thinking' ? now + THINK_MS : undefined;
+    const placing = actor.entry === 'instant' && now === actor.born;
+    // a pause between two tools is spent on the spot, step() moves a long think to the meditation corner
+    if (activity === 'thinking' && !placing) return;
+    const spot = activity === 'idle' ? this.wanderSpot() : (this.stationSpot(actor, activity) ?? this.wanderSpot());
     this.go(actor, spot, now);
-    if (actor.entry === 'instant' && now === actor.born) {
+    if (placing) {
       actor.x = spot.x;
       actor.y = spot.y;
       actor.path = [];

@@ -77,8 +77,9 @@ function script(store: AgentStore): Step[] {
     feed(REVIEW, promptLine('Review the open pull requests', t));
   });
   tool(REVIEW, 31, 4, 'Bash', { command: 'gh pr list', description: 'List open pull requests' });
-  tool(REVIEW, 36, 3, 'Read', { file_path: '/work/app/src/auth/oauth.ts' });
-  end(REVIEW, 40, 'Both pull requests look good.');
+  // a long think between two tools, spent in the meditation corner
+  tool(REVIEW, 54, 3, 'Read', { file_path: '/work/app/src/auth/oauth.ts' });
+  end(REVIEW, 60, 'Both pull requests look good.');
   tool(MAIN, 32, 3, 'Write', { file_path: '/work/app/src/auth/oauth.ts' });
   tool(MAIN, 35.5, 2.5, 'Edit', { file_path: '/work/app/src/auth/session.ts' });
   tool(MAIN, 38.5, 10, 'Bash', { command: 'npm test', description: 'Run the test suite' }, true);

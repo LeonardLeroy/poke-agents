@@ -761,6 +761,65 @@ export function cushion(p: Pix, x: number, y: number, base: string, dark: string
   p.px(x + 9, y + 6, C.ink2);
 }
 
+/** Two tatami mats side by side, 79 by 33: rush weave and cloth borders on the long sides. */
+export function tatami(p: Pix, x: number, y: number): void {
+  const r = rng(63);
+  for (const mx of [x, x + 39]) {
+    p.rect(mx, y, 40, 33, C.ink);
+    p.rect(mx + 1, y + 1, 38, 30, '#cbc28a');
+    for (let j = y + 4; j < y + 28; j += 2) p.h(mx + 1, j, 38, '#b7ad74');
+    for (let i = 0; i < 26; i++) p.px(mx + 1 + Math.floor(r() * 38), y + 3 + Math.floor(r() * 25), '#ddd5a2');
+    for (const by of [y + 1, y + 28]) {
+      p.rect(mx + 1, by, 38, 3, C.g1);
+      p.h(mx + 1, by, 38, C.g2);
+      p.h(mx + 1, by + 1, 38, C.g2);
+      for (let i = mx + 3; i < mx + 38; i += 4) p.px(i, by + 1, C.g3);
+    }
+    // the mat's thickness, seen from the front
+    p.h(mx + 1, y + 31, 38, '#8f8655');
+  }
+}
+
+/** Low tea table with a bonsai in a glazed pot and an incense stick, 20 by 20. */
+export function bonsaiTable(): HTMLCanvasElement {
+  return sprite(20, 20, (p) => {
+    p.rect(0, 11, 20, 6, C.ink);
+    p.rect(1, 12, 18, 2, C.w4);
+    p.h(1, 12, 18, C.w5);
+    p.rect(1, 14, 18, 2, C.w2);
+    p.h(1, 15, 18, C.w1);
+    for (const x of [1, 16]) {
+      p.rect(x, 17, 3, 3, C.ink);
+      p.v(x + 1, 17, 2, C.w1);
+    }
+    p.rect(2, 8, 11, 5, C.ink);
+    p.rect(3, 9, 9, 3, C.b2);
+    p.h(3, 9, 9, C.b3);
+    p.h(3, 11, 9, C.b1);
+    p.px(4, 10, C.b4);
+    // a twisted trunk with three foliage pads
+    for (const [x, y] of [[7, 8], [7, 7], [8, 6], [8, 5], [7, 4]] as const) {
+      p.px(x, y, C.w2);
+      p.px(x + 1, y, C.w1);
+    }
+    p.px(7, 6, C.w1);
+    for (const [cx, cy, rx] of [[3, 5, 3], [13, 4, 3], [8, 2, 4]] as const) {
+      p.ellipse(cx, cy + 1, rx, 1, C.g1);
+      p.ellipse(cx, cy, rx, 1, C.g3);
+      p.h(cx - 1, cy - 1, 2, C.g4);
+      p.px(cx + 1, cy, C.g2);
+      p.px(cx - 1, cy - 1, C.g5);
+    }
+    // incense burner, the stick and its ember
+    p.rect(15, 10, 4, 3, C.ink);
+    p.h(16, 10, 2, C.m4);
+    p.h(16, 11, 2, C.m2);
+    p.line(17, 9, 18, 5, C.r1);
+    p.px(18, 5, C.r3);
+    p.px(18, 4, C.y4);
+  });
+}
+
 export function floorLamp(): HTMLCanvasElement {
   return sprite(12, 38, (p) => {
     p.ellipse(6, 35, 5, 2, C.ink);
