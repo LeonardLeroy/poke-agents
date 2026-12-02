@@ -77,6 +77,8 @@ interface Actor {
   agent: AgentView;
   species: Species;
   shiny: boolean;
+  /** Parent's species for the family pick, kept when the parent leaves first. */
+  parentSpecies?: Species;
   team: string;
   x: number;
   y: number;
@@ -172,7 +174,8 @@ export class Actors {
     for (const actor of this.actors.values()) {
       if (actor.leaving) continue;
       const parent = actor.agent.parentId ? this.actors.get(actor.agent.parentId) : undefined;
-      const [species, shiny] = this.choose(actor.agent, parent?.species);
+      if (parent) actor.parentSpecies = parent.species;
+      const [species, shiny] = this.choose(actor.agent, actor.parentSpecies);
       if (species === actor.species && shiny === actor.shiny) continue;
       actor.species = species;
       actor.shiny = shiny;
@@ -346,6 +349,7 @@ export class Actors {
       agent,
       species,
       shiny,
+      parentSpecies: parent?.species,
       team: parent?.team ?? TEAM[hash(agent.sessionId) % TEAM.length]!,
       x: at.x,
       y: at.y,

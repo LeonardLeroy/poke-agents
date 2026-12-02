@@ -98,6 +98,8 @@ export class TeamPanel {
   readonly el = el('aside', 'team');
   private agents: AgentView[] = [];
   private now = Date.now();
+  /** When `now` arrived: the card clocks keep running between updates. */
+  private at = Date.now();
   private selected?: string;
   private readonly hooks: PanelHooks;
   private readonly portrait = el('canvas', 'portrait');
@@ -112,14 +114,25 @@ export class TeamPanel {
       if (e.button === 0) this.press(e);
     });
     this.el.addEventListener('click', (e) => {
-      if (e.detail === 0) this.press(e); // keyboard activation
+      if (e.detail === 0) this.press(e); // keyboard activation of buttons
     });
+    this.el.addEventListener('keydown', (e) => {
+      // rows and files are not buttons: Enter and Space activate them too
+      if ((e.key === 'Enter' || e.key === ' ') && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        this.press(e);
+      }
+    });
+    setInterval(() => {
+      if (this.selected) this.render();
+    }, 1000);
     requestAnimationFrame(this.animate);
   }
 
   update(agents: AgentView[], now = Date.now()): void {
     this.agents = agents;
     this.now = now;
+    this.at = Date.now();
     this.render();
   }
 
@@ -151,14 +164,27 @@ export class TeamPanel {
     const rows = tree(this.agents).map(({ agent, level }) => this.row(agent, level));
     if (!rows.length) rows.push(el('div', 'empty', 'No active agent session. Start an agent in this workspace and it will show up here.'));
     const scroll = this.el.scrollTop;
+    const focus = this.focusKey();
     this.el.replaceChildren(el('h2', undefined, 'Team'), ...rows, ...this.details());
     this.el.scrollTop = scroll;
+    if (focus) this.el.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
+  }
+
+  /** Selector of the focused control, to give the focus back after a rebuild. */
+  private focusKey(): string | undefined {
+    const f = document.activeElement;
+    if (!(f instanceof HTMLElement) || !this.el.contains(f)) return undefined;
+    const [name, value] = Object.entries(f.dataset).find(([k]) => k === 'action' || k === 'id' || k === 'path') ?? [];
+    return name && value !== undefined ? `[data-${name}="${CSS.escape(value)}"]` : undefined;
   }
 
   private row(agent: AgentView, level: number): HTMLElement {
     const mon = this.hooks.describe(agent.id);
     const row = el('div', `row act-${agent.activity}${agent.id === this.selected ? ' selected' : ''}`);
     row.dataset.id = agent.id;
+    row.tabIndex = 0;
+    row.setAttribute('role', 'button');
+    row.setAttribute('aria-pressed', String(agent.id === this.selected));
     row.style.paddingLeft = `${8 + level * 14}px`;
     const top = el('div', 'row-top');
     top.append(el('span', 'name', mon?.nickname ?? agent.title), el('span', 'badge', agent.maybeWaiting ? 'Waiting?' : ACTIVITY_LABEL[agent.activity]));
@@ -219,6 +245,8 @@ export class TeamPanel {
         const item = el('li', 'file');
         item.dataset.path = file.path;
         item.title = `Open ${file.path}`;
+        item.tabIndex = 0;
+        item.setAttribute('role', 'button');
         item.append(el('span', file.write ? 'mark write' : 'mark', file.write ? '✎' : '◦'), el('span', undefined, name), el('span', 'dim', ` ${clip(file.path.slice(0, -name.length), 40)}`));
         list.append(item);
       }
@@ -235,12 +263,13 @@ export class TeamPanel {
       card.append(section('Recent', list));
     }
 
+    const now = this.now + Date.now() - this.at;
     const stats = el('dl', 'stats');
     const stat = (k: string, v: string) => stats.append(el('dt', undefined, k), el('dd', undefined, v));
     stat('Tokens', `${count(agent.tokens.output)} out · ${count(agent.tokens.context)} context`);
     stat('Tools', `${agent.toolCount} calls · ${agent.errorCount} errors`);
-    stat('Started', `${ago(this.now - agent.startedAt)} ago`);
-    stat('Last event', `${ago(this.now - agent.lastEventAt)} ago`);
+    stat('Started', `${ago(now - agent.startedAt)} ago`);
+    stat('Last event', `${ago(now - agent.lastEventAt)} ago`);
     if (agent.cwd) stat('Folder', agent.cwd);
     card.append(section('Stats', stats));
 

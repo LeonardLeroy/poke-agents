@@ -156,6 +156,7 @@ export class Lab {
 
   private refit(): void {
     this.fit = true;
+    this.follow = false;
     this.fitView();
   }
 

@@ -15,6 +15,7 @@ const app = document.getElementById('app')!;
 const stage = document.createElement('main');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let config: ViewConfig = DEFAULT_CONFIG;
+let selected: string | undefined;
 
 const lab = new Lab(stage, bank, roster);
 const name = (s: Species) => lab.actors.speciesName(s);
@@ -37,6 +38,8 @@ const panel = new TeamPanel({
 });
 
 function select(id?: string): void {
+  selected = id;
+  if (!id) picker.close(); // the picker always works on the selected agent
   lab.select(id);
   panel.select(id);
 }
@@ -53,13 +56,16 @@ const hour = new URLSearchParams(location.search).get('hour');
 if (hour !== null && Number.isFinite(Number(hour))) lab.hour = Number(hour);
 reducedMotion.addEventListener('change', () => configure(config));
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') select(undefined);
+  if (e.key !== 'Escape') return;
+  if (picker.el.hidden) select(undefined);
+  else picker.close();
 });
 
 host.listen((m) => {
   if (m.type === 'agents') {
     lab.update(m.agents);
     panel.update(m.agents, m.now);
+    if (selected && !m.agents.some((a) => a.id === selected)) select(undefined);
   } else if (m.type === 'sprite') bank.receive(m);
   else if (m.type === 'config') configure(m.config);
 });
