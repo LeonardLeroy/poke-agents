@@ -351,12 +351,6 @@ canvas.dragging {
   overflow-wrap: anywhere;
 }
 
-.credit {
-  margin-top: 8px;
-  font-size: 10px;
-  color: var(--muted);
-}
-
 /* species picker */
 .picker {
   position: fixed;

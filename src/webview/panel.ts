@@ -272,11 +272,6 @@ export class TeamPanel {
     stat('Last event', `${ago(now - agent.lastEventAt)} ago`);
     if (agent.cwd) stat('Folder', agent.cwd);
     card.append(section('Stats', stats));
-
-    if (mon) {
-      const credit = (mon.shiny && mon.species.shinyCredit) || mon.species.credit || 'unknown artist';
-      card.append(el('div', 'credit', `Sprite by ${credit} · PMD Sprite Collab · CC BY-NC 4.0`));
-    }
     return [card];
   }
 
