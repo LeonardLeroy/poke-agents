@@ -135,12 +135,13 @@ export class Lab {
     ctx.drawImage(this.world, this.ox, this.oy, W * this.scale, H * this.scale);
   }
 
-  /** The weather the workload calls for, unless forced. Agents whose last event is too old to matter are forgotten. */
+  /** The weather the workload calls for, unless forced or turned off. Agents whose last event is too old to matter are forgotten. */
   private retarget(t: number): void {
     this.weatherAt = t;
     const now = Date.now() + this.skew;
     for (const [id, agent] of this.seen) if (now - agent.lastEventAt > SUN_MS) this.seen.delete(id);
-    this.target = this.sky ? { kind: this.sky, strength: 1 } : weatherOf([...this.seen.values()], now);
+    if (this.sky) this.target = { kind: this.sky, strength: 1 };
+    else this.target = this.actors.config.weather ? weatherOf([...this.seen.values()], now) : { kind: 'clear', strength: 0 };
   }
 
   /** Moves the weather on screen toward the target over about three seconds, out of the old kind before into a new one. */

@@ -101,6 +101,8 @@ export interface ViewConfig {
   sound: boolean;
   reducedMotion: boolean;
   timeOfDay: 'clock' | 'day' | 'night';
+  /** Rain, sunshine or a sandstorm in the windows, from the workload. */
+  weather: boolean;
   language: 'en' | 'fr';
   /** Levels are shown and automatic picks start at the first stage, then evolve. */
   evolution: boolean;
@@ -121,6 +123,7 @@ export const DEFAULT_CONFIG: ViewConfig = {
   sound: false,
   reducedMotion: false,
   timeOfDay: 'clock',
+  weather: true,
   language: 'en',
   evolution: true,
   overrides: {},

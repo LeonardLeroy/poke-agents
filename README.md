@@ -86,6 +86,7 @@ generation and type, and previews the walk cycle before you apply it.
 | `pokemonAgents.sound` | `false` | Short original chiptune sound effects (also the ♪ button of the lab) |
 | `pokemonAgents.reducedMotion` | `false` | No spawn effects, sparks, wandering or bobbing (the system preference is followed too) |
 | `pokemonAgents.timeOfDay` | `clock` | `clock`, `day` or `night` |
+| `pokemonAgents.weather` | `true` | Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches |
 | `pokemonAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
 
 Commands: `Show Lab`, `Clear Sprite Cache`, `Reset Customizations`, `Reset Pokédex`.
@@ -103,7 +104,7 @@ npm run package   # build a .vsix
 
 The browser harness replays a scripted team session through the real parser. URL
 parameters mirror the settings: `effect=ball`, `mode=random`, `shiny=1`, `names=0`,
-`bubbles=0`, `links=0`, `sound=1`, `evolution=0`, `reduced`, `time=night`, `lang=fr`,
+`bubbles=0`, `links=0`, `sound=1`, `evolution=0`, `reduced`, `time=night`, `weather=0`, `lang=fr`,
 `type=Explore:Abra`, `gen=1`, `types=fire`, plus `hour=21` to force the clock, `sky=rain` (or `sun`,
 `sand`, `clear`) to force the weather, `at=40` to start the session
 40 seconds in and `sheet` to show the bitmap font and icons.
