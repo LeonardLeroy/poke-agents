@@ -1,0 +1,112 @@
+# Using Poke Agents
+
+Back to the [README](../README.md).
+
+## Using the lab
+
+Open the **Poke Agents** panel (command `Poke Agents: Show Lab`). Sessions found in
+the open workspace appear on their own.
+
+| Action | How |
+| --- | --- |
+| Zoom | Mouse wheel, or the `−` `+` buttons |
+| Pan | Drag the lab |
+| Fit the lab | Double-click the floor, or the `⤢` button |
+| Start a new agent | The `+` button of the team panel: pick its Pokémon (or `Automatic`), a terminal opens running your agent command |
+| Show an agent's terminal | Double-click its Pokémon or its row, for agents started with `+` |
+| Select and follow an agent | Click its Pokémon or its row in the team panel |
+| Clear the selection | Escape, or click the empty floor |
+| Change species, shiny, nickname | Buttons of the details card |
+| Open a touched file | Click it in the details card |
+| Open the Pokédex | The `Dex` button |
+| Go down to the basement | Click the hatch in the floor, or the `▼` button (it shows how many tasks run) |
+| Back up to the lab | Click the ladder, or the `▼` button again |
+| Turn sound on or off | The ♪ button |
+| Change a setting | The ⚙ button opens every setting; changes apply at once |
+| Edit the layout | The `✎` button opens the editor; `Done` saves, `Cancel` drops the changes |
+| Move a piece | Drag it while editing |
+| Turn or remove a piece | Click it, then `F` or `Delete` (or the `Flip` and `Remove` buttons) |
+| Add a piece or paint the floor | Pick it in the editor, then click or drag on the lab; Escape drops it |
+| Share a layout | `Export` and `Import` in the editor; `Reset` goes back to the lab as it ships |
+
+The species picker searches English and French names and Pokédex numbers, filters by
+generation and type, and previews the walk cycle before you apply it.
+
+The `+` button opens a terminal in the first workspace folder and types the command of
+`pokeAgents.launchCommand` in it; the first time, it asks for that command and saves it
+in your user settings. The first session that starts in that folder within a few minutes
+gets the Pokémon you picked, and double-clicking it brings its terminal back.
+
+While editing, blocked tiles show in red and tiles out of reach of the door are darkened;
+`Done` stays disabled until every activity has a workstation in reach.
+
+## Settings
+
+Every setting can be changed from the lab's ⚙ panel or the settings editor; both stay in sync.
+Extra session folders and species by agent type open the settings editor.
+
+The agent command runs in a shell, so it is a machine setting: it is read from your user
+settings only, a workspace (a repository you cloned) cannot set it, and the ⚙ panel shows it
+without letting the lab change it. Edit it in the settings editor.
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `pokeAgents.scope` | `workspace` | Sessions of the open workspace, or every session on this machine |
+| `pokeAgents.sessionRoots` | `[]` | Extra transcript folders, laid out as `<root>/<project>/<session>.jsonl` |
+| `pokeAgents.activeMinutes` | `20` | Hide sessions idle for longer |
+| `pokeAgents.launchCommand` | `""` | Command the `+` button runs in a new terminal to start an agent; user settings only |
+| `pokeAgents.spawnEffect` | `split` | `split`, `ball` or `none` |
+| `pokeAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |
+| `pokeAgents.speciesByAgentType` | `{}` | For example `{ "orchestrator": "Pikachu", "Explore": "Abra", "Plan": 65 }` |
+| `pokeAgents.generations` | `[]` | Generations (1 to 4) the automatic picks come from, for example `[1]`; every one when empty |
+| `pokeAgents.types` | `[]` | Types the automatic picks come from, for example `["fire", "dragon"]` for fire or dragon Pokémon; every one when empty |
+| `pokeAgents.shinyRate` | `32` | One agent in this many is shiny, `0` for never |
+| `pokeAgents.evolution` | `true` | Levels and evolution; when off, orchestrators appear fully evolved |
+| `pokeAgents.showNames` | `true` | Orchestrator names under their Pokémon |
+| `pokeAgents.showBubbles` | `true` | Activity bubbles |
+| `pokeAgents.showTeamLinks` | `true` | Links between an agent and its sub-agents on hover or selection |
+| `pokeAgents.sound` | `false` | Short original chiptune sound effects (also the ♪ button of the lab) |
+| `pokeAgents.reducedMotion` | `false` | No spawn effects, sparks, wandering or bobbing (the system preference is followed too) |
+| `pokeAgents.timeOfDay` | `clock` | `clock`, `day` or `night` |
+| `pokeAgents.weather` | `true` | Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches |
+| `pokeAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
+
+Commands: `Show Lab`, `Clear Sprite Cache`, `Reset Customizations`, `Reset Pokédex`, `Reset Lab Layout`,
+`Install Agent CLI Hooks`, `Remove Agent CLI Hooks`.
+
+## Precise tracking with agent CLI hooks (opt-in)
+
+By default the lab reads transcripts only, and guesses two things from timing: a tool call that
+stalls for a few seconds *may* be a permission prompt (`Waiting?`), and a turn without a clear end
+is called idle after a long silence. If your agent CLI supports command hooks in its `settings.json`,
+the lab can know these exactly.
+
+`Poke Agents: Install Agent CLI Hooks` asks before it changes anything. It:
+
+1. Finds the `settings.json` next to each detected `projects` folder (`~/.<agent>/settings.json`)
+   and lets you pick one when there are several. A file that is not valid JSON, or whose `hooks`
+   do not have the documented shape, is refused and left as it is.
+2. Shows a confirmation naming the file, the events and the folder written to.
+3. Copies the hook script into the extension's global storage
+   (`<global storage>/hooks/poke-agents-hook.cjs`), so updating the extension does not move it.
+4. Backs up the file as `settings.json.bak-<time>` next to it, then adds one hook entry per event
+   (`Notification`, `Stop`, `SubagentStop`, `UserPromptSubmit`, `SessionEnd`) running
+   `node "<script>" "<spool>"`. Every other key and hook is kept. The file is written through a
+   temporary file renamed over it.
+
+The script reads the event the CLI gives it and appends one short JSON line (event name, session
+id, time, notification text, sub-agent id) to `<global storage>/hooks/spool/<session>.jsonl`.
+Nothing else from the event is kept. It prints nothing, always exits with success and gives up
+after two seconds, so it cannot block or break the CLI. It needs `node` on the `PATH` of the CLI.
+Tool events are not hooked: they fire on every tool call, and the transcript already shows them.
+
+With hooks, a permission prompt shows the agent waiting for you at once, a prompt you submit wakes
+it, the end of a turn makes it idle at that moment and a finished sub-agent leaves right away.
+Spool files untouched for a day are deleted. Without hooks, everything works as before.
+
+The events reach the lab through a folder rather than a local server: no port is opened, there is
+nothing to authenticate, and the hook never waits for the editor.
+
+To undo it, run `Poke Agents: Remove Agent CLI Hooks`. It removes only the entries running
+`poke-agents-hook.cjs` (and lists left empty by that), after another backup. You can also restore
+a `settings.json.bak-<time>` copy by hand.
