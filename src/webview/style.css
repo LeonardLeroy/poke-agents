@@ -570,6 +570,7 @@ canvas.dragging {
   flex-direction: column;
   gap: 4px;
   width: 216px;
+  max-width: calc(100% - 12px);
   max-height: calc(100% - 40px);
   box-sizing: border-box;
   overflow-y: auto;
