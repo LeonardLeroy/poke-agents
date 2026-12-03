@@ -2,9 +2,11 @@ import path from 'node:path';
 import * as vscode from 'vscode';
 import { SpriteCache } from './host/sprites.ts';
 import { LabViewProvider } from './host/view.ts';
-import { SessionWatcher, type WatchOptions } from './host/watcher.ts';
 import pokedex from '../data/pokedex.json';
 import { Launches } from './core/launch.ts';
+import { hasHooksIn, hookPaths, installHooks, settingsFiles, uninstallHooks } from './host/hooks.ts';
+import { discoverRoots, SessionWatcher, type WatchOptions } from './host/watcher.ts';
+import { HOOK_EVENTS } from './core/hooks.ts';
 import { cleanLayout, survey } from './core/layout.ts';
 import { cleanSetting, SETTINGS } from './core/settings.ts';
 import { type Dex, recordSeen, type Sighting } from './core/pokedex.ts';
@@ -241,8 +243,59 @@ export function activate(context: vscode.ExtensionContext): void {
     else if (m.type === 'focusTerminal' && typeof m.id === 'string') focusTerminal(m.id);
   };
 
+  const storage = context.globalStorageUri.fsPath;
+  const { script, spool } = hookPaths(storage);
+  /** The CLI settings files next to the transcript roots, filtered, one picked when there are several. */
+  const pickSettings = async (keep: (file: string) => Promise<boolean>, none: string): Promise<string | undefined> => {
+    const files: string[] = [];
+    for (const file of settingsFiles(await discoverRoots(watchOptions().roots))) if (await keep(file)) files.push(file);
+    if (!files.length) void vscode.window.showInformationMessage(`Pokémon Agents: ${none}`);
+    return files.length > 1 ? vscode.window.showQuickPick(files, { placeHolder: 'Settings file of the agent CLI' }) : files[0];
+  };
+  const fail = (e: unknown) => void vscode.window.showWarningMessage(`Pokémon Agents: ${e instanceof Error ? e.message : String(e)}`);
+
+  const installCommand = async () => {
+    const file = await pickSettings(async () => true, 'no agent CLI folder with a projects folder was found.');
+    if (!file) return;
+    const answer = await vscode.window.showWarningMessage(
+      `Add Pokémon Agents hooks to ${file}?`,
+      {
+        modal: true,
+        detail:
+          `The agent CLI will run "node ${script}" on these events: ${HOOK_EVENTS.join(', ')}. ` +
+          `The script only appends small JSON lines (session id, event name, notification text) under ${spool}. ` +
+          'Your other settings and hooks are kept, and the file is backed up next to itself first. ' +
+          'Undo it with "Pokémon Agents: Remove Agent CLI Hooks".',
+      },
+      'Install',
+    );
+    if (answer !== 'Install') return;
+    try {
+      const copy = await installHooks(file, vscode.Uri.joinPath(context.extensionUri, 'dist', 'hook.cjs').fsPath, storage);
+      void vscode.window.showInformationMessage(`Pokémon Agents: hooks installed${copy ? `, backup at ${copy}` : ''}. Agent sessions started from now on report their events.`);
+    } catch (e) {
+      fail(e);
+    }
+  };
+  const removeCommand = async () => {
+    const file = await pickSettings(hasHooksIn, 'no Pokémon Agents hooks were found.');
+    if (!file) return;
+    const answer = await vscode.window.showWarningMessage(
+      `Remove the Pokémon Agents hooks from ${file}?`,
+      { modal: true, detail: 'Only the entries running the Pokémon Agents hook script are removed; the file is backed up next to itself first.' },
+      'Remove',
+    );
+    if (answer !== 'Remove') return;
+    try {
+      const copy = await uninstallHooks(file);
+      void vscode.window.showInformationMessage(`Pokémon Agents: hooks removed${copy ? `, backup at ${copy}` : ''}.`);
+    } catch (e) {
+      fail(e);
+    }
+  };
+
   const view = new LabViewProvider(context.extensionUri, onMessage, () => [vscode.Uri.file(sprites.dir)]);
-  const watcher = new SessionWatcher(watchOptions, (next) => {
+  const watcher = new SessionWatcher(() => ({ ...watchOptions(), spool }), (next) => {
     agents = next;
     for (const { sessionId, launch } of launches.update(next, Date.now())) {
       if (launch.species) void saveOverride(sessionId, { ...overrides()[sessionId], species: launch.species, shiny: launch.shiny });
@@ -287,6 +340,8 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidChangeWorkspaceFolders(() => watcher.refresh()),
     { dispose: () => watcher.dispose() },
     vscode.window.onDidCloseTerminal((t) => launches.closed(t)),
+    vscode.commands.registerCommand('pokemonAgents.installHooks', installCommand),
+    vscode.commands.registerCommand('pokemonAgents.removeHooks', removeCommand),
     vscode.commands.registerCommand('pokemonAgents.resetLayout', async () => {
       const answer = await vscode.window.showWarningMessage('Put the lab furniture and floors back the way they came?', { modal: true }, 'Reset');
       if (answer !== 'Reset') return;
