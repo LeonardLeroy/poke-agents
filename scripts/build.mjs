@@ -1,4 +1,4 @@
-// Bundles the extension host (Node, CJS), the webview (browser, IIFE + CSS) and the dev mock host.
+// Bundles the extension host and the agent CLI hook script (Node, CJS), the webview (browser, IIFE + CSS) and the dev mock host.
 // --watch rebuilds on change; --serve also serves the browser harness on http://localhost:8777/dev/.
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
@@ -12,8 +12,9 @@ const common = { absWorkingDir: root, bundle: true, sourcemap: true, target: 'es
 const contexts = await Promise.all([
   esbuild.context({
     ...common,
-    entryPoints: ['src/extension.ts'],
-    outfile: 'dist/extension.cjs',
+    entryPoints: { extension: 'src/extension.ts', hook: 'src/hook.ts' },
+    outdir: 'dist',
+    outExtension: { '.js': '.cjs' },
     platform: 'node',
     format: 'cjs',
     external: ['vscode'],

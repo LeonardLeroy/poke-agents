@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { AgentStore, type SubagentMeta } from '../core/agents.ts';
+import { parseHookLine } from '../core/hooks.ts';
 import { parseLine, RELEVANT_LINE } from '../core/transcript.ts';
 import type { AgentView } from '../shared/protocol.ts';
 
@@ -12,6 +13,8 @@ export interface WatchOptions {
   activeMs: number;
   scope: 'workspace' | 'all';
   workspaceFolders: string[];
+  /** Folder the hook script of the agent CLI appends its events to, when hooks are used. */
+  spool?: string;
 }
 
 interface Tail {
@@ -25,6 +28,8 @@ interface Tail {
 
 /** Transcripts are read in chunks of this size, a long one seen for the first time in several. */
 const MAX_READ = 4 * 1024 * 1024;
+/** Spool files untouched for this long are deleted. */
+const SPOOL_KEEP_MS = 24 * 60 * 60_000;
 
 const readdir = (dir: string): Promise<Dirent[]> => fs.readdir(dir, { withFileTypes: true }).catch(() => []);
 
@@ -58,6 +63,8 @@ export async function discoverRoots(extra: string[], home = os.homedir()): Promi
 export class SessionWatcher {
   readonly store = new AgentStore();
   private readonly tails = new Map<string, Tail>();
+  /** Spool files of the hook script, read like transcripts. */
+  private readonly spools = new Map<string, Tail>();
   private roots: string[] = [];
   private rootsAt = 0;
   private timers: ReturnType<typeof setInterval>[] = [];
@@ -125,6 +132,23 @@ export class SessionWatcher {
       if (!live.has(tail.sessionId)) this.tails.delete(file);
     }
     for (const sessionId of this.store.sessions()) if (!live.has(sessionId)) this.store.removeSession(sessionId);
+    if (opts.spool) await this.scanSpool(opts.spool, now, opts.activeMs);
+  }
+
+  private async scanSpool(dir: string, now: number, activeMs: number): Promise<void> {
+    const seen = new Set<string>();
+    for (const f of await readdir(dir)) {
+      if (!f.isFile() || !f.name.endsWith('.jsonl')) continue;
+      const file = path.join(dir, f.name);
+      const stat = await fs.stat(file).catch(() => undefined);
+      if (!stat) continue;
+      const age = now - stat.mtimeMs;
+      if (age > Math.max(activeMs, SPOOL_KEEP_MS)) await fs.unlink(file).catch(() => undefined);
+      if (age > activeMs) continue;
+      seen.add(file);
+      if (!this.spools.has(file)) this.spools.set(file, { file, sessionId: '', agentId: '', offset: 0, rest: Buffer.alloc(0) });
+    }
+    for (const file of this.spools.keys()) if (!seen.has(file)) this.spools.delete(file);
   }
 
   private async scanSubagents(dir: string, sessionId: string, now: number, activeMs: number): Promise<void> {
@@ -170,6 +194,13 @@ export class SessionWatcher {
         read = tail.offset - from;
         this.store.apply(tail.agentId, lines.filter((l) => RELEVANT_LINE.test(l)).flatMap(parseLine));
       } while (read === MAX_READ);
+    }
+    // after the transcripts, so a hook event meets the activity that came before it
+    for (const tail of this.spools.values()) {
+      for (const line of await readNewLines(tail).catch(() => [])) {
+        const e = parseHookLine(line);
+        if (e) this.store.hook(e);
+      }
     }
   }
 }

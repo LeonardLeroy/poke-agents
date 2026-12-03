@@ -70,6 +70,16 @@
         "command": "pokemonAgents.resetLayout",
         "title": "Reset Lab Layout",
         "category": "Pokémon Agents"
+      },
+      {
+        "command": "pokemonAgents.installHooks",
+        "title": "Install Agent CLI Hooks",
+        "category": "Pokémon Agents"
+      },
+      {
+        "command": "pokemonAgents.removeHooks",
+        "title": "Remove Agent CLI Hooks",
+        "category": "Pokémon Agents"
       }
     ],
     "configuration": {
