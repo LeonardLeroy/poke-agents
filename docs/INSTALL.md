@@ -9,7 +9,7 @@ Pick one.
 **From the Extensions view** (VS Code): `Ctrl+Shift+X` (`Cmd+Shift+X` on macOS), search
 `poke agents`, click **Install**.
 
-**From Open VSX** (Cursor, VSCodium, Windsurf, Gitpod): same search in their Extensions view.
+**Cursor, VSCodium, Windsurf**: they use Open VSX, where the extension is not published yet. Install the `.vsix` as below.
 
 **From a `.vsix` file**: download it from the
 [releases](https://github.com/LeonardLeroy/poke-agents/releases), then either drag it onto the
