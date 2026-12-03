@@ -91,7 +91,7 @@ Extra session folders and species by agent type open the settings editor.
 | `pokemonAgents.spawnEffect` | `split` | `split`, `ball` or `none` |
 | `pokemonAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |
 | `pokemonAgents.speciesByAgentType` | `{}` | For example `{ "orchestrator": "Pikachu", "Explore": "Abra", "Plan": 65 }` |
-| `pokemonAgents.generations` | `[]` | Generations the automatic picks come from, for example `[1]`; every one when empty |
+| `pokemonAgents.generations` | `[]` | Generations (1 to 4) the automatic picks come from, for example `[1]`; every one when empty |
 | `pokemonAgents.types` | `[]` | Types the automatic picks come from, for example `["fire", "dragon"]` for fire or dragon Pokémon; every one when empty |
 | `pokemonAgents.shinyRate` | `32` | One agent in this many is shiny, `0` for never |
 | `pokemonAgents.evolution` | `true` | Levels and evolution; when off, orchestrators appear fully evolved |

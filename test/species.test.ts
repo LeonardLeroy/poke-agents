@@ -118,7 +118,7 @@ test('the roster holds generations I to III with their baby families', () => {
   const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
   const count = (gen: number) => roster.filter((s) => s.gen === gen).length;
   assert.deepEqual([count(1), count(2), count(3)], [151, 100, 135]);
-  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 386 }, (_, i) => i + 1));
+  assert.deepEqual(roster.filter((s) => s.gen <= 3).map((s) => s.id), Array.from({ length: 386 }, (_, i) => i + 1));
   assert.ok(roster.filter((s) => s.gen === 3).every((s) => s.sprite), 'every generation III species has a sprite');
   const family = (id: number) => roster.filter((s) => s.chain === findSpecies(roster, id)!.chain).map((s) => s.id);
   assert.deepEqual(family(183), [183, 184, 298], 'Azurill opens the Marill line');
@@ -128,6 +128,29 @@ test('the roster holds generations I to III with their baby families', () => {
   assert.equal(pickSpecies(roster, 3, wobbuffet)?.id, 202, 'direct sub-agents of a lone second stage stay as they are');
   assert.ok(roster.filter((s) => s.baby).every((s) => s.stage === 0));
   assert.ok(ofGenerations(roster, [3]).every((s) => s.gen === 3));
+});
+
+test('the roster holds generation IV with its baby families and cross generation evolutions', () => {
+  const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
+  assert.equal(roster.filter((s) => s.gen === 4).length, 107);
+  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 493 }, (_, i) => i + 1));
+  assert.ok(roster.filter((s) => s.gen === 4).every((s) => s.sprite), 'every generation IV species has a sprite');
+  const family = (id: number) => roster.filter((s) => s.chain === findSpecies(roster, id)!.chain).map((s) => s.id);
+  assert.deepEqual(family(143), [143, 446], 'Munchlax opens the Snorlax line');
+  assert.deepEqual(family(113), [113, 242, 440], 'Happiny opens the Chansey line');
+  assert.ok(family(122).includes(439) && family(185).includes(438) && family(358).includes(433) && family(315).includes(406) && family(226).includes(458));
+  assert.ok(roster.filter((s) => s.baby).every((s) => s.stage === 0));
+  const magnezone = findSpecies(roster, 'Magnezone')!;
+  assert.deepEqual(family(81), [81, 82, 462]);
+  const gen1 = ofGenerations(roster, [1]);
+  assert.ok(gen1.every((s) => s.gen === 1), 'older generations never include Magnezone');
+  assert.equal(pickSpecies(gen1.filter((s) => s.chain === magnezone.chain), 1, undefined, 'family')?.id, 82, 'the Magnet line stops at Magneton');
+  assert.equal(pickSpecies(ofGenerations(roster, [1, 2, 3, 4]).filter((s) => s.chain === magnezone.chain), 1, undefined, 'family')?.id, 462);
+  assert.ok(ofGenerations(roster, [4]).every((s) => s.gen === 4));
+});
+
+test('generation IV night creatures stay up', () => {
+  assert.ok([401, 402, 431, 432, 488].every((id) => nocturnal(sp(id, 1, 0))), 'Kricketot, Kricketune, Glameow, Purugly, Cresselia');
 });
 
 test('generation III night creatures stay up', () => {

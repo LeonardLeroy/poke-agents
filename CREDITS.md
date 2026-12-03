@@ -392,6 +392,113 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 384 | Rayquaza | CHUNSOFT | lokatts |
 | 385 | Jirachi | CHUNSOFT, Grimlin | Emmuffin |
 | 386 | Deoxys | CHUNSOFT | Sonikku_A |
+| 387 | Turtwig | CHUNSOFT | Chi |
+| 388 | Grotle | CHUNSOFT, Caitemis | none |
+| 389 | Torterra | CHUNSOFT | Anonymous |
+| 390 | Chimchar | CHUNSOFT | Lovi |
+| 391 | Monferno | CHUNSOFT | Lovi |
+| 392 | Infernape | CHUNSOFT, Caitemis | none |
+| 393 | Piplup | CHUNSOFT | Lovi |
+| 394 | Prinplup | CHUNSOFT | Lovi |
+| 395 | Empoleon | CHUNSOFT | Lovi |
+| 396 | Starly | CHUNSOFT, Emboarger, JFain | none |
+| 397 | Staravia | CHUNSOFT | Lovi, Emmuffin |
+| 398 | Staraptor | CHUNSOFT, Audino | Morei |
+| 399 | Bidoof | CHUNSOFT, Emmuffin | Scizivire, Emmuffin |
+| 400 | Bibarel | CHUNSOFT | Scizivire, G〜 |
+| 401 | Kricketot | CHUNSOFT | Lovi |
+| 402 | Kricketune | CHUNSOFT | Lovi |
+| 403 | Shinx | CHUNSOFT | Reppamon |
+| 404 | Luxio | CHUNSOFT, Caitemis | Reppamon, Caitemis |
+| 405 | Luxray | CHUNSOFT | Reppamon, G〜 |
+| 406 | Budew | CHUNSOFT, Uni | RaoKurai, Uni |
+| 407 | Roserade | CHUNSOFT, JFain, G〜 | none |
+| 408 | Cranidos | CHUNSOFT | Lovi, ShyStarryRain |
+| 409 | Rampardos | CHUNSOFT | Lovi |
+| 410 | Shieldon | CHUNSOFT | Tacocoa |
+| 411 | Bastiodon | CHUNSOFT | Morei |
+| 412 | Burmy | CHUNSOFT, Caitemis | Lovi, Caitemis |
+| 413 | Wormadam | CHUNSOFT | Lovi |
+| 414 | Mothim | CHUNSOFT | Audino |
+| 415 | Combee | CHUNSOFT | Tacocoa |
+| 416 | Vespiquen | CHUNSOFT | Emmuffin |
+| 417 | Pachirisu | CHUNSOFT, JFain, baronessfaron | none |
+| 418 | Buizel | CHUNSOFT, Reimu\_needs\_$$$ | Lovi, Morei |
+| 419 | Floatzel | CHUNSOFT | Lovi |
+| 420 | Cherubi | CHUNSOFT | CHUNSOFT |
+| 421 | Cherrim | CHUNSOFT | Lovi |
+| 422 | Shellos | CHUNSOFT | Lovi |
+| 423 | Gastrodon | CHUNSOFT | Lovi |
+| 424 | Ambipom | CHUNSOFT | Scizivire, Noo |
+| 425 | Drifloon | CHUNSOFT | Scizivire |
+| 426 | Drifblim | CHUNSOFT | Scizivire |
+| 427 | Buneary | CHUNSOFT, JFain | Lovi, ShyStarryRain |
+| 428 | Lopunny | CHUNSOFT | Lovi |
+| 429 | Mismagius | CHUNSOFT | Lovi |
+| 430 | Honchkrow | CHUNSOFT, Caitemis | none |
+| 431 | Glameow | CHUNSOFT, baronessfaron | Lovi, baronessfaron |
+| 432 | Purugly | CHUNSOFT | Lovi |
+| 433 | Chingling | CHUNSOFT, anomalocaris | Emmuffin |
+| 434 | Stunky | CHUNSOFT, JFain | none |
+| 435 | Skuntank | CHUNSOFT | Audino |
+| 436 | Bronzor | CHUNSOFT | Lovi |
+| 437 | Bronzong | CHUNSOFT | Lovi, ShyStarryRain |
+| 438 | Bonsly | CHUNSOFT | Lovi |
+| 439 | Mime Jr. | CHUNSOFT, JFain | Emmuffin |
+| 440 | Happiny | CHUNSOFT, JFain | none |
+| 441 | Chatot | CHUNSOFT, JFain | Tacocoa, Emmuffin |
+| 442 | Spiritomb | CHUNSOFT | Anonymous |
+| 443 | Gible | CHUNSOFT | Lovi |
+| 444 | Gabite | CHUNSOFT | Lovi |
+| 445 | Garchomp | CHUNSOFT | Prismatic, ◥θ┴θ◤ |
+| 446 | Munchlax | CHUNSOFT | El_Pangoro_Parse |
+| 447 | Riolu | CHUNSOFT | Anonymous |
+| 448 | Lucario | CHUNSOFT, Emmuffin | Emmuffin |
+| 449 | Hippopotas | CHUNSOFT | Lovi |
+| 450 | Hippowdon | CHUNSOFT | Lovi |
+| 451 | Skorupi | CHUNSOFT | Morei |
+| 452 | Drapion | CHUNSOFT | Morei |
+| 453 | Croagunk | CHUNSOFT, Caitemis | none |
+| 454 | Toxicroak | CHUNSOFT | Moo |
+| 455 | Carnivine | CHUNSOFT | Lovi |
+| 456 | Finneon | CHUNSOFT, JFain | Anonymous, ShyStarryRain |
+| 457 | Lumineon | CHUNSOFT | Prismatic, Emmuffin |
+| 458 | Mantyke | CHUNSOFT | Lovi |
+| 459 | Snover | CHUNSOFT | Scizivire |
+| 460 | Abomasnow | CHUNSOFT | Scizivire |
+| 461 | Weavile | CHUNSOFT | Emmuffin |
+| 462 | Magnezone | CHUNSOFT | Audino |
+| 463 | Lickilicky | CHUNSOFT | Emmuffin, Noo |
+| 464 | Rhyperior | CHUNSOFT | El_Pangoro_Parse |
+| 465 | Tangrowth | CHUNSOFT | Emmuffin |
+| 466 | Electivire | CHUNSOFT | Scizivire |
+| 467 | Magmortar | CHUNSOFT | Lovi |
+| 468 | Togekiss | CHUNSOFT | RaoKurai |
+| 469 | Yanmega | CHUNSOFT | Reppamon |
+| 470 | Leafeon | CHUNSOFT, baronessfaron | baronessfaron |
+| 471 | Glaceon | CHUNSOFT, JFain, baronessfaron | baronessfaron |
+| 472 | Gliscor | CHUNSOFT | G〜 |
+| 473 | Mamoswine | CHUNSOFT | Emmuffin |
+| 474 | Porygon-Z | CHUNSOFT, Caitemis | Prismatic, Caitemis |
+| 475 | Gallade | CHUNSOFT | Anonymous |
+| 476 | Probopass | CHUNSOFT | Anonymous |
+| 477 | Dusknoir | CHUNSOFT, Caitemis | Emmuffin |
+| 478 | Froslass | CHUNSOFT | Anonymous |
+| 479 | Rotom | CHUNSOFT | Audino |
+| 480 | Uxie | CHUNSOFT | Tacocoa |
+| 481 | Mesprit | CHUNSOFT, baronessfaron | Anonymous |
+| 482 | Azelf | CHUNSOFT | Anonymous |
+| 483 | Dialga | CHUNSOFT | Anonymous |
+| 484 | Palkia | CHUNSOFT | Morei |
+| 485 | Heatran | CHUNSOFT | Anonymous |
+| 486 | Regigigas | CHUNSOFT | Morei |
+| 487 | Giratina | CHUNSOFT | G〜, Emmuffin |
+| 488 | Cresselia | CHUNSOFT, baronessfaron | El_Pangoro_Parse |
+| 489 | Phione | CHUNSOFT, Emmuffin | Anonymous, Emmuffin |
+| 490 | Manaphy | CHUNSOFT, JFain | Emmuffin |
+| 491 | Darkrai | CHUNSOFT, baronessfaron | Chi, baronessfaron |
+| 492 | Shaymin | CHUNSOFT, JFain | Audino, Emmuffin |
+| 493 | Arceus | baronessfaron, JFain | baronessfaron |
 
 ## Lab scenery
 
