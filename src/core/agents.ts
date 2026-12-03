@@ -41,6 +41,8 @@ interface Agent extends Omit<AgentView, 'activity' | 'maybeWaiting' | 'tool' | '
   fileId?: string;
   /** A hook said this agent asks the user for a permission, at this time; cleared by any later activity. */
   askedAt?: number;
+  /** Time of the newest transcript event, which hook events are checked against. */
+  heardAt?: number;
   /** A hook said the turn ended at this time: older transcript lines do not wake the agent again. */
   stoppedAt?: number;
 }
@@ -125,6 +127,7 @@ export class AgentStore {
   private applyOne(a: Agent, e: TranscriptEvent): void {
     if ('t' in e && e.t) {
       a.lastEventAt = Math.max(a.lastEventAt, e.t);
+      a.heardAt = Math.max(a.heardAt ?? 0, e.t);
       a.startedAt = Math.min(a.startedAt, e.t);
       if (a.askedAt !== undefined && e.t > a.askedAt) a.askedAt = undefined;
     }
@@ -278,18 +281,18 @@ export class AgentStore {
         let who = o;
         let newest = -1;
         for (const a of team) for (const p of a.pending.values()) if (p.t > newest) [who, newest] = [a, p.t];
-        if (e.t >= who.lastEventAt) who.askedAt = e.t;
+        if (e.t >= (who.heardAt ?? 0)) who.askedAt = e.t;
         return;
       }
       case 'UserPromptSubmit':
         for (const a of team) a.askedAt = undefined;
-        if (e.t < o.lastEventAt) return;
+        if (e.t < (o.heardAt ?? 0)) return;
         o.turnEnded = false;
         o.lastEventAt = e.t;
         return;
       case 'Stop':
       case 'SessionEnd':
-        if (e.t < o.lastEventAt) return;
+        if (e.t < (o.heardAt ?? 0)) return;
         o.askedAt = undefined;
         o.pending.clear();
         o.turnEnded = true;
@@ -310,7 +313,7 @@ export class AgentStore {
 
 /** With hooks, `hooked` is set: permission prompts are known exactly and the timing guess is left out. */
 function view(a: Agent, now: number, kidsDone: number, hooked: boolean): AgentView {
-  const { pending, turnEnded, lastUsageId, background, promptSeen, todosDone, fileId, askedAt, stoppedAt, ...rest } = a;
+  const { pending, turnEnded, lastUsageId, background, promptSeen, todosDone, fileId, askedAt, stoppedAt, heardAt, ...rest } = a;
   const xp = xpOf({ toolCount: a.toolCount, todosDone, kidsDone });
   let activity: Activity = 'thinking';
   let maybeWaiting = false;
