@@ -45,6 +45,9 @@ touch and when they wait for you.
   an agent waits for you, or a Pokémon levels up. Off by default; the ♪ button toggles it.
 - **Make it yours.** Pick any species for any agent, toggle shiny colors, give nicknames,
   map agent types to species, choose spawn effects, lighting and what is displayed.
+- **Rearrange the lab.** Move, turn, add and remove furniture, paint wood, lab tiles, mats,
+  carpet or tatami on the floor, and share layouts as JSON files. The editor keeps a
+  workstation for every activity within reach of the door.
 
 ## Using the lab
 
@@ -62,9 +65,17 @@ the open workspace appear on their own.
 | Open a touched file | Click it in the details card |
 | Open the Pokédex | The `Dex` button |
 | Turn sound on or off | The ♪ button |
+| Edit the layout | The `✎` button opens the editor; `Done` saves, `Cancel` drops the changes |
+| Move a piece | Drag it while editing |
+| Turn or remove a piece | Click it, then `F` or `Delete` (or the `Flip` and `Remove` buttons) |
+| Add a piece or paint the floor | Pick it in the editor, then click or drag on the lab; Escape drops it |
+| Share a layout | `Export` and `Import` in the editor; `Reset` goes back to the lab as it ships |
 
 The species picker searches English and French names and Pokédex numbers, filters by
 generation and type, and previews the walk cycle before you apply it.
+
+While editing, blocked tiles show in red and tiles out of reach of the door are darkened;
+`Done` stays disabled until every activity has a workstation in reach.
 
 ## Settings
 
@@ -89,7 +100,7 @@ generation and type, and previews the walk cycle before you apply it.
 | `pokemonAgents.weather` | `true` | Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches |
 | `pokemonAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
 
-Commands: `Show Lab`, `Clear Sprite Cache`, `Reset Customizations`, `Reset Pokédex`.
+Commands: `Show Lab`, `Clear Sprite Cache`, `Reset Customizations`, `Reset Pokédex`, `Reset Lab Layout`.
 
 ## Development
 

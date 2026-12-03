@@ -4,6 +4,7 @@ import type { Dex } from '../core/pokedex.ts';
 import type { Species } from '../core/species.ts';
 import { DEFAULT_CONFIG, type Override, type ViewConfig } from '../shared/protocol.ts';
 import { Pokedex } from './dex.ts';
+import { Editor } from './editor.ts';
 import { connect } from './host.ts';
 import { Lab } from './lab.ts';
 import { TeamPanel } from './panel.ts';
@@ -61,6 +62,12 @@ lab.onDex = () => dexView.open(dex);
 lab.onSound = (on) => host.post({ type: 'sound', on });
 lab.actors.onCue = (cue) => play(cue, performance.now());
 lab.actors.onSeen = (agent, species, shiny) => host.post({ type: 'seen', id: agent.id, kind: agent.kind, species: species.id, shiny });
+const editor = new Editor(lab);
+lab.onEdit = () => editor.toggle();
+editor.onSave = (layout) => host.post({ type: 'layout', layout });
+editor.onExport = (layout) => host.post({ type: 'exportLayout', layout });
+editor.onImport = () => host.post({ type: 'importLayout' });
+stage.append(editor.el);
 app.append(stage, panel.el, picker.el, dexView.el);
 const hour = new URLSearchParams(location.search).get('hour');
 if (hour !== null && Number.isFinite(Number(hour))) lab.hour = Number(hour);
@@ -70,8 +77,8 @@ reducedMotion.addEventListener('change', () => configure(config));
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!dexView.el.hidden) dexView.close();
-  else if (picker.el.hidden) select(undefined);
-  else picker.close();
+  else if (!picker.el.hidden) picker.close();
+  else if (!editor.escape()) select(undefined);
 });
 
 host.listen((m) => {
@@ -84,7 +91,7 @@ host.listen((m) => {
   else if (m.type === 'dex') {
     dex = m.dex;
     dexView.update(dex);
-  }
+  } else if (m.type === 'layout') editor.load(m.layout);
 });
 panel.update([]);
 host.post({ type: 'ready' });

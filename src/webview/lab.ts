@@ -1,4 +1,5 @@
 /** World renderer: integer-scaled pixel canvas with zoom, pan, layers and lighting. */
+import type { Layout } from '../core/layout.ts';
 import type { Species } from '../core/species.ts';
 import { SUN_MS, type Weather, weatherOf } from '../core/weather.ts';
 import type { AgentView, ViewConfig } from '../shared/protocol.ts';
@@ -14,6 +15,18 @@ const FPS = 30;
 const MAX_SCALE = 12;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
+/** The layout editor's handle on the lab, in world pixels. */
+export interface EditHooks {
+  /** A press on the lab: true takes the gesture, false lets the view pan. */
+  down(x: number, y: number): boolean;
+  /** The pointer moved, with the button held during a gesture the editor took. */
+  move(x: number, y: number, held: boolean): void;
+  /** The end of a gesture the editor took. */
+  up(): void;
+  /** Drawn over the lit lab. */
+  draw(p: Pix): void;
+}
+
 export class Lab {
   readonly canvas = document.createElement('canvas');
   /** Forces the lab clock to this hour (fractional), for previews. */
@@ -24,12 +37,16 @@ export class Lab {
   onDex?: () => void;
   /** Asked to turn sound effects on or off. */
   onSound?: (on: boolean) => void;
+  /** The ✎ button was pressed. */
+  onEdit?: () => void;
+  /** While set, the layout editor gets the pointer on the lab and draws over it. */
+  edit?: EditHooks;
   private soundButton!: HTMLButtonElement;
   readonly actors: Actors;
   private readonly ctx = this.canvas.getContext('2d')!;
   private readonly world: HTMLCanvasElement;
   private readonly pix: Pix;
-  private readonly scene = new Scene();
+  private scene = new Scene();
   private timeOfDay: ViewConfig['timeOfDay'] = 'clock';
   /** The camera keeps the selected Pokémon in the middle. */
   private follow = false;
@@ -38,7 +55,8 @@ export class Lab {
   private oy = 0;
   private fit = true;
   private hover?: Piece;
-  private drag?: { x: number; y: number; ox: number; oy: number; moved: boolean };
+  /** A pan of the view, or a gesture the editor took. */
+  private drag?: { x: number; y: number; ox: number; oy: number; moved: boolean; edit: boolean };
   private last = 0;
   /** Forces the weather, for previews. */
   sky?: Weather['kind'];
@@ -79,6 +97,14 @@ export class Lab {
     this.timeOfDay = config.timeOfDay;
   }
 
+  /** Rebuilds the lab from a layout; the Pokémon find their way in it. */
+  show(layout: Layout): void {
+    if (layout === this.scene.layout) return;
+    this.scene = new Scene(layout);
+    this.actors.setScene(this.scene);
+    this.hover = undefined;
+  }
+
   /** Selects an agent and follows its Pokémon, zooming in one step from the fitted view. */
   select(id?: string): void {
     this.actors.selected = id;
@@ -110,6 +136,8 @@ export class Lab {
     if (t - this.weatherAt > 1000) this.retarget(t);
     this.ease(t);
     const still = this.actors.config.reducedMotion;
+    // the furniture stands out while the layout is edited
+    this.actors.dim = this.edit ? 0.35 : 1;
     p.ctx.drawImage(this.scene.background, 0, 0);
     this.scene.drawWall(p, t, date, dark, busy, this.weather, still);
     this.scene.drawFloor(p, t, busy);
@@ -124,8 +152,11 @@ export class Lab {
       else this.actors.drawActor(p, actors[j++]!, t);
     }
     this.scene.light(p.ctx, date, dark, busy, t, this.weather, still);
-    this.actors.drawOverlay(p, t);
-    if (this.hover && !this.actors.hover) this.drawHover(this.hover);
+    if (this.edit) this.edit.draw(p);
+    else {
+      this.actors.drawOverlay(p, t);
+      if (this.hover && !this.actors.hover) this.drawHover(this.hover);
+    }
 
     if (this.follow) this.track();
     const { ctx, canvas } = this;
@@ -219,6 +250,7 @@ export class Lab {
       ['+', 'Zoom in', () => this.zoomBy(1)],
       ['⤢', 'Fit the lab (double-click)', () => this.refit()],
       ['Dex', 'Pokédex', () => this.onDex?.()],
+      ['✎', 'Edit the lab layout', () => this.onEdit?.()],
     ];
     for (const [text, title, run] of tools) {
       const button = document.createElement('button');
@@ -282,11 +314,14 @@ export class Lab {
     );
     c.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      this.drag = { x: e.clientX, y: e.clientY, ox: this.ox, oy: this.oy, moved: false };
+      const edit = this.edit?.down(...this.toWorld(e)) ?? false;
+      this.drag = { x: e.clientX, y: e.clientY, ox: this.ox, oy: this.oy, moved: false, edit };
       c.setPointerCapture(e.pointerId);
-      c.classList.add('dragging');
+      if (!edit) c.classList.add('dragging');
     });
     c.addEventListener('pointermove', (e) => {
+      const [x, y] = this.toWorld(e);
+      if (this.drag?.edit) return this.edit?.move(x, y, true);
       if (this.drag) {
         // a few pixels of jitter still count as a click
         if (!this.drag.moved && Math.hypot(e.clientX - this.drag.x, e.clientY - this.drag.y) < 4) return;
@@ -299,18 +334,20 @@ export class Lab {
         this.clampView();
         return;
       }
-      const [x, y] = this.toWorld(e);
+      if (this.edit) return this.edit.move(x, y, false);
       this.actors.hover = this.actors.actorAt(x, y)?.id;
       this.hover = this.scene.pieceAt(x, y);
     });
     const end = () => {
+      const drag = this.drag;
       this.drag = undefined;
       c.classList.remove('dragging');
+      if (drag?.edit) this.edit?.up();
+      return drag;
     };
     c.addEventListener('pointerup', (e) => {
-      const click = this.drag !== undefined && !this.drag.moved;
-      end();
-      if (!click) return;
+      const drag = end();
+      if (!drag || drag.moved || drag.edit || this.edit) return;
       const [x, y] = this.toWorld(e);
       this.onSelect?.(this.actors.actorAt(x, y)?.id);
     });
@@ -318,6 +355,8 @@ export class Lab {
     c.addEventListener('pointerleave', () => {
       this.hover = undefined;
       this.actors.hover = undefined;
+      // off the room: the editor drops its preview
+      if (!this.drag) this.edit?.move(-1, -1, false);
     });
     c.addEventListener('dblclick', () => this.refit());
   }
