@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { activityOf, detailOf, itemOf } from '../src/core/activity.ts';
 import { cleanText, parseLine } from '../src/core/transcript.ts';
-import { promptLine, resultLine, textLine, toolLine } from './fixtures.ts';
+import { noticeLine, promptLine, resultLine, textLine, toolLine } from './fixtures.ts';
 
 test('tool calls, results, usage and turn end are extracted', () => {
   const tool = parseLine(toolLine('t1', 'Read', { file_path: '/a/b/agents.ts' }, 1000));
@@ -66,4 +66,16 @@ test('tools map to activities and short details', () => {
   assert.equal(detailOf('WebFetch', { url: 'https://example.com/docs/a' }), 'example.com/docs/a');
   assert.equal(detailOf('TodoWrite', { todos: [{ content: 'a', status: 'pending' }] }), '1 tasks');
   assert.equal(detailOf('Agent', { description: 'Map the repo', prompt: 'long' }), 'Map the repo');
+});
+
+test('background tasks: launches name their task, notifications report back and are not prompts', () => {
+  const shell = parseLine(resultLine('b1', 10, false, { toolUseResult: { stdout: '', backgroundTaskId: 'bg1' } }));
+  assert.deepEqual(shell, [{ kind: 'result', id: 'b1', error: false, task: 'bg1', t: 10 }]);
+  const monitor = parseLine(resultLine('m1', 11, false, { toolUseResult: { taskId: 'mon1', timeoutMs: 1000 } }));
+  assert.deepEqual(monitor, [{ kind: 'result', id: 'm1', error: false, task: 'mon1', t: 11 }]);
+  // a background agent launch is not a background task
+  const agent = parseLine(resultLine('a1', 12, false, { toolUseResult: { status: 'async_launched', taskId: 'x' } }));
+  assert.deepEqual(agent, [{ kind: 'result', id: 'a1', error: false, async: true, t: 12 }]);
+  assert.deepEqual(parseLine(noticeLine('bg1', 20, 'completed')), [{ kind: 'notice', task: 'bg1', status: 'completed', t: 20 }]);
+  assert.deepEqual(parseLine(noticeLine('mon1', 21)), [{ kind: 'notice', task: 'mon1', t: 21 }]);
 });

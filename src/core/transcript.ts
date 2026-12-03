@@ -8,7 +8,10 @@ export type TranscriptEvent =
   | { kind: 'thinking'; t: number }
   | { kind: 'text'; text: string; t: number }
   | { kind: 'tool'; id: string; name: string; input: Record<string, unknown>; t: number }
-  | { kind: 'result'; id: string; error: boolean; async?: boolean; t: number }
+  /** `task` names the background task the call started: a command sent to the background, a monitor. */
+  | { kind: 'result'; id: string; error: boolean; async?: boolean; task?: string; t: number }
+  /** A background task reported back: an end when `status` is set, else one event of a monitor. */
+  | { kind: 'notice'; task: string; status?: string; t: number }
   | { kind: 'usage'; messageId: string; model?: string; output: number; context: number; t: number }
   | { kind: 'turnEnd'; t: number };
 
@@ -25,6 +28,9 @@ export function cleanText(raw: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+const NOTICE = /^\s*<task-notification>/;
+const tagOf = (text: string, tag: string) => new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(text)?.[1]?.trim() || undefined;
 
 const SYNTHETIC = /^\s*(<command-|<local-command|Caveat:|\[Request interrupted)/;
 
@@ -83,14 +89,22 @@ export function parseLine(line: string): TranscriptEvent[] {
   if (typeof content === 'string') typed = content;
   // a background agent answers its spawn call at once: that result is a launch, not an end
   const launched = o.toolUseResult?.status === 'async_launched';
+  // a shell sent to the background (by its flag or after a timeout) names its task, so does a monitor
+  const r = o.toolUseResult;
+  const task = typeof r?.backgroundTaskId === 'string' ? r.backgroundTaskId : typeof r?.taskId === 'string' && !launched ? r.taskId : undefined;
   for (const b of Array.isArray(content) ? content : []) {
     if (b?.type === 'tool_result' && typeof b.tool_use_id === 'string') {
-      out.push({ kind: 'result', id: b.tool_use_id, error: b.is_error === true, ...(launched ? { async: true } : {}), t });
+      out.push({ kind: 'result', id: b.tool_use_id, error: b.is_error === true, ...(launched ? { async: true } : {}), ...(task ? { task } : {}), t });
     } else if (b?.type === 'text' && typeof b.text === 'string') {
       typed += (typed ? '\n' : '') + b.text;
     }
   }
-  if (typed) {
+  if (NOTICE.test(typed)) {
+    // a background task reporting back is not something a human typed
+    const id = tagOf(typed, 'task-id');
+    const status = tagOf(typed, 'status');
+    if (id) out.push({ kind: 'notice', task: id, ...(status ? { status } : {}), t });
+  } else if (typed) {
     if (/^\s*\[Request interrupted/.test(typed)) out.push({ kind: 'interrupt', t });
     else if (o.origin?.kind === 'human' || o.isSidechain || !SYNTHETIC.test(typed)) {
       const text = cleanText(typed);

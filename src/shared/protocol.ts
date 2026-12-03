@@ -39,6 +39,18 @@ export interface Action {
   error?: boolean;
 }
 
+/** A command left running in the background, or a monitor watching one; it runs in the basement. */
+export interface BgTask {
+  id: string;
+  /** What it does: its description, else the first line of its command. */
+  label: string;
+  kind: 'shell' | 'monitor';
+  startedAt: number;
+  /** Ended, stopped or failed; ended tasks linger a little while before they leave. */
+  endedAt?: number;
+  failed?: boolean;
+}
+
 export interface AgentView {
   /** Session id for orchestrators, `<session>/<spawning tool id>` for sub-agents. */
   id: string;
@@ -71,6 +83,10 @@ export interface AgentView {
   xp: number;
   level: number;
   doneAt?: number;
+  /** Background tasks still running, then those ended lately. */
+  tasks: BgTask[];
+  /** Last time the agent started, checked or stopped a background task. */
+  bgAt?: number;
 }
 
 export type SpawnEffect = 'split' | 'ball' | 'none';

@@ -31,3 +31,10 @@ export const textLine = (text: string, t: number, stop = 'end_turn') =>
     timestamp: at(t),
     message: { id: `msg_${++seq}`, model: 'model-x', role: 'assistant', content: [{ type: 'text', text }], stop_reason: stop, usage: { input_tokens: 1, output_tokens: 7 } },
   });
+
+/** A background task reporting back, as the agent CLI queues it into the conversation. */
+export const noticeLine = (task: string, t: number, status?: string) => {
+  const tags = [`<task-id>${task}</task-id>`, status && `<status>${status}</status>`, '<summary>Background command finished</summary>'].filter(Boolean);
+  const content = ['<task-notification>', ...tags, '</task-notification>'].join('\n');
+  return JSON.stringify({ type: 'user', timestamp: at(t), origin: { kind: 'task-notification' }, message: { role: 'user', content } });
+};
