@@ -116,7 +116,45 @@ without letting the lab change it. Edit it in the settings editor.
 | `pokemonAgents.weather` | `true` | Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches |
 | `pokemonAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
 
-Commands: `Show Lab`, `Clear Sprite Cache`, `Reset Customizations`, `Reset Pokédex`, `Reset Lab Layout`.
+Commands: `Show Lab`, `Clear Sprite Cache`, `Reset Customizations`, `Reset Pokédex`, `Reset Lab Layout`,
+`Install Agent CLI Hooks`, `Remove Agent CLI Hooks`.
+
+## Precise tracking with agent CLI hooks (opt-in)
+
+By default the lab reads transcripts only, and guesses two things from timing: a tool call that
+stalls for a few seconds *may* be a permission prompt (`Waiting?`), and a turn without a clear end
+is called idle after a long silence. If your agent CLI supports command hooks in its `settings.json`,
+the lab can know these exactly.
+
+`Pokémon Agents: Install Agent CLI Hooks` asks before it changes anything. It:
+
+1. Finds the `settings.json` next to each detected `projects` folder (`~/.<agent>/settings.json`)
+   and lets you pick one when there are several. A file that is not valid JSON, or whose `hooks`
+   do not have the documented shape, is refused and left as it is.
+2. Shows a confirmation naming the file, the events and the folder written to.
+3. Copies the hook script into the extension's global storage
+   (`<global storage>/hooks/pokemon-agents-hook.cjs`), so updating the extension does not move it.
+4. Backs up the file as `settings.json.bak-<time>` next to it, then adds one hook entry per event
+   (`Notification`, `Stop`, `SubagentStop`, `UserPromptSubmit`, `SessionEnd`) running
+   `node "<script>" "<spool>"`. Every other key and hook is kept. The file is written through a
+   temporary file renamed over it.
+
+The script reads the event the CLI gives it and appends one short JSON line (event name, session
+id, time, notification text, sub-agent id) to `<global storage>/hooks/spool/<session>.jsonl`.
+Nothing else from the event is kept. It prints nothing, always exits with success and gives up
+after two seconds, so it cannot block or break the CLI. It needs `node` on the `PATH` of the CLI.
+Tool events are not hooked: they fire on every tool call, and the transcript already shows them.
+
+With hooks, a permission prompt shows the agent waiting for you at once, a prompt you submit wakes
+it, the end of a turn makes it idle at that moment and a finished sub-agent leaves right away.
+Spool files untouched for a day are deleted. Without hooks, everything works as before.
+
+The events reach the lab through a folder rather than a local server: no port is opened, there is
+nothing to authenticate, and the hook never waits for the editor.
+
+To undo it, run `Pokémon Agents: Remove Agent CLI Hooks`. It removes only the entries running
+`pokemon-agents-hook.cjs` (and lists left empty by that), after another backup. You can also restore
+a `settings.json.bak-<time>` copy by hand.
 
 ## Development
 
