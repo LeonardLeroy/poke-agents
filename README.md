@@ -17,6 +17,11 @@ touch and when they wait for you.
   teleporter pad, a meditation corner for long thoughts and a lounge. The sun rises and sets
   in the windows, lamps and screens pool light at night, and nocturnal Pokémon stay up while
   the others doze.
+- **A basement for background work.** Commands left running in the background and monitors
+  run on machines in a basement under the lab, so the main room stays readable. Each machine
+  shows what it runs and who started it, scrolls or swings while it runs, then shows a check
+  or a cross and fades out. A Pokémon whose agent starts, checks or stops one climbs down
+  the hatch for a moment, and the hatch shows how many tasks run.
 - **Weather that follows the work.** Rain streaks the windows while errors pile up, the sun
   comes out after green test runs and a sandstorm blows during big searches.
 - **One Pokémon per agent.** Orchestrators start at the first stage of an evolution family
@@ -66,6 +71,8 @@ the open workspace appear on their own.
 | Change species, shiny, nickname | Buttons of the details card |
 | Open a touched file | Click it in the details card |
 | Open the Pokédex | The `Dex` button |
+| Go down to the basement | Click the hatch in the floor, or the `▼` button (it shows how many tasks run) |
+| Back up to the lab | Click the ladder, or the `▼` button again |
 | Turn sound on or off | The ♪ button |
 | Change a setting | The ⚙ button opens every setting; changes apply at once |
 | Edit the layout | The `✎` button opens the editor; `Done` saves, `Cancel` drops the changes |
@@ -172,7 +179,10 @@ parameters mirror the settings: `effect=ball`, `mode=random`, `shiny=1`, `names=
 `bubbles=0`, `links=0`, `sound=1`, `evolution=0`, `reduced`, `time=night`, `weather=0`, `lang=fr`,
 `type=Explore:Abra`, `gen=1`, `types=fire`, plus `hour=21` to force the clock, `sky=rain` (or `sun`,
 `sand`, `clear`) to force the weather, `at=40` to start the session
-40 seconds in and `sheet` to show the bitmap font and icons. The `+` button logs the terminal
+40 seconds in, `basement` to open the basement view and `sheet` to show the bitmap font and
+icons. From about 32 seconds in, the session leaves a dev server, a monitor and a failing
+audit running in the basement (`at=45&basement` shows the three running, `at=55&basement` the failed
+audit). The `+` button logs the terminal
 it would open in the console, then a new session walks in a few seconds later.
 
 The roster is generated with `node scripts/build-roster.mjs <generation...>` from the

@@ -8,7 +8,7 @@
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
  * seconds in, with every Pokémon already at its spot. `sky=rain|sun|sand|clear` forces the weather.
  * The + button logs the terminal it would open; a new session appears in it a few seconds later (until the loop restarts).
- * Background commands and a monitor run in the basement from about 32 s in (`at=40` shows them running);
+ * Background commands and a monitor run in the basement from about 32 s in (`at=45` shows them running);
  * `basement` opens the basement view at start.
  */
 import { noticeLine, promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
