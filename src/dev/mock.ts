@@ -5,7 +5,7 @@
  * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`, `sound=1`,
  * `reduced`, `time=day|night`, `lang=fr`, `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
- * seconds in, with every Pokémon already at its spot.
+ * seconds in, with every Pokémon already at its spot. `sky=rain|sun|sand|clear` forces the weather.
  */
 import { promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';

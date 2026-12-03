@@ -1,5 +1,6 @@
 /** World renderer: integer-scaled pixel canvas with zoom, pan, layers and lighting. */
 import type { Species } from '../core/species.ts';
+import { SUN_MS, type Weather, weatherOf } from '../core/weather.ts';
 import type { AgentView, ViewConfig } from '../shared/protocol.ts';
 import { Actors } from './actors.ts';
 import { label } from './font.ts';
@@ -39,6 +40,17 @@ export class Lab {
   private hover?: Piece;
   private drag?: { x: number; y: number; ox: number; oy: number; moved: boolean };
   private last = 0;
+  /** Forces the weather, for previews. */
+  sky?: Weather['kind'];
+  /** Agents seen lately, gone ones included: their errors and test runs still count. */
+  private readonly seen = new Map<string, AgentView>();
+  /** Host clock minus this one. */
+  private skew = 0;
+  private target: Weather = { kind: 'clear', strength: 0 };
+  /** The weather on screen, easing toward the target. */
+  private readonly weather: Weather = { kind: 'clear', strength: 0 };
+  private weatherAt = 0;
+  private easedAt = 0;
 
   constructor(stage: HTMLElement, bank: SpriteBank, roster: Species[]) {
     this.actors = new Actors(this.scene, bank, roster);
@@ -51,8 +63,14 @@ export class Lab {
     requestAnimationFrame(this.frame);
   }
 
-  update(agents: readonly AgentView[]): void {
+  /** `now` is the host clock, which the transcript times follow. */
+  update(agents: readonly AgentView[], now = Date.now()): void {
     this.actors.update(agents, performance.now());
+    this.skew = now - Date.now();
+    // the snapshot overwrites the agents still here, so those that left stay in the weather as done
+    for (const [id, agent] of this.seen) if (agent.activity !== 'done') this.seen.set(id, { ...agent, activity: 'done' });
+    for (const agent of agents) this.seen.set(agent.id, agent);
+    this.retarget(performance.now());
   }
 
   configure(config: ViewConfig): void {
@@ -89,8 +107,11 @@ export class Lab {
     const dark = darkness(date);
     this.actors.night = dark >= 0.75;
     const busy = this.actors.busy();
+    if (t - this.weatherAt > 1000) this.retarget(t);
+    this.ease(t);
+    const still = this.actors.config.reducedMotion;
     p.ctx.drawImage(this.scene.background, 0, 0);
-    this.scene.drawWall(p, t, date, dark, busy);
+    this.scene.drawWall(p, t, date, dark, busy, this.weather, still);
     this.scene.drawFloor(p, t, busy);
     this.actors.drawShadows(p, t);
     // furniture and actors interleaved by their bottom edge
@@ -102,7 +123,7 @@ export class Lab {
       if (piece && (!actor || piece.y + piece.h <= actor.look.y)) this.scene.drawPiece(p, pieces[i++]!, t, busy.has(piece));
       else this.actors.drawActor(p, actors[j++]!, t);
     }
-    this.scene.light(p.ctx, date, dark, busy, t);
+    this.scene.light(p.ctx, date, dark, busy, t, this.weather, still);
     this.actors.drawOverlay(p, t);
     if (this.hover && !this.actors.hover) this.drawHover(this.hover);
 
@@ -112,6 +133,27 @@ export class Lab {
     ctx.fillStyle = C.ink;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(this.world, this.ox, this.oy, W * this.scale, H * this.scale);
+  }
+
+  /** The weather the workload calls for, unless forced. Agents whose last event is too old to matter are forgotten. */
+  private retarget(t: number): void {
+    this.weatherAt = t;
+    const now = Date.now() + this.skew;
+    for (const [id, agent] of this.seen) if (now - agent.lastEventAt > SUN_MS) this.seen.delete(id);
+    this.target = this.sky ? { kind: this.sky, strength: 1 } : weatherOf([...this.seen.values()], now);
+  }
+
+  /** Moves the weather on screen toward the target over about three seconds, out of the old kind before into a new one. */
+  private ease(t: number): void {
+    const step = Math.min(0.1, Math.max(0, t - this.easedAt) / 1000) / 3;
+    this.easedAt = t;
+    const shown = this.weather;
+    if (shown.kind === this.target.kind) shown.strength += clamp(this.target.strength - shown.strength, -step, step);
+    else shown.strength -= step;
+    if (shown.strength > 0) return;
+    // faded out: the next weather comes in from nothing
+    shown.kind = this.target.kind;
+    shown.strength = 0;
   }
 
   private drawHover(piece: Piece): void {
