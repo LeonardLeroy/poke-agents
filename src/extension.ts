@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import { SpriteCache } from './host/sprites.ts';
 import { LabViewProvider } from './host/view.ts';
 import { SessionWatcher, type WatchOptions } from './host/watcher.ts';
+import { cleanLayout, survey } from './core/layout.ts';
 import { type Dex, recordSeen, type Sighting } from './core/pokedex.ts';
 import type { SpeciesMode } from './core/species.ts';
 import { type AgentView, cleanOverride, NICKNAME_MAX, type Override, type SpawnEffect, type ViewConfig, type ViewMessage } from './shared/protocol.ts';
@@ -13,6 +14,9 @@ const MAX_OVERRIDES = 500;
 const DEX = 'dex';
 /** Agent and species pairs already counted in the Pokédex. */
 const DEX_COUNTED = 'dexCounted';
+const LAYOUT = 'layout';
+/** Layout files bigger than this are not read. */
+const MAX_LAYOUT_BYTES = 256 * 1024;
 
 function watchOptions(): WatchOptions {
   const config = vscode.workspace.getConfiguration('pokemonAgents');
@@ -92,6 +96,54 @@ export function activate(context: vscode.ExtensionContext): void {
     if (nickname !== undefined) await saveOverride(id, { ...overrides()[id], nickname });
   };
 
+  /** The saved layout, sanitized again as it may come from an older version; none is the default one. */
+  const postLayout = () => view.post({ type: 'layout', layout: cleanLayout(context.globalState.get(LAYOUT)) });
+  /** A layout where every activity keeps a workstation in reach, or undefined. */
+  const usable = (value: unknown) => {
+    const clean = cleanLayout(value);
+    return clean && !survey(clean).missing.length ? clean : undefined;
+  };
+  const saveLayout = async (value: unknown) => {
+    const clean = usable(value);
+    if (value !== undefined && !clean) return;
+    await context.globalState.update(LAYOUT, clean);
+    postLayout();
+  };
+  const exportLayout = async (value: unknown) => {
+    const clean = cleanLayout(value);
+    const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
+    const target =
+      clean && (await vscode.window.showSaveDialog({ defaultUri: folder && vscode.Uri.joinPath(folder, 'lab-layout.json'), filters: { 'Lab layout': ['json'] }, saveLabel: 'Export' }));
+    if (!target) return;
+    try {
+      await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(`${JSON.stringify(clean, null, 2)}\n`));
+    } catch {
+      void vscode.window.showWarningMessage(`Pokémon Agents: cannot write ${path.basename(target.fsPath)}.`);
+    }
+  };
+  const importLayout = async () => {
+    const [file] = (await vscode.window.showOpenDialog({ canSelectMany: false, filters: { 'Lab layout': ['json'] }, openLabel: 'Import' })) ?? [];
+    if (!file) return;
+    const name = path.basename(file.fsPath);
+    let raw: unknown;
+    try {
+      if ((await vscode.workspace.fs.stat(file)).size <= MAX_LAYOUT_BYTES) raw = JSON.parse(new TextDecoder().decode(await vscode.workspace.fs.readFile(file)));
+    } catch {
+      // unreadable or not JSON: refused below
+    }
+    const clean = cleanLayout(raw);
+    const missing = clean ? survey(clean).missing : [];
+    if (!clean || missing.length) {
+      const why = clean ? `leaves no workstation in reach for ${missing.join(', ')}` : 'is not a lab layout';
+      void vscode.window.showWarningMessage(`Pokémon Agents: ${name} ${why}.`);
+      return;
+    }
+    const items = (raw as { items: unknown[] }).items.length;
+    if (items > clean.items.length) void vscode.window.showInformationMessage(`Pokémon Agents: ${items - clean.items.length} of the ${items} pieces in ${name} did not fit and were left out.`);
+    await context.globalState.update(LAYOUT, clean);
+    postLayout();
+  };
+
   let agents: AgentView[] = [];
   let sent = '';
   const publish = (force = false) => {
@@ -116,6 +168,7 @@ export function activate(context: vscode.ExtensionContext): void {
       postConfig();
       publish(true);
       postDex();
+      postLayout();
     } else if (m.type === 'sprite' && typeof m.key === 'string') void sendSprite(m.key);
     else if (m.type === 'seen') void see(m);
     else if (m.type === 'override' && typeof m.id === 'string') void saveOverride(m.id, m.override);
@@ -127,7 +180,9 @@ export function activate(context: vscode.ExtensionContext): void {
       vscode.window.showTextDocument(vscode.Uri.file(file), { preview: true }).then(undefined, () => {
         void vscode.window.showWarningMessage(`Pokémon Agents: cannot open ${path.basename(file)}.`);
       });
-    }
+    } else if (m.type === 'layout') void saveLayout(m.layout);
+    else if (m.type === 'exportLayout') void exportLayout(m.layout);
+    else if (m.type === 'importLayout') void importLayout();
   };
 
   const view = new LabViewProvider(context.extensionUri, onMessage, () => [vscode.Uri.file(sprites.dir)]);
@@ -171,6 +226,12 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(() => watcher.refresh()),
     { dispose: () => watcher.dispose() },
+    vscode.commands.registerCommand('pokemonAgents.resetLayout', async () => {
+      const answer = await vscode.window.showWarningMessage('Put the lab furniture and floors back the way they came?', { modal: true }, 'Reset');
+      if (answer !== 'Reset') return;
+      await context.globalState.update(LAYOUT, undefined);
+      postLayout();
+    }),
   );
 }
 
