@@ -84,6 +84,59 @@ export function labFloor(p: Pix, x0: number, y0: number, w: number, h: number, s
   }
 }
 
+/** Anti-static matting, faintly ribbed. */
+export function matFloor(p: Pix, x0: number, y0: number, w: number, h: number): void {
+  p.rect(x0, y0, w, h, '#6c7794');
+  for (let y = y0 + 1; y < y0 + h; y += 3) p.h(x0, y, w, '#66708c');
+}
+
+/** Blue carpet with a purple lattice, like the lounge rug. */
+export function carpetFloor(p: Pix, x0: number, y0: number, w: number, h: number): void {
+  p.rect(x0, y0, w, h, C.b1);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((i + j) % 10 === 0 || (i - j + 1000) % 10 === 0) p.px(x0 + i, y0 + j, C.p1);
+}
+
+/** Rush mats two tiles long laid like bricks, the weave running along them. */
+export function tatamiFloor(p: Pix, x0: number, y0: number, w: number, h: number, seed: number): void {
+  const r = rng(seed);
+  p.rect(x0, y0, w, h, '#cbc28a');
+  for (let y = y0 + 1; y < y0 + h; y += 2) p.h(x0, y, w, '#b7ad74');
+  for (let i = 0; i < (w * h) / 40; i++) p.px(x0 + Math.floor(r() * w), y0 + Math.floor(r() * h), '#ddd5a2');
+  for (let y = y0; y < y0 + h; y += 16) {
+    p.h(x0, y + 15, w, '#8f8655');
+    for (let x = x0 + (((y - y0) / 16) % 2) * 16; x < x0 + w; x += 32) p.v(x, y, 15, '#8f8655');
+  }
+}
+
+/** Rim colors of a mat, a carpet and tatami laid over whole tiles, from their edge inward. */
+export const MAT_RIM = [C.t0, '#6c7794', C.t1] as const;
+export const CARPET_RIM = [C.ink, C.r1, C.r1, C.y2, C.r1] as const;
+export const TATAMI_RIM = [C.ink, C.g2, C.g2, C.g1] as const;
+
+/**
+ * The rim of a covering on one square tile; `open(dx, dy)` tells which neighbours it does not cover. Each pixel takes
+ * the color of its distance to the nearest open neighbour, diagonals included, so rims turn corners cleanly.
+ */
+export function rim(p: Pix, x: number, y: number, s: number, colors: readonly string[], open: (dx: number, dy: number) => boolean): void {
+  const e = s - 1;
+  // the inner rings first, so the outer ones win where two sides meet
+  for (let d = Math.min(colors.length, s) - 1; d >= 0; d--) {
+    const c = colors[d]!;
+    if (open(-1, 0)) p.v(x + d, y, s, c);
+    if (open(1, 0)) p.v(x + e - d, y, s, c);
+    if (open(0, -1)) p.h(x, y + d, s, c);
+    if (open(0, 1)) p.h(x, y + e - d, s, c);
+    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+      // an inner corner: only the diagonal neighbour is open
+      if (open(dx, 0) || open(0, dy) || !open(dx, dy)) continue;
+      const cx = dx < 0 ? x + d : x + e - d;
+      const cy = dy < 0 ? y + d : y + e - d;
+      p.v(cx, dy < 0 ? y : cy, d + 1, c);
+      p.h(dx < 0 ? x : cx, cy, d + 1, c);
+    }
+  }
+}
+
 export function wall(p: Pix, w: number): void {
   p.rect(0, 0, w, 3, C.ink2);
   p.h(0, 3, w, C.wa0);

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { KINDS } from '../src/core/layout.ts';
 import { findSpecies, matchSpecies, nocturnal, ofGenerations, ofTypes, pickSpecies, type Species, spriteKey, TYPE_FX } from '../src/core/species.ts';
 import { cleanOverride } from '../src/shared/protocol.ts';
 
@@ -106,10 +107,10 @@ test('every roster type has particles, and liked furniture exists in the lab', (
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
   const types = new Set((JSON.parse(read('../data/pokedex.json')).species as Species[]).flatMap((s) => s.types));
   for (const t of types) assert.ok(TYPE_FX[t], `no effect for ${t}`);
-  const scene = read('../src/webview/scene.ts');
+  const names = new Set(Object.values(KINDS).map((k) => k.name));
   for (const [t, { near, colors }] of Object.entries(TYPE_FX)) {
     assert.ok(colors.length && colors.every((c) => /^#[0-9a-f]{6}$/.test(c)), t);
-    if (near) assert.ok(scene.includes(`name: '${near}'`), `${t} likes a missing piece: ${near}`);
+    if (near) assert.ok(names.has(near), `${t} likes a missing piece: ${near}`);
   }
 });
 
