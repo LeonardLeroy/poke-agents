@@ -1147,3 +1147,171 @@ export function padGlow(p: Pix, cx: number, cy: number, t: number, boost: number
   p.ellipse(cx, cy, 2, 1, pulse > 0.5 || boost > 0 ? C.s4 : C.s3);
   if (boost > 0) p.ellipse(cx, cy, 2 + Math.round(boost * 6), 1 + Math.round(boost * 4), C.s5);
 }
+
+// ---------------------------------------------------------------- basement
+
+/** A riveted steel lid in a frame, flush with the floor, 24 × 20. */
+export function hatch(p: Pix, x: number, y: number): void {
+  p.rect(x, y, 24, 20, C.ink);
+  p.rect(x + 1, y + 1, 22, 18, C.m1);
+  p.rect(x + 2, y + 2, 20, 16, C.m3);
+  p.h(x + 2, y + 2, 20, C.m4);
+  p.h(x + 2, y + 17, 20, C.m2);
+  // tread plate: little raised dashes, every other one turned
+  for (let j = 0; j < 4; j++) {
+    for (let i = 0; i < 5; i++) {
+      const [dx, dy] = [x + 4 + i * 4, y + 5 + j * 3];
+      if ((i + j) % 2) p.h(dx, dy, 2, C.m5);
+      else p.v(dx, dy - 1, 2, C.m5);
+    }
+  }
+  for (const [dx, dy] of [[2, 2], [21, 2], [2, 17], [21, 17]] as const) p.px(x + dx, y + dy, C.m6);
+  // hinges along the far edge, the pull ring along the near one
+  for (const dx of [5, 16]) p.rect(x + dx, y, 3, 2, C.m0);
+  p.rect(x + 10, y + 15, 4, 1, C.ink);
+  p.px(x + 9, y + 14, C.ink);
+  p.px(x + 14, y + 14, C.ink);
+  p.h(x + 10, y + 14, 4, C.y2);
+}
+
+/** The hatch opened: the lid stands against its hinges and a ladder goes down into the dark. */
+export function hatchOpen(p: Pix, x: number, y: number): void {
+  p.rect(x + 1, y + 1, 22, 18, C.ink);
+  p.rect(x + 2, y + 3, 20, 15, C.m0);
+  for (const dx of [6, 17]) p.v(x + dx, y + 3, 15, C.w2);
+  for (let ry = y + 5; ry < y + 18; ry += 4) p.h(x + 7, ry, 10, ry < y + 12 ? C.w4 : C.w3);
+  // the lid seen edge on, standing up
+  p.rect(x + 1, y - 3, 22, 3, C.m3);
+  p.h(x + 1, y - 3, 22, C.m5);
+}
+
+/** Damp stone blocks for the basement wall, `h` pixels tall. */
+export function stoneWall(p: Pix, w: number, h: number, seed: number): void {
+  const r = rng(seed);
+  p.rect(0, 0, w, h, C.m1);
+  for (let row = 0; row * 8 < h - 2; row++) {
+    const off = row % 2 ? 0 : -9;
+    for (let x = off; x < w; x += 18) {
+      p.rect(x + 1, row * 8 + 1, 16, 7, pick(r, [C.m2, C.m2, C.m3, C.shade]));
+      p.h(x + 1, row * 8 + 1, 16, C.m3);
+      p.h(x + 1, row * 8 + 7, 16, C.m1);
+      if (r() < 0.35) p.px(x + 3 + Math.floor(r() * 12), row * 8 + 3 + Math.floor(r() * 3), C.m1);
+    }
+  }
+  // a pipe along the top, with brackets
+  p.rect(0, 9, w, 3, C.w2);
+  p.h(0, 9, w, C.w4);
+  p.h(0, 11, w, C.w1);
+  for (let x = 30; x < w; x += 64) p.rect(x, 8, 2, 5, C.m0);
+  // the skirting where wall meets floor
+  p.h(0, h - 2, w, C.m0);
+  p.h(0, h - 1, w, C.ink);
+}
+
+/** Poured concrete with cracks and joints. */
+export function concreteFloor(p: Pix, x0: number, y0: number, w: number, h: number, seed: number): void {
+  const r = rng(seed);
+  const n = noise(seed + 1, 6);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const v = n(x / w, y / h) * 16 + BAYER[(y % 4) * 4 + (x % 4)]!;
+      p.px(x0 + x, y0 + y, v < 10 ? C.m2 : v < 22 ? '#525c72' : C.m3);
+    }
+  }
+  for (let x = 96; x < w; x += 96) p.v(x0 + x, y0, h, C.m1);
+  for (let y = 80; y < h; y += 80) p.h(x0, y0 + y, w, C.m1);
+  for (let i = 0; i < 9; i++) {
+    let [cx, cy] = [x0 + Math.floor(r() * w), y0 + Math.floor(r() * h)];
+    for (let k = 0; k < 6 + Math.floor(r() * 8); k++) {
+      p.px(cx, cy, C.m1);
+      cx += r() < 0.5 ? 1 : -1;
+      cy += r() < 0.7 ? 1 : 0;
+    }
+  }
+}
+
+/** A ladder coming down from a square opening in the ceiling, `h` tall, 24 wide. */
+export function ceilingLadder(p: Pix, x: number, h: number): void {
+  p.rect(x - 2, 0, 28, 4, C.ink);
+  p.rect(x, 0, 24, 3, C.y1);
+  for (const dx of [5, 18]) {
+    p.v(x + dx, 0, h, C.w1);
+    p.v(x + dx + 1, 0, h, C.w3);
+  }
+  for (let y = 4; y < h - 1; y += 5) {
+    p.h(x + 7, y, 11, C.w4);
+    p.h(x + 7, y + 1, 11, C.w2);
+  }
+}
+
+/** A cabinet with a terminal screen, for a background command: 32 × 36. */
+export function terminalCabinet(): HTMLCanvasElement {
+  return sprite(32, 36, (p) => {
+    p.rect(0, 0, 32, 36, C.ink);
+    p.rect(1, 1, 30, 34, C.m2);
+    p.h(1, 1, 30, C.m4);
+    p.v(1, 1, 34, C.m3);
+    p.v(30, 1, 34, C.m1);
+    // screen bezel
+    p.rect(4, 4, 24, 15, C.m0);
+    p.rect(5, 5, 22, 13, C.s0);
+    // vents and a keyboard ledge
+    for (let y = 23; y < 31; y += 2) p.h(5, y, 12, C.m1);
+    p.rect(20, 22, 8, 4, C.m1);
+    p.h(20, 22, 8, C.m3);
+    p.rect(2, 33, 5, 2, C.m0);
+    p.rect(25, 33, 5, 2, C.m0);
+  });
+}
+
+/** A cabinet with a round gauge and an aerial, for a monitor: 32 × 36. */
+export function monitorCabinet(): HTMLCanvasElement {
+  return sprite(32, 36, (p) => {
+    p.rect(0, 8, 32, 28, C.ink);
+    p.rect(1, 9, 30, 26, C.g1);
+    p.h(1, 9, 30, C.g3);
+    p.v(1, 9, 26, C.g2);
+    p.v(30, 9, 26, C.g0);
+    // aerial
+    p.v(24, 0, 9, C.m4);
+    p.rect(22, 0, 5, 2, C.r2);
+    p.ellipse(11, 20, 7, 7, C.ink);
+    p.ellipse(11, 20, 6, 6, C.pa2);
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI + (i / 4) * Math.PI;
+      p.px(11 + Math.round(Math.cos(a) * 5), 20 + Math.round(Math.sin(a) * 5), C.ink2);
+    }
+    p.rect(21, 14, 7, 5, C.s0);
+    for (let y = 26; y < 32; y += 2) p.h(20, y, 8, C.g0);
+    p.rect(2, 33, 5, 2, C.ink);
+    p.rect(25, 33, 5, 2, C.ink);
+  });
+}
+
+/** What a basement machine at (x, y) shows: scrolling output or a swinging needle while it runs, then how it ended. */
+export function machineFace(p: Pix, x: number, y: number, kind: 'shell' | 'monitor', state: 'run' | 'ok' | 'fail', seed: number, t: number): void {
+  if (kind === 'shell') {
+    const [sx, sy] = [x + 5, y + 5];
+    if (state !== 'run') return mark(p, sx + 7, sy + 3, state);
+    const scroll = Math.floor(t / 300);
+    for (let row = 0; row < 5; row++) {
+      const r = rng(seed * 977 + scroll + row);
+      p.h(sx + 1, sy + 1 + row * 2 + (row > 2 ? 1 : 0), 3 + Math.floor(r() * 16), row === 4 ? C.s5 : C.s4);
+    }
+    if (Math.floor(t / 400) % 2) p.rect(sx + 18, sy + 10, 2, 2, C.s5);
+    return;
+  }
+  const [cx, cy] = [x + 11, y + 20];
+  const a = state === 'run' ? Math.PI * 1.5 + Math.sin(t / 500 + seed) * 1.1 : state === 'ok' ? Math.PI * 1.85 : Math.PI * 1.15;
+  p.line(cx, cy, cx + Math.cos(a) * 4, cy + Math.sin(a) * 4, state === 'fail' ? C.r2 : C.ink);
+  p.px(cx, cy, C.r2);
+  if (state !== 'run') return mark(p, x + 21, y + 13, state);
+  if (Math.floor(t / 600) % 2) p.px(x + 24, y, C.r4);
+  for (let i = 0; i < 6; i++) p.px(x + 22 + i, y + 16 + Math.round(Math.sin(t / 200 + i + seed) * 1.5), C.s4);
+}
+
+/** A check or a cross, 7 × 6, for a finished machine. */
+function mark(p: Pix, x: number, y: number, state: 'ok' | 'fail'): void {
+  const rows = state === 'ok' ? ['......k', '.....k.', 'k...k..', '.k.k...', '..k....', '.......'] : ['k....k.', '.k..k..', '..kk...', '..kk...', '.k..k..', 'k....k.'];
+  p.map(x, y, rows, { k: state === 'ok' ? C.g4 : C.r3 });
+}

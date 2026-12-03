@@ -120,6 +120,8 @@ const kinds = {
     box: rect(0, 0, 104, 72),
     slots: [{ x: 22, y: 16, face: DIR.downRight }, { x: 64, y: 18, face: DIR.down }, { x: 92, y: 60, face: DIR.left }, { x: 24, y: 64, face: DIR.right }],
   },
+  // the way down to the basement, where background tasks run; walked over, with room to stand on its lid
+  hatch: { name: 'Basement hatch', flat: true, box: rect(0, 0, 24, 20), slots: [{ x: 12, y: 10, face: DIR.down }] },
   plant: { name: 'Plant', deco: true, box: rect(0, 0, 20, 32), solid: rect(0, 20, 20, 12), slots: [] },
   'floor-lamp': { name: 'Floor lamp', deco: true, box: rect(0, 0, 12, 38), solid: rect(0, 26, 12, 12), slots: [], lights: [{ x: 6, y: 14, r: 48, rgb: WARM, a: 0.55 }] },
   'coffee-corner': { name: 'Coffee corner', box: rect(0, 0, 32, 36), solid: rect(0, 20, 32, 16), slots: [], lights: [{ x: 17, y: 6, r: 10, rgb: '255, 110, 90', a: 0.35 }] },
@@ -192,6 +194,7 @@ export const DEFAULT_LAYOUT: Layout = {
     at('teleporter', 305, 189),
     at('cushions', 20, 196),
     at('lounge', 12, 168),
+    at('hatch', 120, 140),
     at('floor-lamp', 4, 122),
     at('plant', 452, 236),
     at('plant', 162, 236),

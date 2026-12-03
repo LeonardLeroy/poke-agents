@@ -23,6 +23,10 @@ const HURT_MS = 2500;
 const THINK_MS = 8000;
 /** White pulses quicken for the first half, the new form shows, then the white fades. */
 const EVOLVE_MS = 1600;
+/** Down the hatch and back up, when an agent starts, checks or stops a background task. */
+const VISIT_MS = 4000;
+/** A visit that cannot reach the hatch by then is dropped. */
+const VISIT_GIVE_UP_MS = 20_000;
 const TEAM = [C.y3, C.b4, C.pk, C.g5, C.r4, C.p3, C.s4, C.w6];
 const SHADOW = [[4, 2], [7, 3], [10, 4]] as const;
 const OVERFLOW = [[-15, 9], [15, 9], [0, 15], [-20, -2], [20, -2], [-12, 20], [12, 20]] as const;
@@ -130,6 +134,10 @@ interface Actor {
   waiting: boolean;
   /** Species and shiny state last reported to the Pokédex. */
   shown?: string;
+  /** The agent's last background task call already handled. */
+  bgSeen: number;
+  /** A trip to the basement: asked at `since`, down the ladder from `at`. */
+  visit?: { since: number; at?: number };
   look: Look;
 }
 
@@ -228,6 +236,10 @@ export class Actors {
       if (startedWaiting(actor.waiting, agent)) this.onCue?.('waiting');
       actor.waiting = isWaiting(agent);
       actor.agent = agent;
+      if ((agent.bgAt ?? 0) > actor.bgSeen) {
+        actor.bgSeen = agent.bgAt!;
+        this.visitBasement(actor, now);
+      }
       this.grow(actor, now);
       if ((agent.lastErrorAt ?? 0) > actor.hurtAt) {
         actor.hurtAt = agent.lastErrorAt!;
@@ -266,6 +278,11 @@ export class Actors {
     const actor = this.actors.get(id);
     const level = this.config.evolution ? actor?.agent.level : undefined;
     return actor && { species: actor.species, shiny: actor.shiny, set: this.setOf(actor), nickname: this.config.overrides[id]?.nickname, level };
+  }
+
+  /** The color of an agent's team, once its Pokémon is in the lab. */
+  teamOf(id: string): string | undefined {
+    return this.actors.get(id)?.team;
   }
 
   /** Where an agent's Pokémon stands, for the camera. */
@@ -316,10 +333,17 @@ export class Actors {
         this.onSeen?.(actor.agent, actor.species, actor.shiny);
       }
       if (actor.entry !== 'instant' && now < actor.born + SPAWN_MS) continue;
+      const visit = actor.visit;
+      if (visit && visit.at === undefined && !actor.path.length) visit.at = now;
+      if (visit && (visit.at !== undefined ? now > visit.at + VISIT_MS : now > visit.since + VISIT_GIVE_UP_MS)) {
+        // back up: off to whatever the agent does now
+        actor.visit = undefined;
+        actor.activity = undefined;
+      }
       // nightfall and daybreak move nocturnal species between the cushions and the lounge
       this.retarget(actor, now);
       this.move(actor, dt, now);
-      if (actor.thinkAt !== undefined && now > actor.thinkAt) {
+      if (actor.thinkAt !== undefined && now > actor.thinkAt && !actor.visit) {
         actor.thinkAt = undefined;
         const spot = this.stationSpot(actor, 'thinking');
         if (spot && spot !== actor.goal) this.go(actor, spot, now);
@@ -468,6 +492,7 @@ export class Actors {
       hurtAt: agent.lastErrorAt ?? 0,
       hurtUntil: 0,
       waiting: isWaiting(agent),
+      bgSeen: agent.bgAt ?? 0,
       look: { x: at.x, y: at.y, alpha: 0, white: 0, tint: C.white, hidden: true },
     };
     if (parent && (entry === 'split' || entry === 'ball')) parent.flashAt = now;
@@ -516,6 +541,7 @@ export class Actors {
   }
 
   private retarget(actor: Actor, now: number): void {
+    if (actor.visit) return;
     const activity = this.doing(actor);
     if (activity === actor.activity) return;
     actor.activity = activity;
@@ -531,6 +557,18 @@ export class Actors {
       actor.path = [];
       actor.dir = spot.face;
     }
+  }
+
+  /** Sends the Pokémon down the hatch for a moment, when the lab has one in reach. */
+  private visitBasement(actor: Actor, now: number): void {
+    if (actor.leaving || actor.agent.activity === 'done') return;
+    const usable = (s: Point) => this.scene.inReach(s.x, s.y);
+    const piece = this.scene.pieces.find((p) => p.hatch && p.slots.some(usable));
+    const slot = piece?.slots.find(usable);
+    if (!piece || !slot) return;
+    actor.visit = { since: now };
+    actor.thinkAt = undefined;
+    this.go(actor, { ...slot, piece }, now);
   }
 
   private finish(actor: Actor, now: number): void {
@@ -732,6 +770,15 @@ export class Actors {
         look.tint = kind === 'recall' ? C.r4 : C.white;
       }
     }
+    const visit = actor.visit;
+    if (visit?.at !== undefined && !this.config.reducedMotion) {
+      // sinks into the hatch, stays below a while, climbs back out
+      const k = (now - visit.at) / VISIT_MS;
+      const d = Math.min(1, k < 0.25 ? k / 0.25 : (1 - k) / 0.25);
+      look.y += Math.round(d * 8);
+      look.alpha = Math.min(look.alpha, 1 - d);
+      look.hidden ||= d >= 1;
+    }
     if (actor.flashAt !== undefined && now - actor.flashAt < 320) look.white = Math.max(look.white, 1 - (now - actor.flashAt) / 320);
     if (actor.evolution && !actor.leaving) {
       // three and a half pulses, quicker and quicker, end fully white when the species swaps
@@ -751,6 +798,7 @@ export class Actors {
   private iconOf(actor: Actor, now: number): IconName | undefined {
     if (actor.leaving) return actor.leaving.kind === 'exit' ? undefined : 'check';
     if (now < actor.hurtUntil) return 'cross';
+    if (actor.visit && !actor.path.length) return 'terminal';
     if (actor.agent.maybeWaiting) return 'maybe';
     if (actor.path.length && actor.agent.activity !== 'waiting') return undefined;
     return BUBBLE[this.doing(actor)];
