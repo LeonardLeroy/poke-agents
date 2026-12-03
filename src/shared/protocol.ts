@@ -150,12 +150,16 @@ export type HostMessage =
   | { type: 'dex'; dex: Dex }
   | SpriteMessage
   /** The saved lab layout; none is the default one. */
-  | { type: 'layout'; layout?: Layout };
+  | { type: 'layout'; layout?: Layout }
+  /** Current values of the settings the ⚙ panel shows, by key under `pokemonAgents.`. */
+  | { type: 'settings'; values: Record<string, unknown> };
 
 export type ViewMessage =
   | { type: 'ready' }
-  /** The lab toggle: turns sound effects on or off. */
-  | { type: 'sound'; on: boolean }
+  /** Writes a setting from the ⚙ panel or the sound button; the host checks the value first. */
+  | { type: 'setting'; key: string; value: unknown }
+  /** Opens the settings editor on the extension's settings. */
+  | { type: 'openSettings' }
   | { type: 'open'; path: string }
   | { type: 'sprite'; key: string }
   /** Replaces the agent's override; none clears it. */

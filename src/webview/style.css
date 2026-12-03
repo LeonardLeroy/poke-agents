@@ -639,6 +639,91 @@ canvas.dragging {
   margin-right: auto;
 }
 
+/* settings panel */
+.settings {
+  width: min(420px, calc(100vw - 16px));
+}
+
+.settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.settings-body h3 {
+  margin: 6px 0 0;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.setting label,
+.setting .setting-name {
+  flex: 1;
+}
+
+.setting input[type='checkbox'] + label {
+  flex: 1;
+}
+
+.setting.wide .setting-name {
+  flex-basis: 100%;
+}
+
+.setting select,
+.setting input[type='number'] {
+  font: inherit;
+  color: var(--text);
+  background: var(--ink);
+  border: 2px solid var(--line);
+  padding: 2px 4px;
+}
+
+.setting input[type='number'] {
+  width: 64px;
+}
+
+.setting input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.setting .dim {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.chip {
+  font: inherit;
+  color: var(--text);
+  background: var(--ink);
+  border: 2px solid var(--line);
+  padding: 1px 5px;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  background: #3c3c62;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 @media (max-width: 560px) {
   .picker-side {
     display: none;

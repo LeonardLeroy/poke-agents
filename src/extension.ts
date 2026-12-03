@@ -4,6 +4,7 @@ import { SpriteCache } from './host/sprites.ts';
 import { LabViewProvider } from './host/view.ts';
 import { SessionWatcher, type WatchOptions } from './host/watcher.ts';
 import { cleanLayout, survey } from './core/layout.ts';
+import { cleanSetting, SETTINGS } from './core/settings.ts';
 import { type Dex, recordSeen, type Sighting } from './core/pokedex.ts';
 import type { SpeciesMode } from './core/species.ts';
 import { type AgentView, cleanOverride, NICKNAME_MAX, type Override, type SpawnEffect, type ViewConfig, type ViewMessage } from './shared/protocol.ts';
@@ -62,6 +63,18 @@ export function activate(context: vscode.ExtensionContext): void {
   const sprites = new SpriteCache(path.join(context.globalStorageUri.fsPath, 'sprites'));
   const overrides = () => context.globalState.get<Record<string, Override>>(OVERRIDES, {});
   const postConfig = () => view.post({ type: 'config', config: viewConfig(overrides()) });
+  const postSettings = () => {
+    const config = vscode.workspace.getConfiguration('pokemonAgents');
+    view.post({ type: 'settings', values: Object.fromEntries(SETTINGS.map((s) => [s.key, config.get(s.key)])) });
+  };
+  /** Writes a checked value where the current one comes from, so a workspace value does not hide the change. */
+  const writeSetting = async (key: string, value: unknown) => {
+    const clean = cleanSetting(key, value);
+    if (clean === undefined) return;
+    const config = vscode.workspace.getConfiguration('pokemonAgents');
+    const target = config.inspect(key)?.workspaceValue !== undefined ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
+    await config.update(key, clean, target);
+  };
 
   /** Replaces one agent's override; re-inserting keeps the most recent last so the cap drops old ones. */
   const saveOverride = async (id: string, override: unknown) => {
@@ -166,6 +179,7 @@ export function activate(context: vscode.ExtensionContext): void {
     if (!m || typeof m !== 'object') return;
     if (m.type === 'ready') {
       postConfig();
+      postSettings();
       publish(true);
       postDex();
       postLayout();
@@ -173,9 +187,9 @@ export function activate(context: vscode.ExtensionContext): void {
     else if (m.type === 'seen') void see(m);
     else if (m.type === 'override' && typeof m.id === 'string') void saveOverride(m.id, m.override);
     else if (m.type === 'rename' && typeof m.id === 'string') void rename(m.id, String(m.title ?? ''));
-    else if (m.type === 'sound' && typeof m.on === 'boolean') {
-      void vscode.workspace.getConfiguration('pokemonAgents').update('sound', m.on, vscode.ConfigurationTarget.Global);
-    } else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
+    else if (m.type === 'setting' && typeof m.key === 'string') void writeSetting(m.key, m.value);
+    else if (m.type === 'openSettings') void vscode.commands.executeCommand('workbench.action.openSettings', `@ext:${context.extension.id}`);
+    else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
       const file = m.path;
       vscode.window.showTextDocument(vscode.Uri.file(file), { preview: true }).then(undefined, () => {
         void vscode.window.showWarningMessage(`Pokémon Agents: cannot open ${path.basename(file)}.`);
@@ -223,6 +237,7 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!e.affectsConfiguration('pokemonAgents')) return;
       watcher.refresh();
       postConfig();
+      postSettings();
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(() => watcher.refresh()),
     { dispose: () => watcher.dispose() },

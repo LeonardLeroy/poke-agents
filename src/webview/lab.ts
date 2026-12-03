@@ -39,6 +39,8 @@ export class Lab {
   onSound?: (on: boolean) => void;
   /** The ✎ button was pressed. */
   onEdit?: () => void;
+  /** The ⚙ button was pressed. */
+  onSettings?: () => void;
   /** While set, the layout editor gets the pointer on the lab and draws over it. */
   edit?: EditHooks;
   private soundButton!: HTMLButtonElement;
@@ -251,6 +253,7 @@ export class Lab {
       ['⤢', 'Fit the lab (double-click)', () => this.refit()],
       ['Dex', 'Pokédex', () => this.onDex?.()],
       ['✎', 'Edit the lab layout', () => this.onEdit?.()],
+      ['⚙', 'Settings', () => this.onSettings?.()],
     ];
     for (const [text, title, run] of tools) {
       const button = document.createElement('button');
