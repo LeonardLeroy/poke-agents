@@ -77,5 +77,5 @@ their respective owners.
 No Pokémon artwork is stored in this repository. Sprites are downloaded at runtime from the
 [PMD Sprite Collab](https://github.com/PMDCollab/SpriteCollab) community project and remain
 under its license (CC BY-NC 4.0), so this extension is and stays free. Every sprite artist is
-credited in [CREDITS.md](CREDITS.md). The lab scenery and the icon are original pixel art.
+credited in [CREDITS.md](CREDITS.md). The lab scenery is original pixel art.
 Source code is MIT licensed.
