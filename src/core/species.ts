@@ -53,7 +53,7 @@ export const TYPE_FX: Record<string, { fx: Fx; colors: readonly string[]; near?:
 /** One orchestrator in this many is legendary or mythical. */
 const RARE_ONE_IN = 48;
 
-/** Night creatures on top of the ghost and dark types: moon fairies, bats, moths, cats, dream eaters, owls, spiders, fireflies, desert cacti, the moon rock, cricketsand the moon swan. */
+/** Night creatures on top of the ghost and dark types: moon fairies, bats, moths, cats, dream eaters, owls, spiders, fireflies, desert cacti, the moon rock, crickets and the moon swan. */
 const NIGHT_OWLS = new Set([35, 36, 41, 42, 48, 49, 52, 53, 96, 97, 163, 164, 167, 168, 169, 173, 313, 314, 331, 337, 401, 402, 431, 432, 488]);
 
 /** Species awake at night: they leave the cushions while the others doze. */
