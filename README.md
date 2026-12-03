@@ -65,6 +65,7 @@ the open workspace appear on their own.
 | Open a touched file | Click it in the details card |
 | Open the Pokédex | The `Dex` button |
 | Turn sound on or off | The ♪ button |
+| Change a setting | The ⚙ button opens every setting; changes apply at once |
 | Edit the layout | The `✎` button opens the editor; `Done` saves, `Cancel` drops the changes |
 | Move a piece | Drag it while editing |
 | Turn or remove a piece | Click it, then `F` or `Delete` (or the `Flip` and `Remove` buttons) |
@@ -78,6 +79,9 @@ While editing, blocked tiles show in red and tiles out of reach of the door are 
 `Done` stays disabled until every activity has a workstation in reach.
 
 ## Settings
+
+Every setting can be changed from the lab's ⚙ panel or the settings editor; both stay in sync.
+Extra session folders and species by agent type open the settings editor.
 
 | Setting | Default | Description |
 | --- | --- | --- |

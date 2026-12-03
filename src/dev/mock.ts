@@ -1,7 +1,8 @@
 /**
  * Browser stand-in for the extension host. Replays a scripted team session through the real
  * transcript parser and agent store, so the preview shows what VS Code would show.
- * Sprites come straight from Sprite Collab; overrides and the lab layout live in localStorage. Settings come from the URL:
+ * Sprites come straight from Sprite Collab; overrides and the lab layout live in localStorage. Settings start from the URL,
+ * then the ⚙ panel changes them in memory:
  * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`, `sound=1`,
  * `reduced`, `time=day|night`, `weather=0`, `lang=fr`, `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
@@ -12,6 +13,7 @@ import { AgentStore } from '../core/agents.ts';
 import { parseAnimData, pickWanted, SPRITE_SOURCE } from '../core/animdata.ts';
 import { cleanLayout, type Layout, survey } from '../core/layout.ts';
 import { type Dex, recordSeen } from '../core/pokedex.ts';
+import { cleanSetting } from '../core/settings.ts';
 import { parseLine } from '../core/transcript.ts';
 import { cleanOverride, DEFAULT_CONFIG, type HostMessage, type Override, type ViewConfig, type ViewMessage } from '../shared/protocol.ts';
 import { drawBubble, drawText, LINE_HEIGHT } from '../webview/font.ts';
@@ -22,8 +24,6 @@ const OVERRIDES_KEY = 'pokemon-agents.overrides';
 const DEX_KEY = 'pokemon-agents.dex';
 const LAYOUT_KEY = 'pokemon-agents.layout';
 const params = new URLSearchParams(location.search);
-/** The lab's sound toggle, kept in memory; `sound=1` turns it on at load. */
-let soundOn = params.get('sound') === '1';
 const MAIN = 'dev-main';
 const DOCS = 'dev-docs';
 const REVIEW = 'dev-review';
@@ -150,29 +150,52 @@ async function sprite(key: string): Promise<void> {
 
 const overrides = (): Record<string, Override> => JSON.parse(localStorage.getItem(OVERRIDES_KEY) ?? '{}');
 
+const pick = <T extends string>(name: string, values: readonly T[], fallback: T): T => {
+  const value = params.get(name) as T;
+  return values.includes(value) ? value : fallback;
+};
+const flag = (name: string) => params.get(name) !== '0';
+/** Values of the settings by key, as in the VS Code configuration. */
+const settings: Record<string, unknown> = {
+  scope: 'workspace',
+  activeMinutes: 20,
+  sessionRoots: [],
+  spawnEffect: pick('effect', ['split', 'ball', 'none'], 'split'),
+  speciesMode: pick('mode', ['family', 'random', 'parent'], 'family'),
+  generations: params.getAll('gen').map(Number),
+  types: params.getAll('types'),
+  shinyRate: params.has('shiny') ? Number(params.get('shiny')) || 0 : 32,
+  evolution: flag('evolution'),
+  speciesByAgentType: Object.fromEntries(params.getAll('type').map((pair) => [pair.split(':')[0]!, pair.split(':')[1] ?? ''])),
+  showNames: flag('names'),
+  showBubbles: flag('bubbles'),
+  showTeamLinks: flag('links'),
+  sound: params.get('sound') === '1',
+  reducedMotion: params.has('reduced'),
+  timeOfDay: pick('time', ['clock', 'day', 'night'], 'clock'),
+  weather: flag('weather'),
+  speciesNames: params.get('lang') === 'fr' ? 'french' : 'auto',
+};
+
 function config(): ViewConfig {
-  const pick = <T extends string>(name: string, values: readonly T[], fallback: T): T => {
-    const value = params.get(name) as T;
-    return values.includes(value) ? value : fallback;
-  };
-  const flag = (name: string) => params.get(name) !== '0';
+  const s = settings as Record<string, never>;
   return {
     ...DEFAULT_CONFIG,
-    spawnEffect: pick('effect', ['split', 'ball', 'none'], 'split'),
-    speciesMode: pick('mode', ['family', 'random', 'parent'], 'family'),
-    shinyRate: params.has('shiny') ? Number(params.get('shiny')) || 0 : 32,
-    typeSpecies: Object.fromEntries(params.getAll('type').map((pair) => [pair.split(':')[0]!, pair.split(':')[1] ?? ''])),
-    generations: params.getAll('gen').map(Number),
-    types: params.getAll('types'),
-    names: flag('names'),
-    bubbles: flag('bubbles'),
-    links: flag('links'),
-    sound: soundOn,
-    reducedMotion: params.has('reduced'),
-    timeOfDay: pick('time', ['clock', 'day', 'night'], 'clock'),
-    weather: flag('weather'),
-    language: pick('lang', ['en', 'fr'], 'en'),
-    evolution: flag('evolution'),
+    spawnEffect: s.spawnEffect,
+    speciesMode: s.speciesMode,
+    shinyRate: s.shinyRate,
+    typeSpecies: s.speciesByAgentType,
+    generations: s.generations,
+    types: s.types,
+    names: s.showNames,
+    bubbles: s.showBubbles,
+    links: s.showTeamLinks,
+    sound: s.sound,
+    reducedMotion: s.reducedMotion,
+    timeOfDay: s.timeOfDay,
+    weather: s.weather,
+    language: settings.speciesNames === 'french' ? 'fr' : 'en',
+    evolution: s.evolution,
     overrides: overrides(),
   };
 }
@@ -238,6 +261,7 @@ window.mockHost = {
   postMessage(m: ViewMessage) {
     if (m.type === 'ready') {
       send({ type: 'config', config: config() });
+      send({ type: 'settings', values: settings });
       send({ type: 'dex', dex: dexState().dex });
       sendLayout();
       publish();
@@ -249,10 +273,14 @@ window.mockHost = {
       localStorage.setItem(DEX_KEY, JSON.stringify(next));
       send({ type: 'dex', dex: next.dex });
     }
-    else if (m.type === 'sound') {
-      soundOn = m.on;
+    else if (m.type === 'setting') {
+      const value = cleanSetting(m.key, m.value);
+      if (value === undefined) return;
+      settings[m.key] = value;
       send({ type: 'config', config: config() });
-    } else if (m.type === 'override') saveOverride(m.id, m.override);
+      send({ type: 'settings', values: { ...settings } });
+    } else if (m.type === 'openSettings') console.info('open the settings editor');
+    else if (m.type === 'override') saveOverride(m.id, m.override);
     else if (m.type === 'rename') {
       const nickname = prompt(`Nickname for "${m.title}"`, overrides()[m.id]?.nickname ?? '');
       if (nickname !== null) saveOverride(m.id, { ...overrides()[m.id], nickname });

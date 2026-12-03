@@ -9,6 +9,7 @@ import { connect } from './host.ts';
 import { Lab } from './lab.ts';
 import { TeamPanel } from './panel.ts';
 import { SpeciesPicker } from './picker.ts';
+import { SettingsPanel } from './settings.ts';
 import { play, sound } from './sound.ts';
 import { SpriteBank } from './sprites.ts';
 
@@ -59,7 +60,11 @@ function configure(next: ViewConfig): void {
 
 lab.onSelect = select;
 lab.onDex = () => dexView.open(dex);
-lab.onSound = (on) => host.post({ type: 'sound', on });
+lab.onSound = (on) => host.post({ type: 'setting', key: 'sound', value: on });
+const settings = new SettingsPanel();
+lab.onSettings = () => settings.open();
+settings.onChange = (key, value) => host.post({ type: 'setting', key, value });
+settings.onOpenEditor = () => host.post({ type: 'openSettings' });
 lab.actors.onCue = (cue) => play(cue, performance.now());
 lab.actors.onSeen = (agent, species, shiny) => host.post({ type: 'seen', id: agent.id, kind: agent.kind, species: species.id, shiny });
 const editor = new Editor(lab);
@@ -68,7 +73,7 @@ editor.onSave = (layout) => host.post({ type: 'layout', layout });
 editor.onExport = (layout) => host.post({ type: 'exportLayout', layout });
 editor.onImport = () => host.post({ type: 'importLayout' });
 stage.append(editor.el);
-app.append(stage, panel.el, picker.el, dexView.el);
+app.append(stage, panel.el, picker.el, dexView.el, settings.el);
 const hour = new URLSearchParams(location.search).get('hour');
 if (hour !== null && Number.isFinite(Number(hour))) lab.hour = Number(hour);
 const sky = new URLSearchParams(location.search).get('sky');
@@ -76,7 +81,8 @@ if (sky === 'clear' || sky === 'rain' || sky === 'sun' || sky === 'sand') lab.sk
 reducedMotion.addEventListener('change', () => configure(config));
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!dexView.el.hidden) dexView.close();
+  if (!settings.el.hidden) settings.close();
+  else if (!dexView.el.hidden) dexView.close();
   else if (!picker.el.hidden) picker.close();
   else if (!editor.escape()) select(undefined);
 });
@@ -92,6 +98,7 @@ host.listen((m) => {
     dex = m.dex;
     dexView.update(dex);
   } else if (m.type === 'layout') editor.load(m.layout);
+  else if (m.type === 'settings') settings.update(m.values);
 });
 panel.update([]);
 host.post({ type: 'ready' });
