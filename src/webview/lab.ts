@@ -111,7 +111,7 @@ export class Lab {
   }
 
   /** Goes down to the basement or back up to the lab. */
-  private toggleBasement(below = !this.below): void {
+  toggleBasement(below = !this.below): void {
     this.below = below;
     this.canvas.style.cursor = '';
     this.hoverMachine = undefined;
