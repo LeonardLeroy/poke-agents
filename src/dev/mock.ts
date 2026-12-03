@@ -19,8 +19,9 @@ import { C, makeCanvas, Pix } from '../webview/pix.ts';
 const LOOP_MS = 100_000;
 const OVERRIDES_KEY = 'pokemon-agents.overrides';
 const DEX_KEY = 'pokemon-agents.dex';
-let soundOn = new URLSearchParams(location.search).get('sound') === '1';
 const params = new URLSearchParams(location.search);
+/** The lab's sound toggle, kept in memory; `sound=1` turns it on at load. */
+let soundOn = params.get('sound') === '1';
 const MAIN = 'dev-main';
 const DOCS = 'dev-docs';
 const REVIEW = 'dev-review';

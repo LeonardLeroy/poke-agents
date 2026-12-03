@@ -121,8 +121,7 @@ export function activate(context: vscode.ExtensionContext): void {
     else if (m.type === 'rename' && typeof m.id === 'string') void rename(m.id, String(m.title ?? ''));
     else if (m.type === 'sound' && typeof m.on === 'boolean') {
       void vscode.workspace.getConfiguration('pokemonAgents').update('sound', m.on, vscode.ConfigurationTarget.Global);
-    }
-    else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
+    } else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
       const file = m.path;
       vscode.window.showTextDocument(vscode.Uri.file(file), { preview: true }).then(undefined, () => {
         void vscode.window.showWarningMessage(`Pokémon Agents: cannot open ${path.basename(file)}.`);
