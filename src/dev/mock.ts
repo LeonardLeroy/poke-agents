@@ -288,6 +288,8 @@ window.mockHost = {
     } else if (m.type === 'layout') saveLayout(m.layout);
     else if (m.type === 'exportLayout') exportLayout(m.layout);
     else if (m.type === 'importLayout') importLayout();
+    else if (m.type === 'launch') console.info('launch', m.species ?? 'automatic', m.shiny ?? false);
+    else if (m.type === 'focusTerminal') console.info('show the terminal of', m.id);
     else console.info('open', m.path);
   },
 };

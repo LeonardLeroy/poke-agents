@@ -63,7 +63,17 @@ canvas.dragging {
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+.team-head {
+  display: flex;
+  align-items: center;
+  padding-right: 6px;
   border-bottom: 2px solid var(--line);
+}
+
+.team-head h2 {
+  flex: 1;
 }
 
 .row {

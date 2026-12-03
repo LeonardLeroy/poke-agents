@@ -3,10 +3,12 @@ import * as vscode from 'vscode';
 import { SpriteCache } from './host/sprites.ts';
 import { LabViewProvider } from './host/view.ts';
 import { SessionWatcher, type WatchOptions } from './host/watcher.ts';
+import pokedex from '../data/pokedex.json';
+import { Launches } from './core/launch.ts';
 import { cleanLayout, survey } from './core/layout.ts';
 import { cleanSetting, SETTINGS } from './core/settings.ts';
 import { type Dex, recordSeen, type Sighting } from './core/pokedex.ts';
-import type { SpeciesMode } from './core/species.ts';
+import type { Species, SpeciesMode } from './core/species.ts';
 import { type AgentView, cleanOverride, NICKNAME_MAX, type Override, type SpawnEffect, type ViewConfig, type ViewMessage } from './shared/protocol.ts';
 
 const OVERRIDES = 'overrides';
@@ -18,6 +20,13 @@ const DEX_COUNTED = 'dexCounted';
 const LAYOUT = 'layout';
 /** Layout files bigger than this are not read. */
 const MAX_LAYOUT_BYTES = 256 * 1024;
+const roster = pokedex.species as Species[];
+
+/** The launch command from the user settings only: it runs in a shell, so a workspace must not set it. */
+const launchCommand = (): string => {
+  const value = vscode.workspace.getConfiguration('pokemonAgents').inspect<string>('launchCommand')?.globalValue;
+  return typeof value === 'string' ? value.trim() : '';
+};
 
 function watchOptions(): WatchOptions {
   const config = vscode.workspace.getConfiguration('pokemonAgents');
@@ -158,6 +167,33 @@ export function activate(context: vscode.ExtensionContext): void {
     postLayout();
   };
 
+  const launches = new Launches<vscode.Terminal>();
+  /** Opens a terminal running the launch command; asks for the command the first time. */
+  const launch = async (speciesId: unknown, shiny: unknown) => {
+    const species = roster.find((s) => s.id === speciesId);
+    let command = launchCommand();
+    if (!command) {
+      const typed = await vscode.window.showInputBox({
+        title: 'Agent command',
+        prompt: 'Command that starts an agent in a terminal. Saved in your user settings as Pokémon Agents: Launch Command.',
+        ignoreFocusOut: true,
+      });
+      command = typed?.trim() ?? '';
+      if (!command) return;
+      await vscode.workspace.getConfiguration('pokemonAgents').update('launchCommand', command, vscode.ConfigurationTarget.Global);
+    }
+    const cwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    const terminal = vscode.window.createTerminal({ name: `Pokémon Agents: ${species?.name ?? 'new agent'}`, cwd });
+    launches.add({ terminal, cwd, at: Date.now(), species: species?.id, shiny: species?.shiny === true && shiny === true });
+    terminal.show();
+    terminal.sendText(command);
+  };
+  /** Sub-agents show the terminal of their session. */
+  const focusTerminal = (id: string) => {
+    const sessionId = agents.find((a) => a.id === id)?.sessionId;
+    if (sessionId) launches.terminalOf(sessionId)?.show();
+  };
+
   let agents: AgentView[] = [];
   let sent = '';
   const publish = (force = false) => {
@@ -201,11 +237,16 @@ export function activate(context: vscode.ExtensionContext): void {
     } else if (m.type === 'layout') void saveLayout(m.layout);
     else if (m.type === 'exportLayout') void exportLayout(m.layout);
     else if (m.type === 'importLayout') void importLayout();
+    else if (m.type === 'launch') void launch(m.species, m.shiny);
+    else if (m.type === 'focusTerminal' && typeof m.id === 'string') focusTerminal(m.id);
   };
 
   const view = new LabViewProvider(context.extensionUri, onMessage, () => [vscode.Uri.file(sprites.dir)]);
   const watcher = new SessionWatcher(watchOptions, (next) => {
     agents = next;
+    for (const { sessionId, launch } of launches.update(next, Date.now())) {
+      if (launch.species) void saveOverride(sessionId, { ...overrides()[sessionId], species: launch.species, shiny: launch.shiny });
+    }
     publish();
   });
   watcher.start();
@@ -245,6 +286,7 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(() => watcher.refresh()),
     { dispose: () => watcher.dispose() },
+    vscode.window.onDidCloseTerminal((t) => launches.closed(t)),
     vscode.commands.registerCommand('pokemonAgents.resetLayout', async () => {
       const answer = await vscode.window.showWarningMessage('Put the lab furniture and floors back the way they came?', { modal: true }, 'Reset');
       if (answer !== 'Reset') return;
