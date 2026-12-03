@@ -257,6 +257,141 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 249 | Lugia | CHUNSOFT | Audino |
 | 250 | Ho-Oh | CHUNSOFT | El_Pangoro_Parse, Deeshura |
 | 251 | Celebi | CHUNSOFT, Smalusion, Emmuffin | CHUNSOFT, Emmuffin |
+| 252 | Treecko | CHUNSOFT | YoukaiMinori, Morei |
+| 253 | Grovyle | CHUNSOFT, Deeshura, JFain | YoukaiMinori, Morei, Deeshura |
+| 254 | Sceptile | CHUNSOFT | Lovi, Emmuffin |
+| 255 | Torchic | CHUNSOFT | Moo |
+| 256 | Combusken | CHUNSOFT | Moo, Morei |
+| 257 | Blaziken | CHUNSOFT | baronessfaron |
+| 258 | Mudkip | CHUNSOFT | Anonymous |
+| 259 | Marshtomp | CHUNSOFT | Anonymous |
+| 260 | Swampert | CHUNSOFT, Emmuffin | Anonymous, Emmuffin |
+| 261 | Poochyena | CHUNSOFT, Smalusion | Anonymous, Morei |
+| 262 | Mightyena | CHUNSOFT, KCN015 | Anonymous, Emboarger |
+| 263 | Zigzagoon | CHUNSOFT, Caitemis, Emmuffin | Reppamon, Caitemis, Emmuffin |
+| 264 | Linoone | CHUNSOFT | Emmuffin |
+| 265 | Wurmple | CHUNSOFT | Avery |
+| 266 | Silcoon | CHUNSOFT | Tacocoa |
+| 267 | Beautifly | CHUNSOFT | Anonymous |
+| 268 | Cascoon | CHUNSOFT | Tacocoa |
+| 269 | Dustox | CHUNSOFT | Caitemis |
+| 270 | Lotad | CHUNSOFT | G〜 |
+| 271 | Lombre | CHUNSOFT | Morei |
+| 272 | Ludicolo | CHUNSOFT | Morei |
+| 273 | Seedot | CHUNSOFT, Caitemis | Moo, Caitemis |
+| 274 | Nuzleaf | CHUNSOFT, JFain | none |
+| 275 | Shiftry | CHUNSOFT | Morei |
+| 276 | Taillow | CHUNSOFT | Morei |
+| 277 | Swellow | CHUNSOFT, Emmuffin | Morei, Emmuffin |
+| 278 | Wingull | CHUNSOFT | Tacocoa |
+| 279 | Pelipper | CHUNSOFT | Morei |
+| 280 | Ralts | CHUNSOFT, JFain, NeroIntruder | Moo, Morei |
+| 281 | Kirlia | CHUNSOFT, JFain | JFain, Morei |
+| 282 | Gardevoir | CHUNSOFT | Morei |
+| 283 | Surskit | CHUNSOFT | Moo |
+| 284 | Masquerain | CHUNSOFT | Moo |
+| 285 | Shroomish | CHUNSOFT | Tacocoa |
+| 286 | Breloom | CHUNSOFT, Emmuffin | Emmuffin |
+| 287 | Slakoth | CHUNSOFT | Moo |
+| 288 | Vigoroth | CHUNSOFT | Moo |
+| 289 | Slaking | CHUNSOFT | Moo |
+| 290 | Nincada | CHUNSOFT | Emmuffin, El_Pangoro_Parse |
+| 291 | Ninjask | CHUNSOFT | El_Pangoro_Parse |
+| 292 | Shedinja | CHUNSOFT | El_Pangoro_Parse |
+| 293 | Whismur | CHUNSOFT | Moo |
+| 294 | Loudred | CHUNSOFT | Moo |
+| 295 | Exploud | CHUNSOFT | Moo |
+| 296 | Makuhita | CHUNSOFT, anomalocaris | Emmuffin |
+| 297 | Hariyama | CHUNSOFT | Moo |
+| 298 | Azurill | CHUNSOFT | ShyStarryRain |
+| 299 | Nosepass | CHUNSOFT | Moo |
+| 300 | Skitty | CHUNSOFT | lokatts |
+| 301 | Delcatty | CHUNSOFT, Ginnie | Ginnie |
+| 302 | Sableye | CHUNSOFT | Morei |
+| 303 | Mawile | CHUNSOFT | Emmuffin |
+| 304 | Aron | CHUNSOFT, Emboarger | Morei, Emboarger |
+| 305 | Lairon | CHUNSOFT | Emmuffin |
+| 306 | Aggron | CHUNSOFT | Morei |
+| 307 | Meditite | CHUNSOFT | Anonymous |
+| 308 | Medicham | CHUNSOFT | Morei |
+| 309 | Electrike | CHUNSOFT, JFain | Tacocoa, JFain |
+| 310 | Manectric | CHUNSOFT, Caitemis | Hemlock |
+| 311 | Plusle | CHUNSOFT, baronessfaron | Emmuffin |
+| 312 | Minun | CHUNSOFT, baronessfaron | El_Pangoro_Parse, baronessfaron |
+| 313 | Volbeat | CHUNSOFT | Reppamon, G〜 |
+| 314 | Illumise | CHUNSOFT | Emmuffin |
+| 315 | Roselia | CHUNSOFT, JFain | RaoKurai, G〜 |
+| 316 | Gulpin | CHUNSOFT | Emmuffin |
+| 317 | Swalot | CHUNSOFT | Emmuffin |
+| 318 | Carvanha | CHUNSOFT | Lovi |
+| 319 | Sharpedo | CHUNSOFT | Lovi |
+| 320 | Wailmer | CHUNSOFT | Prismatic |
+| 321 | Wailord | CHUNSOFT | G〜 |
+| 322 | Numel | CHUNSOFT | Emmuffin |
+| 323 | Camerupt | CHUNSOFT | Prismatic, Emmuffin |
+| 324 | Torkoal | CHUNSOFT | Reppamon |
+| 325 | Spoink | CHUNSOFT | Prismatic |
+| 326 | Grumpig | CHUNSOFT | Prismatic |
+| 327 | Spinda | CHUNSOFT, JFain | none |
+| 328 | Trapinch | CHUNSOFT, Caitemis, Emmuffin | El_Pangoro_Parse, Caitemis, Emmuffin |
+| 329 | Vibrava | CHUNSOFT | El_Pangoro_Parse |
+| 330 | Flygon | CHUNSOFT | Deeshura |
+| 331 | Cacnea | CHUNSOFT | NOLASMOR |
+| 332 | Cacturne | CHUNSOFT | Emmuffin |
+| 333 | Swablu | CHUNSOFT, Emmuffin | Emmuffin |
+| 334 | Altaria | CHUNSOFT, TawnySoup | Emmuffin |
+| 335 | Zangoose | CHUNSOFT, KCN015 | El_Pangoro_Parse, KCN015, Noo |
+| 336 | Seviper | CHUNSOFT | Emmuffin |
+| 337 | Lunatone | CHUNSOFT | Chesyon |
+| 338 | Solrock | CHUNSOFT | El_Pangoro_Parse |
+| 339 | Barboach | CHUNSOFT | Tacocoa |
+| 340 | Whiscash | CHUNSOFT | bwappi |
+| 341 | Corphish | CHUNSOFT, Caitemis | none |
+| 342 | Crawdaunt | CHUNSOFT | Moo |
+| 343 | Baltoy | CHUNSOFT | Caitemis |
+| 344 | Claydol | CHUNSOFT | Lovi |
+| 345 | Lileep | CHUNSOFT | Anonymous |
+| 346 | Cradily | CHUNSOFT, JFain | none |
+| 347 | Anorith | CHUNSOFT | Moo |
+| 348 | Armaldo | CHUNSOFT | Morei |
+| 349 | Feebas | CHUNSOFT | Chi |
+| 350 | Milotic | CHUNSOFT | Emmuffin |
+| 351 | Castform | CHUNSOFT | ShyStarryRain |
+| 352 | Kecleon | CHUNSOFT, Top_Kec | El_Pangoro_Parse, G〜, Top_Kec |
+| 353 | Shuppet | CHUNSOFT, Caitemis | Pokejavi. |
+| 354 | Banette | CHUNSOFT | Anonymous |
+| 355 | Duskull | CHUNSOFT, JFain | Emmuffin |
+| 356 | Dusclops | CHUNSOFT | G〜 |
+| 357 | Tropius | CHUNSOFT, Emmuffin | Emmuffin |
+| 358 | Chimecho | CHUNSOFT | lokatts |
+| 359 | Absol | CHUNSOFT, Deeshura, Top_Kec | Noo, Top_Kec, Deeshura |
+| 360 | Wynaut | CHUNSOFT | Tacocoa |
+| 361 | Snorunt | CHUNSOFT, JFain | none |
+| 362 | Glalie | CHUNSOFT | Tacocoa |
+| 363 | Spheal | CHUNSOFT, JFain | Tacocoa, JFain |
+| 364 | Sealeo | CHUNSOFT | Emmuffin |
+| 365 | Walrein | CHUNSOFT | Emmuffin |
+| 366 | Clamperl | CHUNSOFT | Lovi |
+| 367 | Huntail | CHUNSOFT | Prismatic |
+| 368 | Gorebyss | CHUNSOFT | Tacocoa |
+| 369 | Relicanth | CHUNSOFT | Prismatic |
+| 370 | Luvdisc | CHUNSOFT | Chi |
+| 371 | Bagon | CHUNSOFT, JFain | Pokejavi. |
+| 372 | Shelgon | CHUNSOFT | Tacocoa |
+| 373 | Salamence | CHUNSOFT, Emmuffin | Emmuffin |
+| 374 | Beldum | CHUNSOFT | Audino |
+| 375 | Metang | CHUNSOFT | Audino |
+| 376 | Metagross | CHUNSOFT | Audino, Noo |
+| 377 | Regirock | CHUNSOFT | Chi |
+| 378 | Regice | CHUNSOFT | Tacocoa |
+| 379 | Registeel | CHUNSOFT | Audino |
+| 380 | Latias | CHUNSOFT, Emmuffin | Emmuffin |
+| 381 | Latios | CHUNSOFT | Reppamon |
+| 382 | Kyogre | CHUNSOFT | lokatts |
+| 383 | Groudon | CHUNSOFT | lokatts |
+| 384 | Rayquaza | CHUNSOFT | lokatts |
+| 385 | Jirachi | CHUNSOFT, Grimlin | Emmuffin |
+| 386 | Deoxys | CHUNSOFT | Sonikku_A |
 
 ## Lab scenery
 
