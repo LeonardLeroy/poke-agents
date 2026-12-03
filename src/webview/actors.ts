@@ -1,6 +1,7 @@
 /** Pokémon actors: one per agent, walking to workstations and animating what their agent does. */
 import { type Item, itemOf } from '../core/activity.ts';
 import { animMs, frameAt } from '../core/animdata.ts';
+import { DOOR } from '../core/layout.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
 import { evolveTo } from '../core/progress.ts';
 import { type Cue, isWaiting, startedWaiting } from '../core/sound.ts';
@@ -163,10 +164,12 @@ export class Actors {
   onSeen?: (agent: AgentView, species: Species, shiny: boolean) => void;
   /** Sound cues for sub-agents appearing or leaving, waiting episodes and level ups; none for the first load or idle exits. */
   onCue?: (cue: Cue) => void;
-  private readonly scene: Scene;
+  /** Opacity of the Pokémon, lowered while the layout is edited. */
+  dim = 1;
+  private scene: Scene;
   private readonly bank: SpriteBank;
   private readonly roster: Species[];
-  private readonly grid: Grid;
+  private grid: Grid;
   private readonly actors = new Map<string, Actor>();
   /** Agents whose actor already left; they stay in snapshots for a little while. */
   private readonly retired = new Set<string>();
@@ -180,6 +183,35 @@ export class Actors {
     this.bank = bank;
     this.roster = roster;
     this.grid = { cols: COLS, rows: ROWS, solid: scene.solid };
+  }
+
+  /**
+   * Moves the Pokémon into a rebuilt lab. Those left inside furniture step out to the nearest free tile; those
+   * headed for a piece that moved or went away, or for a spot now out of reach, pick a new one.
+   */
+  setScene(scene: Scene): void {
+    this.scene = scene;
+    this.grid = { cols: COLS, rows: ROWS, solid: scene.solid };
+    this.taken.clear();
+    for (const actor of this.actors.values()) {
+      const [c, r] = this.tileOf(actor.x, actor.y);
+      const out = free(this.grid, c, r) ? undefined : nearestFree(this.grid, c, r);
+      if (out) [actor.x, actor.y] = [out[0] * TILE + 8, out[1] * TILE + 8];
+      if (actor.leaving) continue;
+      const goal = actor.goal;
+      const was = goal?.piece;
+      const piece = was && scene.pieces.find((p) => p.name === was.name && p.x === was.x && p.y === was.y && p.mirror === was.mirror);
+      if (goal && (!was || piece) && this.walkable(goal.x, goal.y)) {
+        actor.goal = { ...goal, piece };
+        if (goal.key) this.taken.set(goal.key, actor.id);
+        actor.path = this.route(actor, goal);
+      } else {
+        // step() sends it somewhere new
+        actor.goal = undefined;
+        actor.activity = undefined;
+        actor.path = [];
+      }
+    }
   }
 
   update(agents: readonly AgentView[], now: number): void {
@@ -325,7 +357,7 @@ export class Actors {
       if (a.look.hidden || a.look.alpha < 0.2) continue;
       const set = this.setOf(a);
       const [rx, ry] = SHADOW[set.state === 'ready' ? set.shadow : 0]!;
-      p.ellipse(Math.round(a.look.x), Math.round(a.look.y), rx, ry, `rgba(10, 8, 24, ${(0.3 * a.look.alpha).toFixed(2)})`);
+      p.ellipse(Math.round(a.look.x), Math.round(a.look.y), rx, ry, `rgba(10, 8, 24, ${(0.3 * a.look.alpha * this.dim).toFixed(2)})`);
       if (a.id === this.selected) this.drawRing(p, a, rx + 4, ry + 2, now);
     }
   }
@@ -349,7 +381,7 @@ export class Actors {
     const dx = Math.round(look.x - fw / 2);
     const dy = Math.round(look.y - fh / 2 - 4);
     const ctx = p.ctx;
-    ctx.globalAlpha = look.alpha;
+    ctx.globalAlpha = look.alpha * this.dim;
     if (look.white > 0.01) {
       const [canvas, g] = this.scratch;
       if (canvas.width < fw || canvas.height < fh) [canvas.width, canvas.height] = [Math.max(fw, canvas.width), Math.max(fh, canvas.height)];
@@ -412,9 +444,8 @@ export class Actors {
   private spawn(agent: AgentView, now: number): Actor {
     const parent = agent.parentId ? this.actors.get(agent.parentId) : undefined;
     const [species, shiny] = this.choose(agent, parent?.species);
-    const door = this.scene.pieces.find((p) => p.name === 'Door')?.slots[0] ?? { x: W / 2, y: 40, face: DIR.down };
     const entry = this.first ? 'instant' : parent ? (this.config.reducedMotion ? 'none' : this.config.spawnEffect) : 'door';
-    const from = parent ? { x: parent.x, y: parent.y } : { x: door.x, y: door.y };
+    const from = parent ? { x: parent.x, y: parent.y } : { x: DOOR.x, y: DOOR.y };
     let at = from;
     if (parent && entry === 'split') at = this.walkable(from.x + (from.x < W / 2 ? 14 : -14), from.y + 4) ?? from;
     if (parent && entry === 'ball') at = this.walkable(from.x + (from.x < W / 2 ? 22 : -22), from.y + 8) ?? from;
@@ -578,7 +609,7 @@ export class Actors {
 
   private walkable(x: number, y: number): Point | undefined {
     const [c, r] = this.tileOf(x, y);
-    return x > 4 && x < W - 4 && y < H - 4 && free(this.grid, c, r) ? { x, y } : undefined;
+    return x > 4 && x < W - 4 && y < H - 4 && free(this.grid, c, r) && this.scene.inReach(x, y) ? { x, y } : undefined;
   }
 
   private route(from: Point, to: Point): Point[] {
@@ -599,10 +630,13 @@ export class Actors {
   }
 
   private stationSpot(actor: Actor, activity: Activity): Spot | undefined {
-    const pieces = this.scene.pieces.filter((p) => p.activity === activity && p.slots.length);
+    // workstations out of reach of the door are left alone
+    const usable = (s: Point) => this.scene.inReach(s.x, s.y);
+    const pieces = this.scene.pieces.filter((p) => p.activity === activity && p.slots.some(usable));
     if (!pieces.length) return undefined;
     if (actor.goal?.piece?.activity === activity) return actor.goal;
-    const open = pieces.flatMap((piece, i) => piece.slots.map((slot, j) => ({ ...slot, key: `${activity}:${i}:${j}`, piece }))).filter((s) => !this.taken.has(s.key));
+    const slots = pieces.flatMap((piece) => piece.slots.filter(usable).map((slot) => ({ ...slot, key: `${activity}:${slot.x}:${slot.y}`, piece })));
+    const open = slots.filter((s) => !this.taken.has(s.key));
     // among the free slots, the one closest to the furniture the Pokémon's type likes
     const near = actor.species.types.map((t) => TYPE_FX[t]?.near).find(Boolean);
     const likes = near ? this.scene.pieces.filter((p) => p.name === near).map((p) => ({ x: p.x + p.w / 2, y: p.y + p.h / 2 })) : [];
@@ -618,11 +652,13 @@ export class Actors {
         }
       }
     }
-    return { ...pieces[0]!.slots[0]!, piece: pieces[0]! };
+    // every spot taken: share the first one
+    return { ...slots[0]!, key: undefined };
   }
 
   private wanderSpot(): Spot {
-    const lounge = this.scene.pieces.find((p) => p.activity === 'idle');
+    const lounges = this.scene.pieces.filter((p) => p.activity === 'idle' && p.slots.some((s) => this.scene.inReach(s.x, s.y)));
+    const lounge = lounges[Math.floor(Math.random() * lounges.length)];
     for (let i = 0; lounge && i < 12; i++) {
       const spot = this.walkable(lounge.x + 8 + Math.random() * (lounge.w - 16), lounge.y + 12 + Math.random() * (lounge.h - 18));
       if (spot) return { ...spot, face: [DIR.down, DIR.downLeft, DIR.downRight, DIR.left, DIR.right][i % 5]! };

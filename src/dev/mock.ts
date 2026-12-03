@@ -1,7 +1,7 @@
 /**
  * Browser stand-in for the extension host. Replays a scripted team session through the real
  * transcript parser and agent store, so the preview shows what VS Code would show.
- * Sprites come straight from Sprite Collab; overrides live in localStorage. Settings come from the URL:
+ * Sprites come straight from Sprite Collab; overrides and the lab layout live in localStorage. Settings come from the URL:
  * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`, `sound=1`,
  * `reduced`, `time=day|night`, `weather=0`, `lang=fr`, `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
@@ -10,6 +10,7 @@
 import { promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';
 import { parseAnimData, pickWanted, SPRITE_SOURCE } from '../core/animdata.ts';
+import { cleanLayout, type Layout, survey } from '../core/layout.ts';
 import { type Dex, recordSeen } from '../core/pokedex.ts';
 import { parseLine } from '../core/transcript.ts';
 import { cleanOverride, DEFAULT_CONFIG, type HostMessage, type Override, type ViewConfig, type ViewMessage } from '../shared/protocol.ts';
@@ -19,6 +20,7 @@ import { C, makeCanvas, Pix } from '../webview/pix.ts';
 const LOOP_MS = 100_000;
 const OVERRIDES_KEY = 'pokemon-agents.overrides';
 const DEX_KEY = 'pokemon-agents.dex';
+const LAYOUT_KEY = 'pokemon-agents.layout';
 const params = new URLSearchParams(location.search);
 /** The lab's sound toggle, kept in memory; `sound=1` turns it on at load. */
 let soundOn = params.get('sound') === '1';
@@ -186,6 +188,45 @@ function saveOverride(id: string, override: unknown): void {
 
 const dexState = (): { dex: Dex; counted: string[] } => JSON.parse(localStorage.getItem(DEX_KEY) ?? '{"dex":{},"counted":[]}');
 
+const storedLayout = () => cleanLayout(JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? 'null'));
+const sendLayout = () => send({ type: 'layout', layout: storedLayout() });
+
+/** Saves a layout every activity can use; none goes back to the default one. */
+function saveLayout(layout?: Layout): void {
+  const clean = cleanLayout(layout);
+  if (clean && !survey(clean).missing.length) localStorage.setItem(LAYOUT_KEY, JSON.stringify(clean));
+  else if (layout === undefined) localStorage.removeItem(LAYOUT_KEY);
+  sendLayout();
+}
+
+/** A download stands in for the save dialog. */
+function exportLayout(layout: Layout): void {
+  const a = Object.assign(document.createElement('a'), { download: 'lab-layout.json' });
+  a.href = URL.createObjectURL(new Blob([`${JSON.stringify(cleanLayout(layout), null, 2)}\n`], { type: 'application/json' }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/** A file input stands in for the open dialog; the file is checked like the host does. */
+function importLayout(): void {
+  const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json' });
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    let layout: Layout | undefined;
+    try {
+      layout = cleanLayout(JSON.parse(await file.text()));
+    } catch {
+      // not JSON: refused below
+    }
+    const missing = layout ? survey(layout).missing : [];
+    if (!layout || missing.length) return alert(`${file.name} ${layout ? `leaves no workstation in reach for ${missing.join(', ')}` : 'is not a lab layout'}.`);
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+    sendLayout();
+  });
+  input.click();
+}
+
 function publish(): void {
   const now = Date.now();
   if (now - t0 > LOOP_MS) restart(now);
@@ -198,6 +239,7 @@ window.mockHost = {
     if (m.type === 'ready') {
       send({ type: 'config', config: config() });
       send({ type: 'dex', dex: dexState().dex });
+      sendLayout();
       publish();
     } else if (m.type === 'sprite') void sprite(m.key);
     else if (m.type === 'seen') {
@@ -214,7 +256,10 @@ window.mockHost = {
     else if (m.type === 'rename') {
       const nickname = prompt(`Nickname for "${m.title}"`, overrides()[m.id]?.nickname ?? '');
       if (nickname !== null) saveOverride(m.id, { ...overrides()[m.id], nickname });
-    } else console.info('open', m.path);
+    } else if (m.type === 'layout') saveLayout(m.layout);
+    else if (m.type === 'exportLayout') exportLayout(m.layout);
+    else if (m.type === 'importLayout') importLayout();
+    else console.info('open', m.path);
   },
 };
 restart(Date.now() - (Number(params.get('at')) || 0) * 1000);

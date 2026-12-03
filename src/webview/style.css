@@ -560,6 +560,85 @@ canvas.dragging {
   text-overflow: ellipsis;
 }
 
+/* layout editor, over the right side of the lab */
+.editor {
+  position: absolute;
+  top: 34px;
+  right: 6px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 216px;
+  max-width: calc(100% - 12px);
+  max-height: calc(100% - 40px);
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 2px #3c3c62, 4px 4px 0 rgba(0, 0, 0, 0.4);
+}
+
+.editor[hidden] {
+  display: none;
+}
+
+.editor p,
+.editor .actions {
+  margin: 0;
+}
+
+.editor h3 {
+  margin: 4px 0 0;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 3px;
+}
+
+.palette button {
+  height: 40px;
+  padding: 2px;
+  background: var(--ink);
+  border: 2px solid var(--line);
+  cursor: pointer;
+}
+
+.palette button:hover {
+  background: var(--panel-2);
+}
+
+.palette button[aria-pressed='true'] {
+  background: #3c3c62;
+  border-color: var(--accent);
+}
+
+.palette canvas {
+  object-fit: contain;
+  cursor: inherit;
+}
+
+.editor-status.warn {
+  color: #ff7a7a;
+}
+
+.editor-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.editor-foot .btn:nth-child(3) {
+  margin-right: auto;
+}
+
 @media (max-width: 560px) {
   .picker-side {
     display: none;

@@ -1,0 +1,340 @@
+/**
+ * The layout editor: a palette over the lab, and the pointer and keys on its floor while it is open. Changes go to a
+ * draft the lab shows live; Done saves it once every activity keeps a workstation in reach of the door.
+ */
+import {
+  boxOf,
+  clampItem,
+  COLS,
+  DEFAULT_LAYOUT,
+  fits,
+  FLOOR_TOP,
+  H,
+  KINDS,
+  type KindId,
+  type Layout,
+  type Material,
+  MATERIALS,
+  onTile,
+  type Placed,
+  ROWS,
+  type Survey,
+  survey,
+  TILE,
+  W,
+} from '../core/layout.ts';
+import { label } from './font.ts';
+import type { Lab } from './lab.ts';
+import { ACTIVITY_LABEL, el } from './panel.ts';
+import { C, makeCanvas, Pix } from './pix.ts';
+import { drawItem, drawMaterial } from './scene.ts';
+
+type Tool = { kind: KindId } | { material: Material };
+const keyOf = (tool?: Tool) => tool && ('kind' in tool ? tool.kind : tool.material);
+/** Moves and new pieces snap to this many pixels. */
+const snap = (v: number) => Math.round(v / 4) * 4;
+const onFloor = (x: number, y: number) => x >= 0 && x < W && y >= FLOOR_TOP * TILE && y < H;
+/** How many items of its kind come before `items[i]`, for its seeded art. */
+const nth = (items: readonly Placed[], i: number) => items.slice(0, i).filter((it) => it.kind === items[i]!.kind).length;
+const button = (text: string, title: string, run: () => void, cls = 'btn') => {
+  const b = Object.assign(el('button', cls, text), { type: 'button', title });
+  b.addEventListener('click', run);
+  return b;
+};
+
+export class Editor {
+  readonly el = el('div', 'editor');
+  onSave?: (layout?: Layout) => void;
+  onExport?: (layout: Layout) => void;
+  onImport?: () => void;
+  private readonly lab: Lab;
+  private saved: Layout = DEFAULT_LAYOUT;
+  /** The layout being edited, shown in the lab; none while closed. */
+  private draft?: Layout;
+  private facts: Survey = survey(DEFAULT_LAYOUT);
+  private selected?: number;
+  /** A piece to add or a floor to paint, picked in the palette. */
+  private tool?: Tool;
+  private drag?: { i: number; dx: number; dy: number; at: Placed; ok: boolean; moved: boolean };
+  /** The pointer on the lab, in world pixels. */
+  private pointer?: [number, number];
+  private painting = false;
+  private note?: { text: string; until: number };
+  private readonly status = el('p', 'editor-status');
+  private readonly tools = new Map<string, HTMLButtonElement>();
+  private readonly flip = button('Flip', 'Turn the selected piece around (F)', () => this.turn());
+  private readonly remove = button('Remove', 'Remove the selected piece (Delete)', () => this.drop());
+  private readonly done = button('Done', 'Save the layout', () => this.finish(), 'btn primary');
+
+  constructor(lab: Lab) {
+    this.lab = lab;
+    this.el.hidden = true;
+    this.el.setAttribute('role', 'dialog');
+    this.el.setAttribute('aria-label', 'Lab layout');
+    const pieces = el('div', 'palette');
+    for (const [id, kind] of Object.entries(KINDS) as [KindId, (typeof KINDS)[KindId]][]) {
+      const box = kind.box;
+      const [canvas, ctx] = makeCanvas(box.w, box.h);
+      drawItem(new Pix(ctx), { kind: id, x: -box.x, y: -box.y });
+      pieces.append(this.paletteButton(id, kind.activity ? `${kind.name} · ${ACTIVITY_LABEL[kind.activity]}` : kind.name, canvas, { kind: id }));
+    }
+    const floors = el('div', 'palette');
+    for (const [m, name] of Object.entries(MATERIALS) as [Material, string][]) {
+      const [canvas, ctx] = makeCanvas(TILE, TILE);
+      drawMaterial(new Pix(ctx), m, 0, 0);
+      floors.append(this.paletteButton(m, name, canvas, { material: m }));
+    }
+    const head = el('div', 'picker-head');
+    head.append(el('h2', undefined, 'Lab layout'));
+    const help = 'Drag a piece to move it, or click it, then F turns it around and Delete removes it. Pick a piece or a floor below, then click or drag on the lab. Escape drops what you picked.';
+    const selection = el('div', 'actions');
+    selection.append(this.flip, this.remove);
+    const foot = el('div', 'editor-foot');
+    foot.append(
+      button('Reset', 'Back to the lab as it ships', () => this.change(DEFAULT_LAYOUT)),
+      button('Export', 'Save this layout to a JSON file', () => this.draft && this.onExport?.(this.draft)),
+      button('Import', 'Load a layout from a JSON file', () => this.onImport?.()),
+      button('Cancel', 'Drop the changes', () => this.close()),
+      this.done,
+    );
+    this.el.append(head, el('p', 'dim', help), el('h3', undefined, 'Furniture'), pieces, el('h3', undefined, 'Floor'), floors, selection, this.status, foot);
+    addEventListener('keydown', (e) => this.key(e));
+  }
+
+  /** The saved layout from the host; an import or a reset while editing replaces the draft. */
+  load(layout: Layout = DEFAULT_LAYOUT): void {
+    if (JSON.stringify(layout) === JSON.stringify(this.saved)) return;
+    this.saved = layout;
+    if (this.draft) this.change(layout);
+    else this.lab.show(layout);
+  }
+
+  /** The ✎ button: opens the editor, or saves and closes it. */
+  toggle(): void {
+    if (this.draft) this.finish();
+    else {
+      this.el.hidden = false;
+      this.lab.edit = this;
+      this.change(this.saved);
+    }
+  }
+
+  /** Escape drops the tool, then the selection. True while the editor is open: the key is its own. */
+  escape(): boolean {
+    if (!this.draft) return false;
+    if (this.tool) this.tool = undefined;
+    else this.selected = undefined;
+    this.refresh();
+    return true;
+  }
+
+  down(x: number, y: number): boolean {
+    const items = this.draft!.items;
+    this.pointer = [x, y];
+    if (this.tool && 'material' in this.tool) {
+      this.painting = true;
+      this.paint(x, y, x, y);
+      return true;
+    }
+    if (this.tool) {
+      if (!onFloor(x, y)) return false;
+      const at = this.placed(this.tool.kind, x, y);
+      const next = [...items, at];
+      if (fits(next, items.length)) this.change({ ...this.draft!, items: next }, items.length);
+      else this.say('No room there.');
+      return true;
+    }
+    const i = this.itemAt(x, y);
+    this.selected = i;
+    this.refresh();
+    if (i === undefined) return false;
+    const { x: ix, y: iy } = items[i]!;
+    this.drag = { i, dx: x - ix, dy: y - iy, at: items[i]!, ok: true, moved: false };
+    return true;
+  }
+
+  move(x: number, y: number, held: boolean): void {
+    const [px, py] = this.pointer ?? [x, y];
+    this.pointer = [x, y];
+    if (this.painting && held) this.paint(px, py, x, y);
+    const drag = this.drag;
+    if (!drag || !held) return;
+    const items = this.draft!.items;
+    const from = items[drag.i]!;
+    const at = clampItem({ ...from, x: from.x + snap(x - drag.dx - from.x), y: from.y + snap(y - drag.dy - from.y) });
+    drag.moved ||= at.x !== from.x || at.y !== from.y;
+    drag.at = at;
+    drag.ok = fits(items.map((it, i) => (i === drag.i ? at : it)), drag.i);
+  }
+
+  up(): void {
+    this.painting = false;
+    const drag = this.drag;
+    this.drag = undefined;
+    if (!drag?.moved) return;
+    if (drag.ok) this.change({ ...this.draft!, items: this.draft!.items.map((it, i) => (i === drag.i ? drag.at : it)) }, drag.i);
+    else this.say('No room there: it would stand on other furniture or in the doorway.');
+  }
+
+  /** The tile grid, blocked tiles and those out of reach, workstation spots, the selection and what the pointer would do. */
+  draw(p: Pix): void {
+    const items = this.draft!.items;
+    const { solid, reach, stations } = this.facts;
+    for (let r = FLOOR_TOP; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (solid[r * COLS + c]) p.rect(c * TILE, r * TILE, TILE, TILE, 'rgba(255, 90, 90, 0.2)');
+        else if (!reach[r * COLS + c]) p.rect(c * TILE, r * TILE, TILE, TILE, 'rgba(10, 8, 24, 0.45)');
+      }
+    }
+    for (let x = TILE; x < W; x += TILE) p.v(x, FLOOR_TOP * TILE, H - FLOOR_TOP * TILE, 'rgba(255, 255, 255, 0.15)');
+    for (let y = (FLOOR_TOP + 1) * TILE; y < H; y += TILE) p.h(0, y, W, 'rgba(255, 255, 255, 0.15)');
+    // where Pokémon stand to work: green in reach of the door, red out of it
+    for (const s of stations) p.rect(s.x - 1, s.y - 1, 3, 3, onTile(reach, s.x, s.y) ? C.g4 : C.r3);
+    if (this.selected !== undefined && !this.drag?.moved) this.outline(p, items[this.selected]!, C.y3, true);
+    const [x, y] = this.pointer ?? [-1, -1];
+    const tool = this.tool;
+    let ghost: { at: Placed; ok: boolean; n: number } | undefined;
+    if (this.drag?.moved) ghost = { ...this.drag, n: nth(items, this.drag.i) };
+    else if (tool && 'kind' in tool && onFloor(x, y)) {
+      const at = this.placed(tool.kind, x, y);
+      ghost = { at, ok: fits([...items, at], items.length), n: items.filter((it) => it.kind === tool.kind).length };
+    }
+    if (ghost) {
+      p.ctx.globalAlpha = 0.75;
+      drawItem(p, ghost.at, ghost.n);
+      p.ctx.globalAlpha = 1;
+      this.outline(p, ghost.at, ghost.ok ? C.g4 : C.r3, false);
+    }
+    if (tool && 'material' in tool && onFloor(x, y)) {
+      p.ctx.strokeStyle = C.y3;
+      p.ctx.strokeRect(Math.floor(x / TILE) * TILE + 0.5, Math.floor(y / TILE) * TILE + 0.5, TILE - 1, TILE - 1);
+    }
+  }
+
+  private outline(p: Pix, item: Placed, color: string, named: boolean): void {
+    const b = boxOf(item);
+    p.ctx.strokeStyle = color;
+    p.ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+    if (!named) return;
+    const tag = label(KINDS[item.kind].name, C.y4);
+    p.ctx.drawImage(tag, Math.max(2, Math.min(W - tag.width - 2, Math.round(b.x + b.w / 2 - tag.width / 2))), b.y < 14 ? b.y + b.h + 2 : b.y - tag.height - 1);
+  }
+
+  private paletteButton(key: string, title: string, canvas: HTMLCanvasElement, tool: Tool): HTMLButtonElement {
+    const b = button('', title, () => {
+      this.tool = keyOf(this.tool) === key ? undefined : tool;
+      if (this.tool) this.selected = undefined;
+      this.refresh();
+    });
+    b.setAttribute('aria-label', title);
+    b.setAttribute('aria-pressed', 'false');
+    b.append(canvas);
+    this.tools.set(key, b);
+    return b;
+  }
+
+  /** A new piece of a kind centered on a world position, kept in the room. */
+  private placed(kind: KindId, x: number, y: number): Placed {
+    const { box } = KINDS[kind];
+    return clampItem({ kind, x: snap(x - box.x - box.w / 2), y: snap(y - box.y - box.h / 2) });
+  }
+
+  /** The smallest piece under a world position: a lamp before the rug it stands on. */
+  private itemAt(x: number, y: number): number | undefined {
+    let best: number | undefined;
+    let area = Infinity;
+    this.draft!.items.forEach((item, i) => {
+      const b = boxOf(item);
+      if (x < b.x || y < b.y || x >= b.x + b.w || y >= b.y + b.h || b.w * b.h >= area) return;
+      [best, area] = [i, b.w * b.h];
+    });
+    return best;
+  }
+
+  /** Paints the picked material on the tiles along a stroke of the pointer. */
+  private paint(x0: number, y0: number, x1: number, y1: number): void {
+    const tool = this.tool;
+    if (!tool || !('material' in tool)) return;
+    const rows = this.draft!.floor.map((row) => row.split(''));
+    const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4);
+    for (let i = 0; i <= steps; i++) {
+      const c = Math.floor((x0 + ((x1 - x0) * i) / Math.max(1, steps)) / TILE);
+      const r = Math.floor((y0 + ((y1 - y0) * i) / Math.max(1, steps)) / TILE) - FLOOR_TOP;
+      if (c >= 0 && c < COLS && r >= 0 && r < ROWS - FLOOR_TOP) rows[r]![c] = tool.material;
+    }
+    const floor = rows.map((row) => row.join(''));
+    if (floor.some((row, r) => row !== this.draft!.floor[r])) this.change({ ...this.draft!, floor });
+  }
+
+  private turn(): void {
+    const i = this.selected;
+    if (i === undefined || !this.draft) return;
+    const { flip, ...item } = this.draft.items[i]!;
+    const at = clampItem(flip ? item : { ...item, flip: true });
+    const items = this.draft.items.map((it, j) => (j === i ? at : it));
+    if (fits(items, i)) this.change({ ...this.draft, items }, i);
+    else this.say('No room to turn it around here.');
+  }
+
+  private drop(): void {
+    const i = this.selected;
+    if (i === undefined || !this.draft) return;
+    this.change({ ...this.draft, items: this.draft.items.filter((_, j) => j !== i) });
+  }
+
+  private key(e: KeyboardEvent): void {
+    if (!this.draft || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
+    if (e.key === 'f' || e.key === 'F') this.turn();
+    else if (e.key === 'Delete' || e.key === 'Backspace') this.drop();
+    else return;
+    e.preventDefault();
+  }
+
+  /** Shows a draft in the lab, with an item to select in it. */
+  private change(next: Layout, selected?: number): void {
+    this.draft = next;
+    this.facts = survey(next);
+    this.selected = selected;
+    this.lab.show(next);
+    this.refresh();
+  }
+
+  private finish(): void {
+    const draft = this.draft;
+    if (!draft) return;
+    if (this.facts.missing.length) return this.say('Give every activity a workstation in reach of the door first.');
+    this.saved = draft;
+    this.onSave?.(JSON.stringify(draft) === JSON.stringify(DEFAULT_LAYOUT) ? undefined : draft);
+    this.close();
+  }
+
+  private close(): void {
+    this.draft = undefined;
+    this.drag = undefined;
+    this.tool = undefined;
+    this.painting = false;
+    this.el.hidden = true;
+    this.lab.edit = undefined;
+    this.lab.canvas.style.cursor = '';
+    this.lab.show(this.saved);
+  }
+
+  private say(text: string): void {
+    this.note = { text, until: performance.now() + 2500 };
+    this.refresh();
+    setTimeout(() => this.refresh(), 2600);
+  }
+
+  private refresh(): void {
+    const key = keyOf(this.tool);
+    for (const [k, b] of this.tools) b.setAttribute('aria-pressed', String(k === key));
+    this.flip.disabled = this.remove.disabled = this.selected === undefined;
+    const { missing } = this.facts;
+    this.done.disabled = missing.length > 0;
+    const note = this.note && performance.now() < this.note.until ? this.note.text : undefined;
+    const gap = missing.length ? `No workstation in reach of the door for: ${missing.map((a) => ACTIVITY_LABEL[a]).join(', ')}.` : undefined;
+    this.status.textContent = note ?? gap ?? 'Every activity has a workstation in reach.';
+    this.status.classList.toggle('warn', Boolean(note ?? gap));
+    if (this.draft) this.lab.canvas.style.cursor = this.tool ? 'crosshair' : '';
+  }
+}

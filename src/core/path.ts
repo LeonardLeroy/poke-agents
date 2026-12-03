@@ -34,6 +34,26 @@ export function nearestFree(g: Grid, c: number, r: number): Tile | undefined {
   return undefined;
 }
 
+/**
+ * Tiles findPath can reach from a free tile, set to 1 at `row * cols + col`. A diagonal step needs both
+ * straight steps free, so straight steps alone reach the same tiles.
+ */
+export function reachable(g: Grid, [c, r]: Tile): Uint8Array {
+  const seen = new Uint8Array(g.cols * g.rows);
+  const queue: Tile[] = [];
+  const visit = (x: number, y: number) => {
+    if (!free(g, x, y) || seen[y * g.cols + x]) return;
+    seen[y * g.cols + x] = 1;
+    queue.push([x, y]);
+  };
+  visit(c, r);
+  for (let i = 0; i < queue.length; i++) {
+    const [x, y] = queue[i]!;
+    for (const [dx, dy] of STEPS.slice(0, 4)) visit(x + dx, y + dy);
+  }
+  return seen;
+}
+
 /** Tiles from `from` (excluded) to `to` (included), or undefined when unreachable. */
 export function findPath(g: Grid, from: Tile, to: Tile): Tile[] | undefined {
   const n = g.cols * g.rows;

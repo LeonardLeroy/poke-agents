@@ -1,5 +1,6 @@
 /** Types shared by the extension host and the webview. */
 import type { SpriteInfo } from '../core/animdata.ts';
+import type { Layout } from '../core/layout.ts';
 import type { Dex, Sighting } from '../core/pokedex.ts';
 import type { SpeciesMode } from '../core/species.ts';
 
@@ -147,7 +148,9 @@ export type HostMessage =
   | { type: 'agents'; agents: AgentView[]; now: number }
   | { type: 'config'; config: ViewConfig }
   | { type: 'dex'; dex: Dex }
-  | SpriteMessage;
+  | SpriteMessage
+  /** The saved lab layout; none is the default one. */
+  | { type: 'layout'; layout?: Layout };
 
 export type ViewMessage =
   | { type: 'ready' }
@@ -160,4 +163,10 @@ export type ViewMessage =
   /** Asks the host for a nickname, then saves it. */
   | { type: 'rename'; id: string; title: string }
   /** A Pokémon shown for an agent, for the Pokédex. */
-  | ({ type: 'seen' } & Sighting);
+  | ({ type: 'seen' } & Sighting)
+  /** Saves the lab layout; none goes back to the default one. */
+  | { type: 'layout'; layout?: Layout }
+  /** Asks where to write the layout as JSON. */
+  | { type: 'exportLayout'; layout: Layout }
+  /** Asks for a JSON file, then saves the layout in it when it is usable. */
+  | { type: 'importLayout' };

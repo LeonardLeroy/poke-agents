@@ -1,37 +1,42 @@
-/** The lab layout: background, furniture, workstations with their slots, and lighting. */
+/** The lab built from a layout: background, furniture, workstations with their slots, and lighting. */
+import {
+  boxOf,
+  COLS,
+  DEFAULT_LAYOUT,
+  DOOR,
+  FLOOR_TOP,
+  H,
+  KINDS,
+  type KindId,
+  type Layout,
+  type Light,
+  lightsOf,
+  type Material,
+  mirrorOf,
+  onTile,
+  type Placed,
+  type Rect,
+  ROWS,
+  type Slot,
+  slotsOf,
+  survey,
+  TILE,
+  W,
+  WARM,
+  WHITEBOARD,
+} from '../core/layout.ts';
 import type { Weather } from '../core/weather.ts';
 import type { Activity } from '../shared/protocol.ts';
 import * as art from './art.ts';
 import { BAYER, C, type Pix } from './pix.ts';
 
-export const TILE = 16;
-export const COLS = 30;
-export const ROWS = 17;
-export const W = COLS * TILE;
-export const H = ROWS * TILE;
-/** The wooden library side ends here, the tiled lab side starts. */
+export { COLS, DIR, type Dir, H, type Light, ROWS, type Slot, TILE, W } from '../core/layout.ts';
+
+/** The textures of the wooden library side end here, those of the tiled lab side start. */
 const WOOD_END = 160;
+const FLOOR_Y = FLOOR_TOP * TILE;
 const WINDOWS = [112, 260] as const;
 const CLOCK = [158, 11] as const;
-
-/** Facing directions, in the row order of the sprite sheets. */
-export const DIR = { down: 0, downRight: 1, right: 2, upRight: 3, up: 4, upLeft: 5, left: 6, downLeft: 7 } as const;
-export type Dir = (typeof DIR)[keyof typeof DIR];
-
-export interface Slot {
-  x: number;
-  y: number;
-  face: Dir;
-}
-
-export interface Light {
-  x: number;
-  y: number;
-  r: number;
-  /** `r, g, b` channels. */
-  rgb: string;
-  a: number;
-}
 
 export interface Piece {
   name?: string;
@@ -44,242 +49,234 @@ export interface Piece {
   /** Drawn with the wall or the floor instead of being depth sorted. */
   layer?: 'wall' | 'floor';
   shadow?: 'box' | 'round';
-  /** Blocked tiles, inclusive: [col0, row0, col1, row1]. */
-  solid?: readonly [number, number, number, number];
+  /** Drawn mirrored left to right around `mirror / 2`. */
+  mirror?: number;
   slots: Slot[];
   lights?: Light[];
   animate?(p: Pix, t: number, busy: boolean): void;
 }
 
-const up = (x: number, y: number): Slot => ({ x, y, face: DIR.up });
-const cols = (x: number, w: number) => [x >> 4, (x + w - 1) >> 4] as const;
-const WARM = '255, 206, 140';
-const SCREEN = '90, 255, 210';
+/** A sprite of a kind of furniture, from the item origin. */
+interface Part {
+  sprite: HTMLCanvasElement;
+  x: number;
+  y: number;
+  shadow?: 'round';
+}
 
-function furniture(): Piece[] {
-  const list: Piece[] = [];
-  [8, 40, 72].forEach((x, i) => {
-    const [c0, c1] = cols(x, 32);
-    list.push({ name: 'Library', activity: 'reading', sprite: art.bookshelf(11 + i * 7), x, y: 4, w: 32, h: 44, solid: [c0, 2, c1, 2], slots: [up(x + 16, 58)] });
-  });
-  list.push({
-    name: 'Reading table',
-    activity: 'reading',
-    sprite: art.readingTable(),
-    x: 40,
-    y: 88,
-    w: 32,
-    h: 24,
-    shadow: 'round',
-    solid: [2, 6, 4, 6],
-    slots: [{ x: 24, y: 104, face: DIR.right }, { x: 88, y: 104, face: DIR.left }, up(56, 122)],
-    lights: [{ x: 65, y: 96, r: 34, rgb: WARM, a: 0.5 }],
-  });
-  list.push({ sprite: art.plant(3), x: 140, y: 16, w: 20, h: 32, shadow: 'round', solid: [8, 2, 9, 2], slots: [] });
-  list.push({
-    name: 'Whiteboard',
-    activity: 'planning',
-    layer: 'wall',
-    x: 200,
-    y: 4,
-    w: 48,
-    h: 28,
-    slots: [up(214, 46), up(234, 46)],
-    animate(p, t, busy) {
-      if (!busy) return;
-      // a marker stroke growing across the board, then a fresh line
-      const k = Math.floor(t / 90) % 32;
-      const row = Math.floor(t / 2880) % 2;
-      p.h(205, 23 + row * 2, Math.min(k, 21), C.b2);
-      if (k < 21) p.px(205 + k, 22 + row * 2, C.r3);
+/** How a kind of furniture is drawn; `n` numbers the items of a kind in the layout, for seeded art. */
+interface Art {
+  /** Sprites drawn with the actors, the first one the piece itself; the others (a desk chair) only hide who sits. */
+  parts?(n: number): Part[];
+  /** Where a flat piece is named and hovered, when not its whole box. */
+  rect?: Rect;
+  /** Painted on the floor. */
+  decal?(p: Pix, x: number, y: number): void;
+  animate?(p: Pix, x: number, y: number, n: number, t: number, busy: boolean): void;
+}
+
+const sprites = new Map<string, HTMLCanvasElement>();
+/** Sprites are drawn once and kept across layouts. */
+const once = (key: string, make: () => HTMLCanvasElement) => sprites.get(key) ?? sprites.set(key, make()).get(key)!;
+const part = (sprite: HTMLCanvasElement, x = 0, y = 0, shadow?: 'round'): Part => ({ sprite, x, y, shadow });
+const SEATS = [[C.b2, C.b1, C.b3], [C.r2, C.r1, C.r3], [C.g3, C.g2, C.g4]] as const;
+const PLANTS = [3, 21, 8];
+
+const ART: Record<KindId, Art> = {
+  bookshelf: { parts: (n) => [part(once(`bookshelf${n}`, () => art.bookshelf(11 + n * 7)))] },
+  'reading-table': { parts: () => [part(once('reading-table', art.readingTable), 0, 0, 'round')] },
+  desk: {
+    parts(n) {
+      const seat = (40 + n) % 3;
+      const [base, dark, light] = SEATS[seat]!;
+      return [part(once(`desk${n}`, () => art.desk(40 + n))), part(once(`chair${seat}`, () => art.chair(base, dark, light)), 9, 30, 'round')];
     },
-  });
-  list.push({ name: 'Door', layer: 'wall', x: 168, y: 4, w: 24, h: 28, slots: [{ x: 180, y: 40, face: DIR.down }] });
-  const rack = art.rack();
-  [300, 332, 364].forEach((x, i) => {
-    const [c0, c1] = cols(x, 24);
-    list.push({
-      name: 'Server rack',
-      activity: 'running',
-      sprite: rack,
-      x,
-      y: 4,
-      w: 24,
-      h: 44,
-      solid: [c0, 2, c1, 2],
-      slots: [up(x + 12, 58)],
-      lights: [{ x: x + 12, y: 26, r: 22, rgb: '80, 255, 170', a: 0.22 }],
-      animate: (p, t, busy) => art.rackLights(p, x, 4, i + 1, t, busy),
-    });
-  });
-  list.push({
-    name: 'Coffee corner',
-    sprite: art.coffeeCorner(),
-    x: 428,
-    y: 12,
-    w: 32,
-    h: 36,
-    solid: [26, 2, 28, 2],
-    slots: [],
-    lights: [{ x: 445, y: 18, r: 10, rgb: '255, 110, 90', a: 0.35 }],
-    animate: (p, t) => art.steam(p, 437, 12, t),
-  });
-  list.push({ name: 'Water cooler', sprite: art.waterCooler(), x: 461, y: 16, w: 14, h: 32, solid: [28, 2, 29, 2], slots: [], animate: (p, t) => art.bubbles(p, 461, 16, t) });
-  const seats = [art.chair(C.b2, C.b1, C.b3), art.chair(C.r2, C.r1, C.r3), art.chair(C.g3, C.g2, C.g4)];
-  let seed = 40;
-  for (const y of [70, 134]) {
-    for (const x of [176, 224, 272]) {
-      const s = seed++;
-      const [c0, c1] = cols(x, 32);
-      const row = (y + 25) >> 4;
-      list.push({
-        name: 'Desk',
-        activity: 'writing',
-        sprite: art.desk(s),
-        x,
-        y,
-        w: 32,
-        h: 26,
-        solid: [c0, row, c1, row],
-        slots: [up(x + 16, y + 38)],
-        lights: [{ x: x + 16, y: y + 9, r: 20, rgb: SCREEN, a: 0.3 }],
-        animate: (p, t, busy) => art.deskScreen(p, x, y, s, t, busy),
-      });
-      list.push({ sprite: seats[s % 3], x: x + 9, y: y + 30, w: 14, h: 13, shadow: 'round', slots: [] });
-    }
-    list.push({ sprite: art.bin(), x: 308, y: y + 14, w: 10, h: 12, shadow: 'round', slots: [] });
-  }
-  list.push({
-    name: 'Map table',
-    activity: 'searching',
-    sprite: art.mapTable(9),
-    x: 336,
-    y: 114,
-    w: 48,
-    h: 30,
-    solid: [21, 7, 23, 8],
-    slots: [{ x: 326, y: 132, face: DIR.right }, { x: 394, y: 132, face: DIR.left }, up(360, 154), { x: 360, y: 104, face: DIR.down }],
-    animate(p, t, busy) {
+    animate: (p, x, y, n, t, busy) => art.deskScreen(p, x, y, 40 + n, t, busy),
+  },
+  'server-rack': { parts: () => [part(once('rack', art.rack))], animate: (p, x, y, n, t, busy) => art.rackLights(p, x, y, n + 1, t, busy) },
+  'map-table': {
+    parts: (n) => [part(once(`map-table${n}`, () => art.mapTable(9 + n)))],
+    animate(p, x, y, _n, t, busy) {
       if (!busy) return;
       // a ping spreading from the marked spot
       const k = (t / 700) % 1;
       const r = 1 + Math.floor(k * 5);
-      for (const [dx, dy] of [[-r, 0], [r, 0], [0, -r], [0, r]] as const) p.px(370 + dx, 124 + dy, k < 0.6 ? C.y4 : C.y2);
+      for (const [dx, dy] of [[-r, 0], [r, 0], [0, -r], [0, r]] as const) p.px(x + 34 + dx, y + 10 + dy, k < 0.6 ? C.y4 : C.y2);
     },
-  });
-  list.push({
-    name: 'Radio station',
-    activity: 'browsing',
-    sprite: art.radio(),
-    x: 420,
-    y: 88,
-    w: 32,
-    h: 40,
-    solid: [26, 7, 28, 7],
-    slots: [up(428, 138), up(446, 138)],
-    lights: [{ x: 441, y: 104, r: 14, rgb: SCREEN, a: 0.3 }],
-    animate: (p, t, busy) => art.radioLights(p, 420, 88, t, busy),
-  });
-  list.push({
-    name: 'Workbench',
-    activity: 'tooling',
-    sprite: art.workbench(4),
-    x: 392,
-    y: 180,
-    w: 48,
-    h: 28,
-    solid: [24, 12, 27, 12],
-    slots: [up(404, 218), up(428, 218)],
-    animate(p, t, busy) {
+  },
+  radio: { parts: () => [part(once('radio', art.radio))], animate: (p, x, y, _n, t, busy) => art.radioLights(p, x, y, t, busy) },
+  workbench: {
+    parts: (n) => [part(once(`workbench${n}`, () => art.workbench(4 + n)))],
+    animate(p, x, y, _n, t, busy) {
       if (!busy) return;
       // sparks flying off the vise
       const frame = Math.floor(t / 80);
       for (let i = 0; i < 4; i++) {
         const h = (frame * 7 + i * 13) % 17;
-        p.px(394 + (h % 9), 181 - (h % 5) - (i % 2), i % 2 ? C.y4 : C.y3);
+        p.px(x + 2 + (h % 9), y + 1 - (h % 5) - (i % 2), i % 2 ? C.y4 : C.y3);
       }
     },
-  });
-  list.push({
-    name: 'Help desk',
-    activity: 'waiting',
-    sprite: art.counter(),
-    x: 216,
-    y: 208,
-    w: 48,
-    h: 24,
-    solid: [13, 14, 16, 14],
-    slots: [up(228, 244), up(240, 244), up(252, 244)],
-    animate(p, t, busy) {
+  },
+  'help-desk': {
+    parts: () => [part(once('counter', art.counter))],
+    animate(p, x, y, _n, t, busy) {
       if (!busy || Math.floor(t / 250) % 4 > 1) return;
       // the service bell rings
-      p.px(235, 211, C.y4);
-      p.px(234, 209, C.y4);
-      p.px(245, 211, C.y4);
-      p.px(246, 209, C.y4);
-      p.px(240, 207, C.y4);
+      for (const [dx, dy] of [[19, 3], [18, 1], [29, 3], [30, 1], [24, -1]] as const) p.px(x + dx, y + dy, C.y4);
     },
+  },
+  meditation: {
+    parts: () => [part(once('bonsai-table', art.bonsaiTable), 0, 0, 'round')],
+    decal(p, x, y) {
+      // the tatami and the cushions on it
+      art.tatami(p, x - 29, y + 6);
+      art.cushion(p, x - 23, y + 14, C.p2, C.p1, C.p3);
+      art.cushion(p, x + 25, y + 14, C.p2, C.p1, C.p3);
+    },
+    animate: (p, x, y, _n, t, busy) => art.steam(p, x + 18, y + 3, t, busy ? 10 : 5),
+  },
+  teleporter: {
+    rect: { x: 0, y: 0, w: 31, h: 23 },
+    decal: (p, x, y) => art.padBase(p, x + 15, y + 11),
+    animate: (p, x, y, _n, t, busy) => art.padGlow(p, x + 15, y + 11, t, busy ? (t / 700) % 1 : 0),
+  },
+  cushions: {
+    decal(p, x, y) {
+      art.cushion(p, x, y, C.r3, C.r2, C.r4);
+      art.cushion(p, x + 32, y + 18, C.b3, C.b2, C.b4);
+      art.cushion(p, x + 64, y, C.y3, C.y2, C.y4);
+    },
+  },
+  lounge: { decal: (p, x, y) => art.rug(p, x, y, 104, 72) },
+  plant: { parts: (n) => [part(once(`plant${n}`, () => art.plant(PLANTS[n] ?? 30 + n)), 0, 0, 'round')] },
+  'floor-lamp': { parts: () => [part(once('floor-lamp', art.floorLamp), 0, 0, 'round')] },
+  'coffee-corner': { parts: () => [part(once('coffee-corner', art.coffeeCorner))], animate: (p, x, y, _n, t) => art.steam(p, x + 9, y, t) },
+  'water-cooler': { parts: () => [part(once('water-cooler', art.waterCooler))], animate: (p, x, y, _n, t) => art.bubbles(p, x, y, t) },
+  bin: { parts: () => [part(once('bin', art.bin), 0, 0, 'round')] },
+  'desk-mat': { decal: (p, x, y) => art.deskMat(p, x, y, 144, 124) },
+};
+
+/** Runs `draw` mirrored left to right around `mirror / 2`, when set. */
+function mirrored(ctx: CanvasRenderingContext2D, mirror: number | undefined, draw: () => void): void {
+  if (mirror === undefined) return draw();
+  ctx.save();
+  ctx.translate(mirror, 0);
+  ctx.scale(-1, 1);
+  draw();
+  ctx.restore();
+}
+
+/** Each item's number among the items of its kind. */
+function numbers(items: readonly Placed[]): number[] {
+  const seen = new Map<KindId, number>();
+  return items.map((item) => {
+    const n = seen.get(item.kind) ?? 0;
+    seen.set(item.kind, n + 1);
+    return n;
   });
-  list.push({
-    name: 'Meditation corner',
-    activity: 'thinking',
-    sprite: art.bonsaiTable(),
-    x: 310,
-    y: 226,
-    w: 20,
-    h: 20,
-    shadow: 'round',
-    solid: [19, 15, 20, 15],
-    // the cushions on the tatami, painted with the background
-    slots: [{ x: 296, y: 248, face: DIR.down }, { x: 344, y: 248, face: DIR.down }],
-    lights: [{ x: 328, y: 230, r: 14, rgb: WARM, a: 0.45 }],
-    animate: (p, t, busy) => art.steam(p, 328, 229, t, busy ? 10 : 5),
+}
+
+/** The whiteboard and the door, on the wall whatever the layout. */
+function wallPieces(): Piece[] {
+  return [
+    {
+      name: 'Whiteboard',
+      activity: 'planning',
+      layer: 'wall',
+      x: 200,
+      y: 4,
+      w: 48,
+      h: 28,
+      slots: [...WHITEBOARD],
+      animate(p, t, busy) {
+        if (!busy) return;
+        // a marker stroke growing across the board, then a fresh line
+        const k = Math.floor(t / 90) % 32;
+        const row = Math.floor(t / 2880) % 2;
+        p.h(205, 23 + row * 2, Math.min(k, 21), C.b2);
+        if (k < 21) p.px(205 + k, 22 + row * 2, C.r3);
+      },
+    },
+    { name: 'Door', layer: 'wall', x: 168, y: 4, w: 24, h: 28, slots: [DOOR] },
+  ];
+}
+
+function furniture(layout: Layout): Piece[] {
+  const list = wallPieces();
+  const ns = numbers(layout.items);
+  layout.items.forEach((item, i) => {
+    const kind = KINDS[item.kind];
+    const { parts, rect, animate } = ART[item.kind];
+    const n = ns[i]!;
+    const mirror = mirrorOf(item);
+    const place = ({ x, y, w, h }: Rect) => ({ x: mirror === undefined ? item.x + x : mirror - item.x - x - w, y: item.y + y, w, h });
+    const sized = ({ sprite, x, y }: Part): Rect => ({ x, y, w: sprite.width, h: sprite.height });
+    const [main, ...rest] = parts?.(n) ?? [];
+    list.push({
+      ...(main ? { sprite: main.sprite, shadow: main.shadow, ...place(sized(main)) } : { layer: 'floor' as const, ...place(rect ?? kind.box) }),
+      name: kind.deco ? undefined : kind.name,
+      activity: kind.activity,
+      mirror,
+      slots: slotsOf(item),
+      lights: lightsOf(item),
+      animate: animate && ((p, t, busy) => animate(p, item.x, item.y, n, t, busy)),
+    });
+    for (const extra of rest) list.push({ sprite: extra.sprite, shadow: extra.shadow, mirror, slots: [], ...place(sized(extra)) });
   });
-  list.push({
-    name: 'Teleporter',
-    activity: 'delegating',
-    layer: 'floor',
-    x: 305,
-    y: 189,
-    w: 31,
-    h: 23,
-    slots: [{ x: 296, y: 202, face: DIR.right }, { x: 344, y: 202, face: DIR.left }],
-    lights: [{ x: 320, y: 200, r: 30, rgb: '90, 230, 255', a: 0.4 }],
-    animate: (p, t, busy) => art.padGlow(p, 320, 200, t, busy ? (t / 700) % 1 : 0),
-  });
-  list.push({
-    name: 'Cushions',
-    activity: 'sleeping',
-    layer: 'floor',
-    x: 20,
-    y: 196,
-    w: 82,
-    h: 30,
-    slots: [{ x: 29, y: 204, face: DIR.down }, { x: 61, y: 222, face: DIR.down }, { x: 93, y: 204, face: DIR.down }],
-  });
-  list.push({
-    name: 'Lounge',
-    activity: 'idle',
-    layer: 'floor',
-    x: 12,
-    y: 168,
-    w: 104,
-    h: 72,
-    slots: [{ x: 34, y: 184, face: DIR.downRight }, { x: 76, y: 186, face: DIR.down }, { x: 104, y: 228, face: DIR.left }, { x: 36, y: 232, face: DIR.right }],
-  });
-  list.push({ sprite: art.floorLamp(), x: 4, y: 122, w: 12, h: 38, shadow: 'round', solid: [0, 9, 0, 9], slots: [], lights: [{ x: 10, y: 136, r: 48, rgb: WARM, a: 0.55 }] });
-  list.push({ sprite: art.plant(21), x: 452, y: 236, w: 20, h: 32, shadow: 'round', solid: [28, 16, 29, 16], slots: [] });
-  list.push({ sprite: art.plant(8), x: 162, y: 236, w: 20, h: 32, shadow: 'round', solid: [10, 16, 11, 16], slots: [] });
   return list;
 }
 
-function background(pieces: readonly Piece[]): HTMLCanvasElement {
+/** Floor textures over the whole room, so the tiles of a material join seamlessly wherever they are. */
+const FLOORS: Record<Material, (p: Pix) => void> = {
+  w(p) {
+    art.woodFloor(p, 0, FLOOR_Y, WOOD_END, H - FLOOR_Y, 11);
+    art.woodFloor(p, WOOD_END, FLOOR_Y, W - WOOD_END, H - FLOOR_Y, 13);
+  },
+  l(p) {
+    art.labFloor(p, 0, FLOOR_Y, WOOD_END, H - FLOOR_Y, 5);
+    art.labFloor(p, WOOD_END, FLOOR_Y, W - WOOD_END, H - FLOOR_Y, 7);
+  },
+  m: (p) => art.matFloor(p, 0, FLOOR_Y, W, H - FLOOR_Y),
+  c: (p) => art.carpetFloor(p, 0, FLOOR_Y, W, H - FLOOR_Y),
+  t: (p) => art.tatamiFloor(p, 0, FLOOR_Y, W, H - FLOOR_Y, 63),
+};
+/** Mats, carpets and tatami cover whole tiles, with a rim along their edge. */
+const RIMS: Partial<Record<Material, readonly string[]>> = { m: art.MAT_RIM, c: art.CARPET_RIM, t: art.TATAMI_RIM };
+const textures = new Map<Material, HTMLCanvasElement>();
+const texture = (m: Material) => textures.get(m) ?? textures.set(m, art.sprite(W, H, FLOORS[m])).get(m)!;
+
+/** Each tile from the texture of its material, a metal strip where wood meets lab tiles, rims around coverings. */
+function paintFloor(p: Pix, floor: readonly string[]): void {
+  const at = (c: number, r: number) => (c < 0 || c >= COLS || r < FLOOR_TOP || r >= ROWS ? undefined : (floor[r - FLOOR_TOP]![c] as Material));
+  const tiles: [number, number, Material][] = [];
+  for (let r = FLOOR_TOP; r < ROWS; r++) for (let c = 0; c < COLS; c++) tiles.push([c, r, at(c, r)!]);
+  for (const [c, r, m] of tiles) p.ctx.drawImage(texture(m), c * TILE, r * TILE, TILE, TILE, c * TILE, r * TILE, TILE, TILE);
+  const hard = (a: Material, b?: Material) => (a === 'w' && b === 'l') || (a === 'l' && b === 'w');
+  for (const [c, r, m] of tiles) {
+    const [x, y] = [c * TILE, r * TILE];
+    if (hard(m, at(c - 1, r))) {
+      p.rect(x - 1, y, 2, TILE, C.m3);
+      p.v(x - 1, y, TILE, C.m4);
+    }
+    if (hard(m, at(c, r - 1))) {
+      p.rect(x, y - 1, TILE, 2, C.m3);
+      p.h(x, y - 1, TILE, C.m4);
+    }
+  }
+  for (const [c, r, m] of tiles) {
+    const colors = RIMS[m];
+    if (colors) art.rim(p, c * TILE, r * TILE, TILE, colors, (dx, dy) => (at(c + dx, r + dy) ?? m) !== m);
+  }
+}
+
+function background(layout: Layout, pieces: readonly Piece[]): HTMLCanvasElement {
   return art.sprite(W, H, (p) => {
-    art.woodFloor(p, 0, 32, WOOD_END, H - 32, 11);
-    art.labFloor(p, WOOD_END, 32, W - WOOD_END, H - 32, 7);
-    art.deskMat(p, 168, 62, 144, 124);
-    p.rect(WOOD_END - 1, 32, 2, H - 32, C.m3);
-    p.v(WOOD_END - 1, 32, H - 32, C.m4);
+    paintFloor(p, layout.floor);
+    // rugs and mats, the biggest first so smaller ones lie on top
+    const area = (item: Placed) => boxOf(item).w * boxOf(item).h;
+    const flat = layout.items.filter((item) => ART[item.kind].decal).sort((a, b) => area(b) - area(a));
+    for (const item of flat) mirrored(p.ctx, mirrorOf(item), () => ART[item.kind].decal!(p, item.x, item.y));
+    art.doorMat(p, 166, 33);
     art.wall(p, W);
     for (const x of WINDOWS) art.windowFrame(p, x, 4);
     art.clockFace(p, CLOCK[0], CLOCK[1]);
@@ -287,15 +284,6 @@ function background(pieces: readonly Piece[]): HTMLCanvasElement {
     art.whiteboard(p, 200, 4, 5);
     art.badgeCase(p, 398, 8);
     for (const x of [300, 332, 364]) art.cables(p, x);
-    art.doorMat(p, 166, 33);
-    art.rug(p, 12, 168, 104, 72);
-    art.cushion(p, 20, 196, C.r3, C.r2, C.r4);
-    art.cushion(p, 52, 214, C.b3, C.b2, C.b4);
-    art.cushion(p, 84, 196, C.y3, C.y2, C.y4);
-    art.padBase(p, 320, 200);
-    art.tatami(p, 281, 232);
-    art.cushion(p, 287, 240, C.p2, C.p1, C.p3);
-    art.cushion(p, 335, 240, C.p2, C.p1, C.p3);
     // the wall casts a soft shadow on the floor
     p.rect(0, 32, W, 2, 'rgba(10, 8, 24, 0.3)');
     p.h(0, 34, W, 'rgba(10, 8, 24, 0.14)');
@@ -307,6 +295,22 @@ function background(pieces: readonly Piece[]): HTMLCanvasElement {
     }
     art.roomEdges(p, W, H);
   });
+}
+
+/** An item alone at its place, floor art then sprites, for the editor's palette and previews. */
+export function drawItem(p: Pix, item: Placed, n = 0): void {
+  const { parts, decal } = ART[item.kind];
+  mirrored(p.ctx, mirrorOf(item), () => {
+    decal?.(p, item.x, item.y);
+    for (const { sprite, x, y } of parts?.(n) ?? []) p.ctx.drawImage(sprite, item.x + x, item.y + y);
+  });
+}
+
+/** One tile of a floor material, rimmed all around when it is a covering. */
+export function drawMaterial(p: Pix, m: Material, x: number, y: number): void {
+  p.ctx.drawImage(texture(m), 4 * TILE, 4 * TILE, TILE, TILE, x, y, TILE, TILE);
+  const colors = RIMS[m];
+  if (colors) art.rim(p, x, y, TILE, colors, () => true);
 }
 
 /** 0 in daylight, 1 at night, in between at dawn and dusk. */
@@ -362,21 +366,29 @@ function poolOf({ r, rgb }: Light): HTMLCanvasElement {
 }
 
 export class Scene {
-  readonly pieces = furniture();
-  readonly background = background(this.pieces);
+  readonly layout: Layout;
+  readonly pieces: Piece[];
+  readonly background: HTMLCanvasElement;
   /** Blocked tiles, `row * COLS + col`. */
-  readonly solid = new Uint8Array(COLS * ROWS);
+  readonly solid: Uint8Array;
+  /** Tiles in reach of the door. */
+  private readonly reach: Uint8Array;
   /** Furniture drawn in depth order with the actors, by bottom edge. */
   readonly sorted: Piece[];
 
-  constructor() {
-    this.solid.fill(1, 0, COLS * 2);
-    for (const piece of this.pieces) {
-      if (!piece.solid) continue;
-      const [c0, r0, c1, r1] = piece.solid;
-      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) this.solid[r * COLS + c] = 1;
-    }
+  constructor(layout: Layout = DEFAULT_LAYOUT) {
+    this.layout = layout;
+    const { solid, reach } = survey(layout);
+    this.solid = solid;
+    this.reach = reach;
+    this.pieces = furniture(layout);
+    this.background = background(layout, this.pieces);
     this.sorted = this.pieces.filter((p) => !p.layer).sort((a, b) => a.y + a.h - (b.y + b.h));
+  }
+
+  /** Whether a Pokémon walks there from the door. */
+  inReach(x: number, y: number): boolean {
+    return onTile(this.reach, x, y);
   }
 
   /** Smallest named piece under a world position. */
@@ -398,12 +410,18 @@ export class Scene {
   }
 
   drawFloor(p: Pix, t: number, busy: ReadonlySet<Piece>): void {
-    for (const piece of this.pieces) if (piece.layer === 'floor') piece.animate?.(p, t, busy.has(piece));
+    for (const piece of this.pieces) {
+      const { animate } = piece;
+      if (piece.layer === 'floor' && animate) mirrored(p.ctx, piece.mirror, () => animate(p, t, busy.has(piece)));
+    }
   }
 
   drawPiece(p: Pix, piece: Piece, t: number, busy: boolean): void {
-    if (piece.sprite) p.ctx.drawImage(piece.sprite, piece.x, piece.y);
-    piece.animate?.(p, t, busy);
+    mirrored(p.ctx, piece.mirror, () => {
+      // drawn where the unflipped piece stands, the mirror takes it to its place
+      if (piece.sprite) p.ctx.drawImage(piece.sprite, piece.mirror === undefined ? piece.x : piece.mirror - piece.x - piece.w, piece.y);
+      piece.animate?.(p, t, busy);
+    });
   }
 
   /**
