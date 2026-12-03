@@ -4,7 +4,7 @@
  */
 
 /** File name of the hook script; its presence in a hook command marks the entries we own. */
-export const HOOK_SCRIPT = 'pokemon-agents-hook.cjs';
+export const HOOK_SCRIPT = 'poke-agents-hook.cjs';
 
 /**
  * Events we listen to. Tool events are left out on purpose: they fire on every tool call and the CLI waits

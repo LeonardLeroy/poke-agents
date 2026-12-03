@@ -14,7 +14,7 @@ export type Control =
   | { type: 'text' };
 
 export type Setting = Control & {
-  /** Name under `pokemonAgents.`. */
+  /** Name under `pokeAgents.`. */
   key: string;
   label: string;
   group: 'Sessions' | 'Pokémon' | 'Display';

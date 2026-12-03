@@ -4,7 +4,7 @@ import type { HostMessage, ViewMessage } from '../shared/protocol.ts';
 
 /** Hosts the pixel lab webview in the bottom panel. */
 export class LabViewProvider implements vscode.WebviewViewProvider {
-  static readonly id = 'pokemonAgents.lab';
+  static readonly id = 'pokeAgents.lab';
   private view?: vscode.WebviewView;
   private readonly extensionUri: vscode.Uri;
   private readonly onMessage: (message: ViewMessage) => void;

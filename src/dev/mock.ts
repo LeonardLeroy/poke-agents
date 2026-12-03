@@ -24,9 +24,9 @@ import { drawBubble, drawText, LINE_HEIGHT } from '../webview/font.ts';
 import { C, makeCanvas, Pix } from '../webview/pix.ts';
 
 const LOOP_MS = 100_000;
-const OVERRIDES_KEY = 'pokemon-agents.overrides';
-const DEX_KEY = 'pokemon-agents.dex';
-const LAYOUT_KEY = 'pokemon-agents.layout';
+const OVERRIDES_KEY = 'poke-agents.overrides';
+const DEX_KEY = 'poke-agents.dex';
+const LAYOUT_KEY = 'poke-agents.layout';
 const params = new URLSearchParams(location.search);
 const MAIN = 'dev-main';
 const DOCS = 'dev-docs';
@@ -282,7 +282,7 @@ function launch(species?: number, shiny?: boolean): void {
     settings.launchCommand = command;
     send({ type: 'settings', values: { ...settings } });
   }
-  const terminal = `Pokémon Agents: ${species ? `#${species}` : 'new agent'} (${++launched})`;
+  const terminal = `Poke Agents: ${species ? `#${species}` : 'new agent'} (${++launched})`;
   console.info('launch', { terminal, cwd: '/work/app', command, species, shiny });
   launches.add({ terminal, cwd: '/work/app', at: Date.now(), species, shiny });
   const id = `dev-launch-${Date.now()}`;

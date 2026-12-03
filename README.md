@@ -1,4 +1,4 @@
-# Pokémon Agents
+# Poke Agents
 
 Watch your coding agents work as animated Pokémon in a pixel-art lab, right inside VS Code.
 
@@ -56,7 +56,7 @@ touch and when they wait for you.
 
 ## Using the lab
 
-Open the **Pokémon Agents** panel (command `Pokémon Agents: Show Lab`). Sessions found in
+Open the **Poke Agents** panel (command `Poke Agents: Show Lab`). Sessions found in
 the open workspace appear on their own.
 
 | Action | How |
@@ -85,7 +85,7 @@ The species picker searches English and French names and Pokédex numbers, filte
 generation and type, and previews the walk cycle before you apply it.
 
 The `+` button opens a terminal in the first workspace folder and types the command of
-`pokemonAgents.launchCommand` in it; the first time, it asks for that command and saves it
+`pokeAgents.launchCommand` in it; the first time, it asks for that command and saves it
 in your user settings. The first session that starts in that folder within a few minutes
 gets the Pokémon you picked, and double-clicking it brings its terminal back.
 
@@ -103,25 +103,25 @@ without letting the lab change it. Edit it in the settings editor.
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `pokemonAgents.scope` | `workspace` | Sessions of the open workspace, or every session on this machine |
-| `pokemonAgents.sessionRoots` | `[]` | Extra transcript folders, laid out as `<root>/<project>/<session>.jsonl` |
-| `pokemonAgents.activeMinutes` | `20` | Hide sessions idle for longer |
-| `pokemonAgents.launchCommand` | `""` | Command the `+` button runs in a new terminal to start an agent; user settings only |
-| `pokemonAgents.spawnEffect` | `split` | `split`, `ball` or `none` |
-| `pokemonAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |
-| `pokemonAgents.speciesByAgentType` | `{}` | For example `{ "orchestrator": "Pikachu", "Explore": "Abra", "Plan": 65 }` |
-| `pokemonAgents.generations` | `[]` | Generations (1 to 4) the automatic picks come from, for example `[1]`; every one when empty |
-| `pokemonAgents.types` | `[]` | Types the automatic picks come from, for example `["fire", "dragon"]` for fire or dragon Pokémon; every one when empty |
-| `pokemonAgents.shinyRate` | `32` | One agent in this many is shiny, `0` for never |
-| `pokemonAgents.evolution` | `true` | Levels and evolution; when off, orchestrators appear fully evolved |
-| `pokemonAgents.showNames` | `true` | Orchestrator names under their Pokémon |
-| `pokemonAgents.showBubbles` | `true` | Activity bubbles |
-| `pokemonAgents.showTeamLinks` | `true` | Links between an agent and its sub-agents on hover or selection |
-| `pokemonAgents.sound` | `false` | Short original chiptune sound effects (also the ♪ button of the lab) |
-| `pokemonAgents.reducedMotion` | `false` | No spawn effects, sparks, wandering or bobbing (the system preference is followed too) |
-| `pokemonAgents.timeOfDay` | `clock` | `clock`, `day` or `night` |
-| `pokemonAgents.weather` | `true` | Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches |
-| `pokemonAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
+| `pokeAgents.scope` | `workspace` | Sessions of the open workspace, or every session on this machine |
+| `pokeAgents.sessionRoots` | `[]` | Extra transcript folders, laid out as `<root>/<project>/<session>.jsonl` |
+| `pokeAgents.activeMinutes` | `20` | Hide sessions idle for longer |
+| `pokeAgents.launchCommand` | `""` | Command the `+` button runs in a new terminal to start an agent; user settings only |
+| `pokeAgents.spawnEffect` | `split` | `split`, `ball` or `none` |
+| `pokeAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |
+| `pokeAgents.speciesByAgentType` | `{}` | For example `{ "orchestrator": "Pikachu", "Explore": "Abra", "Plan": 65 }` |
+| `pokeAgents.generations` | `[]` | Generations (1 to 4) the automatic picks come from, for example `[1]`; every one when empty |
+| `pokeAgents.types` | `[]` | Types the automatic picks come from, for example `["fire", "dragon"]` for fire or dragon Pokémon; every one when empty |
+| `pokeAgents.shinyRate` | `32` | One agent in this many is shiny, `0` for never |
+| `pokeAgents.evolution` | `true` | Levels and evolution; when off, orchestrators appear fully evolved |
+| `pokeAgents.showNames` | `true` | Orchestrator names under their Pokémon |
+| `pokeAgents.showBubbles` | `true` | Activity bubbles |
+| `pokeAgents.showTeamLinks` | `true` | Links between an agent and its sub-agents on hover or selection |
+| `pokeAgents.sound` | `false` | Short original chiptune sound effects (also the ♪ button of the lab) |
+| `pokeAgents.reducedMotion` | `false` | No spawn effects, sparks, wandering or bobbing (the system preference is followed too) |
+| `pokeAgents.timeOfDay` | `clock` | `clock`, `day` or `night` |
+| `pokeAgents.weather` | `true` | Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches |
+| `pokeAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
 
 Commands: `Show Lab`, `Clear Sprite Cache`, `Reset Customizations`, `Reset Pokédex`, `Reset Lab Layout`,
 `Install Agent CLI Hooks`, `Remove Agent CLI Hooks`.
@@ -133,14 +133,14 @@ stalls for a few seconds *may* be a permission prompt (`Waiting?`), and a turn w
 is called idle after a long silence. If your agent CLI supports command hooks in its `settings.json`,
 the lab can know these exactly.
 
-`Pokémon Agents: Install Agent CLI Hooks` asks before it changes anything. It:
+`Poke Agents: Install Agent CLI Hooks` asks before it changes anything. It:
 
 1. Finds the `settings.json` next to each detected `projects` folder (`~/.<agent>/settings.json`)
    and lets you pick one when there are several. A file that is not valid JSON, or whose `hooks`
    do not have the documented shape, is refused and left as it is.
 2. Shows a confirmation naming the file, the events and the folder written to.
 3. Copies the hook script into the extension's global storage
-   (`<global storage>/hooks/pokemon-agents-hook.cjs`), so updating the extension does not move it.
+   (`<global storage>/hooks/poke-agents-hook.cjs`), so updating the extension does not move it.
 4. Backs up the file as `settings.json.bak-<time>` next to it, then adds one hook entry per event
    (`Notification`, `Stop`, `SubagentStop`, `UserPromptSubmit`, `SessionEnd`) running
    `node "<script>" "<spool>"`. Every other key and hook is kept. The file is written through a
@@ -159,8 +159,8 @@ Spool files untouched for a day are deleted. Without hooks, everything works as 
 The events reach the lab through a folder rather than a local server: no port is opened, there is
 nothing to authenticate, and the hook never waits for the editor.
 
-To undo it, run `Pokémon Agents: Remove Agent CLI Hooks`. It removes only the entries running
-`pokemon-agents-hook.cjs` (and lists left empty by that), after another backup. You can also restore
+To undo it, run `Poke Agents: Remove Agent CLI Hooks`. It removes only the entries running
+`poke-agents-hook.cjs` (and lists left empty by that), after another backup. You can also restore
 a `settings.json.bak-<time>` copy by hand.
 
 ## Development

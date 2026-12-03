@@ -167,7 +167,7 @@ export type HostMessage =
   | SpriteMessage
   /** The saved lab layout; none is the default one. */
   | { type: 'layout'; layout?: Layout }
-  /** Current values of the settings the ⚙ panel shows, by key under `pokemonAgents.`. */
+  /** Current values of the settings the ⚙ panel shows, by key under `pokeAgents.`. */
   | { type: 'settings'; values: Record<string, unknown> };
 
 export type ViewMessage =

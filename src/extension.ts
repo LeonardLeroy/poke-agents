@@ -26,12 +26,12 @@ const roster = pokedex.species as Species[];
 
 /** The launch command from the user settings only: it runs in a shell, so a workspace must not set it. */
 const launchCommand = (): string => {
-  const value = vscode.workspace.getConfiguration('pokemonAgents').inspect<string>('launchCommand')?.globalValue;
+  const value = vscode.workspace.getConfiguration('pokeAgents').inspect<string>('launchCommand')?.globalValue;
   return typeof value === 'string' ? value.trim() : '';
 };
 
 function watchOptions(): WatchOptions {
-  const config = vscode.workspace.getConfiguration('pokemonAgents');
+  const config = vscode.workspace.getConfiguration('pokeAgents');
   return {
     roots: config.get<string[]>('sessionRoots', []),
     activeMs: Math.max(1, config.get<number>('activeMinutes', 20)) * 60_000,
@@ -41,7 +41,7 @@ function watchOptions(): WatchOptions {
 }
 
 function viewConfig(overrides: Record<string, Override>): ViewConfig {
-  const config = vscode.workspace.getConfiguration('pokemonAgents');
+  const config = vscode.workspace.getConfiguration('pokeAgents');
   const names = config.get<'auto' | 'english' | 'french'>('speciesNames', 'auto');
   const byType = config.get<Record<string, unknown>>('speciesByAgentType', {});
   const gens = config.get<unknown>('generations', []);
@@ -75,7 +75,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const overrides = () => context.globalState.get<Record<string, Override>>(OVERRIDES, {});
   const postConfig = () => view.post({ type: 'config', config: viewConfig(overrides()) });
   const postSettings = () => {
-    const config = vscode.workspace.getConfiguration('pokemonAgents');
+    const config = vscode.workspace.getConfiguration('pokeAgents');
     // the command is read from the user settings only, like when it runs
     view.post({ type: 'settings', values: Object.fromEntries(SETTINGS.map((s) => [s.key, s.type === 'text' ? config.inspect(s.key)?.globalValue : config.get(s.key)])) });
   };
@@ -83,7 +83,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const writeSetting = async (key: string, value: unknown) => {
     const clean = cleanSetting(key, value);
     if (clean === undefined) return;
-    const config = vscode.workspace.getConfiguration('pokemonAgents');
+    const config = vscode.workspace.getConfiguration('pokeAgents');
     const target = config.inspect(key)?.workspaceValue !== undefined ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
     await config.update(key, clean, target);
   };
@@ -143,7 +143,7 @@ export function activate(context: vscode.ExtensionContext): void {
     try {
       await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(`${JSON.stringify(clean, null, 2)}\n`));
     } catch {
-      void vscode.window.showWarningMessage(`Pokémon Agents: cannot write ${path.basename(target.fsPath)}.`);
+      void vscode.window.showWarningMessage(`Poke Agents: cannot write ${path.basename(target.fsPath)}.`);
     }
   };
   const importLayout = async () => {
@@ -160,11 +160,11 @@ export function activate(context: vscode.ExtensionContext): void {
     const missing = clean ? survey(clean).missing : [];
     if (!clean || missing.length) {
       const why = clean ? `leaves no workstation in reach for ${missing.join(', ')}` : 'is not a lab layout';
-      void vscode.window.showWarningMessage(`Pokémon Agents: ${name} ${why}.`);
+      void vscode.window.showWarningMessage(`Poke Agents: ${name} ${why}.`);
       return;
     }
     const items = (raw as { items: unknown[] }).items.length;
-    if (items > clean.items.length) void vscode.window.showInformationMessage(`Pokémon Agents: ${items - clean.items.length} of the ${items} pieces in ${name} did not fit and were left out.`);
+    if (items > clean.items.length) void vscode.window.showInformationMessage(`Poke Agents: ${items - clean.items.length} of the ${items} pieces in ${name} did not fit and were left out.`);
     await context.globalState.update(LAYOUT, clean);
     postLayout();
   };
@@ -177,15 +177,15 @@ export function activate(context: vscode.ExtensionContext): void {
     if (!command) {
       const typed = await vscode.window.showInputBox({
         title: 'Agent command',
-        prompt: 'Command that starts an agent in a terminal. Saved in your user settings as Pokémon Agents: Launch Command.',
+        prompt: 'Command that starts an agent in a terminal. Saved in your user settings as Poke Agents: Launch Command.',
         ignoreFocusOut: true,
       });
       command = typed?.trim() ?? '';
       if (!command) return;
-      await vscode.workspace.getConfiguration('pokemonAgents').update('launchCommand', command, vscode.ConfigurationTarget.Global);
+      await vscode.workspace.getConfiguration('pokeAgents').update('launchCommand', command, vscode.ConfigurationTarget.Global);
     }
     const cwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-    const terminal = vscode.window.createTerminal({ name: `Pokémon Agents: ${species?.name ?? 'new agent'}`, cwd });
+    const terminal = vscode.window.createTerminal({ name: `Poke Agents: ${species?.name ?? 'new agent'}`, cwd });
     launches.add({ terminal, cwd, at: Date.now(), species: species?.id, shiny: species?.shiny === true && shiny === true });
     terminal.show();
     terminal.sendText(command);
@@ -229,12 +229,12 @@ export function activate(context: vscode.ExtensionContext): void {
     else if (m.type === 'setting' && typeof m.key === 'string') void writeSetting(m.key, m.value);
     else if (m.type === 'openSettings') {
       const one = SETTINGS.find((s) => s.key === m.key);
-      void vscode.commands.executeCommand('workbench.action.openSettings', one ? `pokemonAgents.${one.key}` : `@ext:${context.extension.id}`);
+      void vscode.commands.executeCommand('workbench.action.openSettings', one ? `pokeAgents.${one.key}` : `@ext:${context.extension.id}`);
     }
     else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
       const file = m.path;
       vscode.window.showTextDocument(vscode.Uri.file(file), { preview: true }).then(undefined, () => {
-        void vscode.window.showWarningMessage(`Pokémon Agents: cannot open ${path.basename(file)}.`);
+        void vscode.window.showWarningMessage(`Poke Agents: cannot open ${path.basename(file)}.`);
       });
     } else if (m.type === 'layout') void saveLayout(m.layout);
     else if (m.type === 'exportLayout') void exportLayout(m.layout);
@@ -249,46 +249,46 @@ export function activate(context: vscode.ExtensionContext): void {
   const pickSettings = async (keep: (file: string) => Promise<boolean>, none: string): Promise<string | undefined> => {
     const files: string[] = [];
     for (const file of settingsFiles(await discoverRoots(watchOptions().roots))) if (await keep(file)) files.push(file);
-    if (!files.length) void vscode.window.showInformationMessage(`Pokémon Agents: ${none}`);
+    if (!files.length) void vscode.window.showInformationMessage(`Poke Agents: ${none}`);
     return files.length > 1 ? vscode.window.showQuickPick(files, { placeHolder: 'Settings file of the agent CLI' }) : files[0];
   };
-  const fail = (e: unknown) => void vscode.window.showWarningMessage(`Pokémon Agents: ${e instanceof Error ? e.message : String(e)}`);
+  const fail = (e: unknown) => void vscode.window.showWarningMessage(`Poke Agents: ${e instanceof Error ? e.message : String(e)}`);
 
   const installCommand = async () => {
     const file = await pickSettings(async () => true, 'no agent CLI folder with a projects folder was found.');
     if (!file) return;
     const answer = await vscode.window.showWarningMessage(
-      `Add Pokémon Agents hooks to ${file}?`,
+      `Add Poke Agents hooks to ${file}?`,
       {
         modal: true,
         detail:
           `The agent CLI will run "node ${script}" on these events: ${HOOK_EVENTS.join(', ')}. ` +
           `The script only appends small JSON lines (session id, event name, notification text) under ${spool}. ` +
           'Your other settings and hooks are kept, and the file is backed up next to itself first. ' +
-          'Undo it with "Pokémon Agents: Remove Agent CLI Hooks".',
+          'Undo it with "Poke Agents: Remove Agent CLI Hooks".',
       },
       'Install',
     );
     if (answer !== 'Install') return;
     try {
       const copy = await installHooks(file, vscode.Uri.joinPath(context.extensionUri, 'dist', 'hook.cjs').fsPath, storage);
-      void vscode.window.showInformationMessage(`Pokémon Agents: hooks installed${copy ? `, backup at ${copy}` : ''}. Agent sessions started from now on report their events.`);
+      void vscode.window.showInformationMessage(`Poke Agents: hooks installed${copy ? `, backup at ${copy}` : ''}. Agent sessions started from now on report their events.`);
     } catch (e) {
       fail(e);
     }
   };
   const removeCommand = async () => {
-    const file = await pickSettings(hasHooksIn, 'no Pokémon Agents hooks were found.');
+    const file = await pickSettings(hasHooksIn, 'no Poke Agents hooks were found.');
     if (!file) return;
     const answer = await vscode.window.showWarningMessage(
-      `Remove the Pokémon Agents hooks from ${file}?`,
-      { modal: true, detail: 'Only the entries running the Pokémon Agents hook script are removed; the file is backed up next to itself first.' },
+      `Remove the Poke Agents hooks from ${file}?`,
+      { modal: true, detail: 'Only the entries running the Poke Agents hook script are removed; the file is backed up next to itself first.' },
       'Remove',
     );
     if (answer !== 'Remove') return;
     try {
       const copy = await uninstallHooks(file);
-      void vscode.window.showInformationMessage(`Pokémon Agents: hooks removed${copy ? `, backup at ${copy}` : ''}.`);
+      void vscode.window.showInformationMessage(`Poke Agents: hooks removed${copy ? `, backup at ${copy}` : ''}.`);
     } catch (e) {
       fail(e);
     }
@@ -308,14 +308,14 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.registerWebviewViewProvider(LabViewProvider.id, view, {
       webviewOptions: { retainContextWhenHidden: true },
     }),
-    vscode.commands.registerCommand('pokemonAgents.show', () =>
+    vscode.commands.registerCommand('pokeAgents.show', () =>
       vscode.commands.executeCommand(`${LabViewProvider.id}.focus`),
     ),
-    vscode.commands.registerCommand('pokemonAgents.clearSpriteCache', async () => {
+    vscode.commands.registerCommand('pokeAgents.clearSpriteCache', async () => {
       await sprites.clear();
       void vscode.window.showInformationMessage('Pokémon sprite cache cleared. Sprites will download again when needed.');
     }),
-    vscode.commands.registerCommand('pokemonAgents.resetCustomizations', async () => {
+    vscode.commands.registerCommand('pokeAgents.resetCustomizations', async () => {
       const answer = await vscode.window.showWarningMessage(
         'Reset every Pokémon choice, shiny toggle and nickname you made for your agents?',
         { modal: true },
@@ -325,14 +325,14 @@ export function activate(context: vscode.ExtensionContext): void {
       await context.globalState.update(OVERRIDES, undefined);
       postConfig();
     }),
-    vscode.commands.registerCommand('pokemonAgents.resetPokedex', async () => {
+    vscode.commands.registerCommand('pokeAgents.resetPokedex', async () => {
       const answer = await vscode.window.showWarningMessage('Forget every Pokémon your agents met in the lab?', { modal: true }, 'Reset');
       if (answer !== 'Reset') return;
       await Promise.all([context.globalState.update(DEX, undefined), context.globalState.update(DEX_COUNTED, undefined)]);
       postDex();
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (!e.affectsConfiguration('pokemonAgents')) return;
+      if (!e.affectsConfiguration('pokeAgents')) return;
       watcher.refresh();
       postConfig();
       postSettings();
@@ -340,9 +340,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidChangeWorkspaceFolders(() => watcher.refresh()),
     { dispose: () => watcher.dispose() },
     vscode.window.onDidCloseTerminal((t) => launches.closed(t)),
-    vscode.commands.registerCommand('pokemonAgents.installHooks', installCommand),
-    vscode.commands.registerCommand('pokemonAgents.removeHooks', removeCommand),
-    vscode.commands.registerCommand('pokemonAgents.resetLayout', async () => {
+    vscode.commands.registerCommand('pokeAgents.installHooks', installCommand),
+    vscode.commands.registerCommand('pokeAgents.removeHooks', removeCommand),
+    vscode.commands.registerCommand('pokeAgents.resetLayout', async () => {
       const answer = await vscode.window.showWarningMessage('Put the lab furniture and floors back the way they came?', { modal: true }, 'Reset');
       if (answer !== 'Reset') return;
       await context.globalState.update(LAYOUT, undefined);
