@@ -4,6 +4,7 @@ import type { Species } from '../core/species.ts';
 import { SUN_MS, type Weather, weatherOf } from '../core/weather.ts';
 import type { AgentView, ViewConfig } from '../shared/protocol.ts';
 import { Actors } from './actors.ts';
+import { Basement, type Machine } from './basement.ts';
 import { label } from './font.ts';
 import { ACTIVITY_LABEL } from './panel.ts';
 import { C, makeCanvas, Pix } from './pix.ts';
@@ -46,6 +47,12 @@ export class Lab {
   /** While set, the layout editor gets the pointer on the lab and draws over it. */
   edit?: EditHooks;
   private soundButton!: HTMLButtonElement;
+  private basementButton!: HTMLButtonElement;
+  private readonly basement = new Basement();
+  /** The basement is shown instead of the lab. */
+  private below = false;
+  private machines: Machine[] = [];
+  private hoverMachine?: Machine;
   readonly actors: Actors;
   private readonly ctx = this.canvas.getContext('2d')!;
   private readonly world: HTMLCanvasElement;
@@ -93,6 +100,24 @@ export class Lab {
     for (const [id, agent] of this.seen) if (agent.activity !== 'done') this.seen.set(id, { ...agent, activity: 'done' });
     for (const agent of agents) this.seen.set(agent.id, agent);
     this.retarget(performance.now());
+    const owner = (a: AgentView) => this.actors.config.overrides[a.id]?.nickname ?? a.title;
+    this.machines = agents.flatMap((a) => a.tasks.map((task) => ({ task, owner: owner(a), team: this.actors.teamOf(a.id) ?? C.pa3 })));
+    const running = this.running();
+    this.basementButton.textContent = running ? `▼${running}` : '▼';
+  }
+
+  private running(): number {
+    return this.machines.filter((m) => m.task.endedAt === undefined).length;
+  }
+
+  /** Goes down to the basement or back up to the lab. */
+  toggleBasement(below = !this.below): void {
+    this.below = below;
+    this.canvas.style.cursor = '';
+    this.hoverMachine = undefined;
+    this.hover = undefined;
+    this.actors.hover = undefined;
+    this.basementButton.setAttribute('aria-pressed', String(below));
   }
 
   configure(config: ViewConfig): void {
@@ -142,6 +167,12 @@ export class Lab {
     const still = this.actors.config.reducedMotion;
     // the furniture stands out while the layout is edited
     this.actors.dim = this.edit ? 0.35 : 1;
+    if (this.below && !this.edit) {
+      const now = Date.now() + this.skew;
+      this.basement.draw(p, this.machines, t, now, still);
+      if (this.hoverMachine) this.drawCard(this.basement.card(this.hoverMachine, now), this.hoverMachine);
+      return this.present();
+    }
     p.ctx.drawImage(this.scene.background, 0, 0);
     this.scene.drawWall(p, t, date, dark, busy, this.weather, still);
     this.scene.drawFloor(p, t, busy);
@@ -158,10 +189,15 @@ export class Lab {
     this.scene.light(p.ctx, date, dark, busy, t, this.weather, still);
     if (this.edit) this.edit.draw(p);
     else {
+      this.drawHatch(t, still);
       this.actors.drawOverlay(p, t);
       if (this.hover && !this.actors.hover) this.drawHover(this.hover);
     }
+    this.present();
+  }
 
+  /** Puts the world on screen, following the selected Pokémon. */
+  private present(): void {
     if (this.follow) this.track();
     const { ctx, canvas } = this;
     ctx.imageSmoothingEnabled = false;
@@ -192,6 +228,36 @@ export class Lab {
     shown.strength = 0;
   }
 
+  /** A lamp and the number of background tasks running, by each hatch, above the lighting so it reads at night. */
+  private drawHatch(t: number, still: boolean): void {
+    const running = this.running();
+    if (!running) return;
+    for (const piece of this.scene.pieces) {
+      if (!piece.hatch) continue;
+      const p = this.pix;
+      const on = still || Math.floor(t / 600) % 2 === 0;
+      p.rect(piece.x + piece.w - 4, piece.y + 2, 2, 2, on ? C.s4 : C.s2);
+      const tag = label(String(running), C.s4);
+      p.ctx.drawImage(tag, piece.x + piece.w, piece.y - 4);
+    }
+  }
+
+  /** A small card for a basement machine, above or below it. */
+  private drawCard(lines: [string, string][], m: Machine): void {
+    const at = this.basement.place(m);
+    if (!at) return;
+    const p = this.pix;
+    const tags = lines.map(([text, color]) => label(text, color));
+    const w = Math.max(...tags.map((t) => t.width)) + 6;
+    const h = tags.length * 9 + 5;
+    const x = clamp(Math.round(at.x + 16 - w / 2), 2, W - w - 2);
+    const y = at.y - h - 2 < 2 ? at.y + 58 : at.y - h - 2;
+    p.rect(x, y, w, h, C.ink);
+    p.rect(x + 1, y + 1, w - 2, h - 2, C.ink2);
+    p.h(x + 1, y + 1, w - 2, C.shade);
+    tags.forEach((t, i) => p.ctx.drawImage(t, x + 2, y + 2 + i * 9));
+  }
+
   private drawHover(piece: Piece): void {
     const p = this.pix;
     const x1 = piece.x + piece.w - 1;
@@ -200,7 +266,8 @@ export class Lab {
       p.h(Math.min(cx, cx + dx * 2), cy, 3, C.y3);
       p.v(cx, Math.min(cy, cy + dy * 2), 3, C.y3);
     }
-    const text = piece.activity ? `${piece.name} · ${ACTIVITY_LABEL[piece.activity]}` : piece.name!;
+    const running = piece.hatch ? this.running() : 0;
+    const text = piece.activity ? `${piece.name} · ${ACTIVITY_LABEL[piece.activity]}` : piece.hatch ? `${piece.name} · ${running ? `${running} running` : 'open the basement'}` : piece.name!;
     const tag = label(text, C.y4);
     const lx = clamp(Math.round(piece.x + piece.w / 2 - tag.width / 2), 2, W - tag.width - 2);
     const ly = piece.y < 14 ? piece.y + piece.h + 2 : piece.y - tag.height - 1;
@@ -254,6 +321,7 @@ export class Lab {
       ['+', 'Zoom in', () => this.zoomBy(1)],
       ['⤢', 'Fit the lab (double-click)', () => this.refit()],
       ['Dex', 'Pokédex', () => this.onDex?.()],
+      ['▼', 'Basement: background tasks (click the hatch)', () => this.toggleBasement()],
       ['✎', 'Edit the lab layout', () => this.onEdit?.()],
       ['⚙', 'Settings', () => this.onSettings?.()],
     ];
@@ -264,6 +332,10 @@ export class Lab {
       button.setAttribute('aria-label', title);
       button.addEventListener('click', run);
       bar.append(button);
+      if (text === '▼') {
+        this.basementButton = button;
+        button.setAttribute('aria-pressed', 'false');
+      }
     }
     this.soundButton = document.createElement('button');
     this.soundButton.className = 'sound';
@@ -340,6 +412,11 @@ export class Lab {
         return;
       }
       if (this.edit) return this.edit.move(x, y, false);
+      if (this.below) {
+        this.hoverMachine = this.basement.machineAt(x, y);
+        c.style.cursor = this.basement.onLadder(x, y) ? 'pointer' : '';
+        return;
+      }
       this.actors.hover = this.actors.actorAt(x, y)?.id;
       this.hover = this.scene.pieceAt(x, y);
     });
@@ -354,11 +431,18 @@ export class Lab {
       const drag = end();
       if (!drag || drag.moved || drag.edit || this.edit) return;
       const [x, y] = this.toWorld(e);
-      this.onSelect?.(this.actors.actorAt(x, y)?.id);
+      if (this.below) {
+        if (this.basement.onLadder(x, y)) this.toggleBasement(false);
+        return;
+      }
+      const id = this.actors.actorAt(x, y)?.id;
+      if (!id && this.scene.pieceAt(x, y)?.hatch) return this.toggleBasement(true);
+      this.onSelect?.(id);
     });
     c.addEventListener('pointercancel', end);
     c.addEventListener('pointerleave', () => {
       this.hover = undefined;
+      this.hoverMachine = undefined;
       this.actors.hover = undefined;
       // off the room: the editor drops its preview
       if (!this.drag) this.edit?.move(-1, -1, false);

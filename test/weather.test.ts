@@ -16,7 +16,7 @@ const grep = (t: number) => act('Grep', 'needle', t, 100);
 
 const agent = (history: Action[], activity: Activity = 'idle'): AgentView => ({
   id: 'a', sessionId: 's', depth: 0, kind: 'orchestrator', title: 'Agent', activity, maybeWaiting: false, todos: [], files: [], history,
-  tokens: { output: 0, context: 0 }, startedAt: T, lastEventAt: T, toolCount: 0, errorCount: 0, xp: 0, level: 1,
+  tokens: { output: 0, context: 0 }, startedAt: T, lastEventAt: T, toolCount: 0, errorCount: 0, xp: 0, level: 1, tasks: [],
 });
 
 test('test runs are commands whose detail looks like tests', () => {

@@ -53,6 +53,8 @@ export interface Piece {
   mirror?: number;
   slots: Slot[];
   lights?: Light[];
+  /** The way down to the basement. */
+  hatch?: true;
   animate?(p: Pix, t: number, busy: boolean): void;
 }
 
@@ -148,6 +150,8 @@ const ART: Record<KindId, Art> = {
     },
   },
   lounge: { decal: (p, x, y) => art.rug(p, x, y, 104, 72) },
+  // opens while a Pokémon climbs down
+  hatch: { decal: art.hatch, animate: (p, x, y, _n, _t, busy) => busy && art.hatchOpen(p, x, y) },
   plant: { parts: (n) => [part(once(`plant${n}`, () => art.plant(PLANTS[n] ?? 30 + n)), 0, 0, 'round')] },
   'floor-lamp': { parts: () => [part(once('floor-lamp', art.floorLamp), 0, 0, 'round')] },
   'coffee-corner': { parts: () => [part(once('coffee-corner', art.coffeeCorner))], animate: (p, x, y, _n, t) => art.steam(p, x + 9, y, t) },
@@ -219,6 +223,7 @@ function furniture(layout: Layout): Piece[] {
       mirror,
       slots: slotsOf(item),
       lights: lightsOf(item),
+      ...(item.kind === 'hatch' ? { hatch: true as const } : {}),
       animate: animate && ((p, t, busy) => animate(p, item.x, item.y, n, t, busy)),
     });
     for (const extra of rest) list.push({ sprite: extra.sprite, shadow: extra.shadow, mirror, slots: [], ...place(sized(extra)) });
@@ -343,7 +348,7 @@ const MOTE = 'rgba(255, 228, 168, 0.6)';
 const pools = new Map<string, HTMLCanvasElement>();
 
 /** A pool of light: an ellipse brightest in its middle, falling off in four dithered steps. */
-function poolOf({ r, rgb }: Light): HTMLCanvasElement {
+export function poolOf({ r, rgb }: Light): HTMLCanvasElement {
   const key = `${r}:${rgb}`;
   let pool = pools.get(key);
   if (!pool) {

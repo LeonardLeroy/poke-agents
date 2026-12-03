@@ -8,8 +8,10 @@
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
  * seconds in, with every Pokémon already at its spot. `sky=rain|sun|sand|clear` forces the weather.
  * The + button logs the terminal it would open; a new session appears in it a few seconds later (until the loop restarts).
+ * Background commands and a monitor run in the basement from about 32 s in (`at=45` shows them running);
+ * `basement` opens the basement view at start.
  */
-import { promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
+import { noticeLine, promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';
 import { parseAnimData, pickWanted, SPRITE_SOURCE } from '../core/animdata.ts';
 import { Launches } from '../core/launch.ts';
@@ -46,6 +48,14 @@ function script(store: AgentStore): Step[] {
     at(s, (t) => feed(agent, toolLine(id, name, input, t)));
     at(s + dur, (t) => feed(agent, resultLine(id, t, error)));
     return id;
+  };
+  /** A command or monitor left running in the basement; it reports back at `done` with that status. */
+  const bg = (agent: string, s: number, name: string, input: Record<string, unknown>, task: string, done?: [number, string]) => {
+    const id = `tool_${++n}`;
+    at(s, (t) => feed(agent, toolLine(id, name, input, t)));
+    const launch = name === 'Monitor' ? { taskId: task } : { stdout: '', backgroundTaskId: task };
+    at(s + 0.5, (t) => feed(agent, resultLine(id, t, false, { toolUseResult: launch })));
+    if (done) at(done[0], (t) => feed(agent, noticeLine(task, t, done[1])));
   };
   const end = (agent: string, s: number, text: string) => at(s, (t) => feed(agent, textLine(text, t)));
   const spawn = (s: number, until: number, type: string, description: string, body: (sub: string) => void, from = MAIN) =>
@@ -95,6 +105,12 @@ function script(store: AgentStore): Step[] {
   // a long think between two tools, spent in the meditation corner
   tool(REVIEW, 54, 3, 'Read', { file_path: '/work/app/src/auth/oauth.ts' });
   end(REVIEW, 60, 'Both pull requests look good.');
+  // background work runs in the basement: a dev server, a monitor, an audit that fails, a stop
+  bg(MAIN, 31.5, 'Bash', { command: 'npm run dev', description: 'Start the dev server', run_in_background: true }, 'bg-dev');
+  bg(REVIEW, 36, 'Monitor', { command: 'tail -f ci.log', description: 'Watch the CI logs' }, 'bg-ci', [58, 'completed']);
+  bg(REVIEW, 42, 'Bash', { command: 'npm audit', run_in_background: true }, 'bg-audit', [52, 'failed']);
+  tool(MAIN, 45, 1, 'TaskOutput', { task_id: 'bg-dev' });
+  tool(MAIN, 79, 0.5, 'TaskStop', { task_id: 'bg-dev' });
   tool(MAIN, 32, 3, 'Write', { file_path: '/work/app/src/auth/oauth.ts' });
   tool(MAIN, 35.5, 2.5, 'Edit', { file_path: '/work/app/src/auth/session.ts' });
   tool(MAIN, 38.5, 10, 'Bash', { command: 'npm test', description: 'Run the test suite' }, true);

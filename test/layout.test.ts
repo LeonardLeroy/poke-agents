@@ -78,6 +78,16 @@ test('every default workstation is in reach of the door', () => {
   for (const s of stations) assert.ok(onTile(reach, s.x, s.y), `${s.activity} at ${s.x},${s.y}`);
 });
 
+test('the default lab has one basement hatch in reach, walked over and blocking nothing', () => {
+  const hatches = DEFAULT_LAYOUT.items.filter((i) => i.kind === 'hatch');
+  assert.equal(hatches.length, 1);
+  assert.equal(footprint(hatches[0]!), undefined);
+  const { reach } = survey(DEFAULT_LAYOUT);
+  for (const s of slotsOf(hatches[0]!)) assert.ok(onTile(reach, s.x, s.y));
+  // a lab without its hatch is still a working lab: the basement is reached from the toolbar
+  assert.deepEqual(survey(layout(DEFAULT_LAYOUT.items.filter((i) => i.kind !== 'hatch'))).missing, []);
+});
+
 test('the survey names the activities left without a workstation in reach', () => {
   const without = (kind: KindId) => layout(DEFAULT_LAYOUT.items.filter((i) => i.kind !== kind));
   assert.deepEqual(survey(without('desk')).missing, ['writing']);

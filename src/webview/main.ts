@@ -87,6 +87,7 @@ const hour = new URLSearchParams(location.search).get('hour');
 if (hour !== null && Number.isFinite(Number(hour))) lab.hour = Number(hour);
 const sky = new URLSearchParams(location.search).get('sky');
 if (sky === 'clear' || sky === 'rain' || sky === 'sun' || sky === 'sand') lab.sky = sky;
+if (new URLSearchParams(location.search).has('basement')) lab.toggleBasement(true);
 reducedMotion.addEventListener('change', () => configure(config));
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;

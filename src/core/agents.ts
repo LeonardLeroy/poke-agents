@@ -14,6 +14,10 @@ export const STALL_MS = 90_000;
 export const LINGER_MS = 8_000;
 /** Sub-agents without completion signal are considered done after this much silence. */
 export const ORPHAN_MS = 10 * 60_000;
+/** Ended background tasks stay this long, so their machine can show the outcome and fade out. */
+export const TASK_LINGER_MS = 20_000;
+/** Background tasks kept per agent, at most; the oldest ended ones go first. */
+const MAX_TASKS = 12;
 
 export interface SubagentMeta {
   agentType?: string;
@@ -27,6 +31,8 @@ interface Pending {
   name: string;
   t: number;
   action: Action;
+  /** A stop or kill call aimed at this background task. */
+  stops?: string;
 }
 
 interface Agent extends Omit<AgentView, 'activity' | 'maybeWaiting' | 'tool' | 'detail' | 'xp' | 'level'> {
@@ -49,6 +55,8 @@ interface Agent extends Omit<AgentView, 'activity' | 'maybeWaiting' | 'tool' | '
 
 /** Transcript events from before a hook's stop event do not reopen the turn. */
 const afterStop = (a: Agent, t: number): boolean => a.stoppedAt === undefined || t > a.stoppedAt;
+/** Input fields that point at an existing background task. */
+const TASK_REFS = ['task_id', 'shell_id', 'bash_id'] as const;
 
 const MAX_HISTORY = 25;
 const MAX_FILES = 15;
@@ -82,6 +90,7 @@ export class AgentStore {
       toolCount: 0,
       errorCount: 0,
       todosDone: 0,
+      tasks: [],
       pending: new Map(),
       turnEnded: false,
       background: false,
@@ -175,6 +184,9 @@ export class AgentStore {
       case 'result':
         this.onResult(a, e);
         return;
+      case 'notice':
+        if (e.status) endTask(a, e.task, e.t, e.status === 'failed');
+        return;
     }
   }
 
@@ -182,9 +194,12 @@ export class AgentStore {
     a.toolCount++;
     const activity = activityOf(e.name);
     const action: Action = { tool: e.name, detail: detailOf(e.name, e.input), activity, t: e.t };
+    const ref = TASK_REFS.map((k) => e.input[k]).find((v): v is string => typeof v === 'string' && a.tasks.some((task) => task.id === v));
+    // reading a task's output, stopping it or starting one sends the Pokémon to the basement
+    if (ref || (e.input.run_in_background === true && !isSpawnTool(e.name))) a.bgAt = e.t;
     if (afterStop(a, e.t)) {
       a.turnEnded = false;
-      a.pending.set(e.id, { name: e.name, t: e.t, action });
+      a.pending.set(e.id, { name: e.name, t: e.t, action, stops: ref && /stop|kill/i.test(e.name) ? ref : undefined });
     }
     a.history.push(action);
     if (a.history.length > MAX_HISTORY) a.history.shift();
@@ -235,6 +250,13 @@ export class AgentStore {
       a.pending.delete(e.id);
       p.action.ms = Math.max(0, e.t - p.t);
       if (e.error) p.action.error = true;
+      if (p.stops && !e.error) endTask(a, p.stops, e.t, false);
+      if (e.task && !isSpawnTool(p.name) && !a.tasks.some((task) => task.id === e.task)) {
+        a.tasks.push({ id: e.task, label: p.action.detail || p.name, kind: /monitor/i.test(p.name) ? 'monitor' : 'shell', startedAt: e.t });
+        a.bgAt = e.t;
+        // ended tasks make room first, then the oldest running ones
+        while (a.tasks.length > MAX_TASKS) a.tasks.splice(Math.max(0, a.tasks.findIndex((task) => task.endedAt !== undefined)), 1);
+      }
     }
     if (e.error) {
       a.errorCount++;
@@ -263,6 +285,7 @@ export class AgentStore {
     for (const a of this.agents.values()) {
       if (a.kind === 'subagent' && a.doneAt === undefined && now - a.lastEventAt > ORPHAN_MS) a.doneAt = a.lastEventAt;
       if (a.doneAt !== undefined && now - a.doneAt > LINGER_MS) continue;
+      a.tasks = a.tasks.filter((task) => task.endedAt === undefined || now - task.endedAt <= TASK_LINGER_MS);
       out.push(view(a, now, kids.get(a.id) ?? 0, this.hooked.has(a.sessionId)));
     }
     return out;
@@ -340,5 +363,13 @@ function view(a: Agent, now: number, kidsDone: number, hooked: boolean): AgentVi
     files: [...a.files],
     history: a.history.map((h) => ({ ...h })),
     tokens: { ...a.tokens },
+    tasks: a.tasks.map((task) => ({ ...task })),
   };
+}
+
+function endTask(a: Agent, id: string, t: number, failed: boolean): void {
+  const task = a.tasks.find((task) => task.id === id);
+  if (!task || task.endedAt !== undefined) return;
+  task.endedAt = t;
+  if (failed) task.failed = true;
 }

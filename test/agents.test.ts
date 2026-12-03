@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AgentStore, LINGER_MS, SLEEP_MS, WAIT_MS } from '../src/core/agents.ts';
+import { AgentStore, LINGER_MS, SLEEP_MS, TASK_LINGER_MS, WAIT_MS } from '../src/core/agents.ts';
 import { parseLine } from '../src/core/transcript.ts';
-import { promptLine, resultLine, textLine, titleLine, toolLine } from './fixtures.ts';
+import { noticeLine, promptLine, resultLine, textLine, titleLine, toolLine } from './fixtures.ts';
 
 const T = 1_700_000_000_000;
 
@@ -131,4 +131,52 @@ test('interruptions end the turn', () => {
   const { id, feed, get } = setup();
   feed(id, toolLine('b1', 'Bash', { command: 'sleep 100' }, T), promptLine('[Request interrupted by user]', T + 5));
   assert.equal(get(id, T + 6)?.activity, 'idle');
+});
+
+test('background tasks run, get checked, stop or report back, then leave', () => {
+  const { id, feed, get } = setup();
+  const launched = (task: string) => ({ toolUseResult: { stdout: '', backgroundTaskId: task } });
+  feed(id, promptLine('watch and test', T));
+  feed(id, toolLine('w1', 'Bash', { command: 'npm run watch', description: 'Rebuild on change', run_in_background: true }, T + 10));
+  assert.equal(get(id, T + 11)?.bgAt, T + 10, 'starting a background command counts as a visit');
+  feed(id, resultLine('w1', T + 20, false, launched('bgw')));
+  // a command moved to the background after its timeout, with no flag in its input
+  feed(id, toolLine('s1', 'Bash', { command: 'npm run serve\n--port 3000' }, T + 30), resultLine('s1', T + 40, false, launched('bgs')));
+  feed(id, toolLine('m1', 'Monitor', { command: 'tail -f log', description: 'Build errors' }, T + 50));
+  feed(id, resultLine('m1', T + 60, false, { toolUseResult: { taskId: 'mon', timeoutMs: 1000 } }));
+  let a = get(id, T + 70)!;
+  assert.deepEqual(a.tasks.map((t) => [t.id, t.label, t.kind, t.startedAt, t.endedAt]), [
+    ['bgw', 'Rebuild on change', 'shell', T + 20, undefined],
+    ['bgs', 'npm run serve', 'shell', T + 40, undefined],
+    ['mon', 'Build errors', 'monitor', T + 60, undefined],
+  ]);
+  assert.equal(a.bgAt, T + 60);
+
+  // reading the output of a task is a visit too; a monitor event changes nothing
+  feed(id, toolLine('o1', 'ReadTaskOutput', { task_id: 'bgw' }, T + 100), resultLine('o1', T + 110), noticeLine('mon', T + 120));
+  a = get(id, T + 130)!;
+  assert.equal(a.bgAt, T + 100);
+  assert.ok(a.tasks.every((t) => t.endedAt === undefined));
+
+  // a stop that fails stops nothing; one that works ends the task
+  feed(id, toolLine('k1', 'StopTask', { task_id: 'bgs' }, T + 200), resultLine('k1', T + 210, true));
+  assert.equal(get(id, T + 220)!.tasks[1]!.endedAt, undefined);
+  feed(id, toolLine('k2', 'StopTask', { shell_id: 'bgs' }, T + 300), resultLine('k2', T + 310));
+  feed(id, noticeLine('bgw', T + 400, 'failed'), noticeLine('mon', T + 500, 'completed'), noticeLine('unknown', T + 500, 'completed'));
+  a = get(id, T + 600)!;
+  assert.deepEqual(a.tasks.map((t) => [t.id, t.endedAt, t.failed ?? false]), [['bgw', T + 400, true], ['bgs', T + 310, false], ['mon', T + 500, false]]);
+  assert.notEqual(a.task, undefined);
+  assert.equal(a.task, 'watch and test', 'notifications do not replace the task');
+
+  assert.deepEqual(get(id, T + 410 + TASK_LINGER_MS)!.tasks.map((t) => t.id), ['mon'], 'ended tasks leave after a while');
+  assert.deepEqual(get(id, T + 600 + TASK_LINGER_MS)!.tasks, []);
+});
+
+test('background agents are not background tasks', () => {
+  const { id, feed, get } = setup();
+  feed(id, toolLine('sp', 'Agent', { description: 'Plan', prompt: 'Plan', run_in_background: true }, T));
+  feed(id, resultLine('sp', T + 5, false, { toolUseResult: { isAsync: true, status: 'async_launched', agentId: 'f', backgroundTaskId: 'x' } }));
+  const a = get(id, T + 10)!;
+  assert.deepEqual(a.tasks, []);
+  assert.equal(a.bgAt, undefined);
 });

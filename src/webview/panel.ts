@@ -274,6 +274,17 @@ export class TeamPanel {
       card.append(section(`Todos ${done}/${agent.todos.length}`, list));
     }
 
+    if (agent.tasks.length) {
+      const list = el('ul', 'history');
+      for (const task of agent.tasks) {
+        const state = task.endedAt === undefined ? 'running' : task.failed ? 'failed' : 'ended';
+        const item = el('li', task.failed ? 'error' : undefined);
+        item.append(el('span', undefined, clip(task.label, 34)), el('span', 'dim', state));
+        list.append(item);
+      }
+      card.append(section('Basement', list));
+    }
+
     if (agent.files.length) {
       const list = el('ul', 'files');
       for (const file of [...agent.files].sort((a, b) => b.t - a.t).slice(0, 10)) {
