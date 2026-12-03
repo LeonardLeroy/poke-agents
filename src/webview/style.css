@@ -698,6 +698,12 @@ canvas.dragging {
   accent-color: var(--accent);
 }
 
+.setting .setting-text {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
 .setting .dim {
   flex-basis: 100%;
   margin: 0;

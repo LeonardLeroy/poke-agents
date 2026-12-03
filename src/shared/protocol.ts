@@ -158,8 +158,8 @@ export type ViewMessage =
   | { type: 'ready' }
   /** Writes a setting from the ⚙ panel or the sound button; the host checks the value first. */
   | { type: 'setting'; key: string; value: unknown }
-  /** Opens the settings editor on the extension's settings. */
-  | { type: 'openSettings' }
+  /** Opens the settings editor on the extension's settings, or on one of them. */
+  | { type: 'openSettings'; key?: string }
   | { type: 'open'; path: string }
   | { type: 'sprite'; key: string }
   /** Replaces the agent's override; none clears it. */

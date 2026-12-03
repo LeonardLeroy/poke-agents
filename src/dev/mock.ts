@@ -159,6 +159,7 @@ const flag = (name: string) => params.get(name) !== '0';
 const settings: Record<string, unknown> = {
   scope: 'workspace',
   activeMinutes: 20,
+  launchCommand: '',
   sessionRoots: [],
   spawnEffect: pick('effect', ['split', 'ball', 'none'], 'split'),
   speciesMode: pick('mode', ['family', 'random', 'parent'], 'family'),
@@ -279,7 +280,7 @@ window.mockHost = {
       settings[m.key] = value;
       send({ type: 'config', config: config() });
       send({ type: 'settings', values: { ...settings } });
-    } else if (m.type === 'openSettings') console.info('open the settings editor');
+    } else if (m.type === 'openSettings') console.info('open the settings editor', m.key ?? '');
     else if (m.type === 'override') saveOverride(m.id, m.override);
     else if (m.type === 'rename') {
       const nickname = prompt(`Nickname for "${m.title}"`, overrides()[m.id]?.nickname ?? '');

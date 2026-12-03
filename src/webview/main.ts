@@ -64,7 +64,7 @@ lab.onSound = (on) => host.post({ type: 'setting', key: 'sound', value: on });
 const settings = new SettingsPanel();
 lab.onSettings = () => settings.open();
 settings.onChange = (key, value) => host.post({ type: 'setting', key, value });
-settings.onOpenEditor = () => host.post({ type: 'openSettings' });
+settings.onOpenEditor = (key) => host.post({ type: 'openSettings', key });
 lab.actors.onCue = (cue) => play(cue, performance.now());
 lab.actors.onSeen = (agent, species, shiny) => host.post({ type: 'seen', id: agent.id, kind: agent.kind, species: species.id, shiny });
 const editor = new Editor(lab);

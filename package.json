@@ -102,6 +102,12 @@
           "minimum": 1,
           "description": "Hide sessions whose transcript has not changed for this many minutes."
         },
+        "pokemonAgents.launchCommand": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Command the **+** button of the team panel runs in a new terminal to start an agent. It runs in a shell, so it is only read from your user settings: a workspace cannot set it. Asked for on the first launch when empty."
+        },
         "pokemonAgents.spawnEffect": {
           "type": "string",
           "enum": [

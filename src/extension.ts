@@ -65,7 +65,8 @@ export function activate(context: vscode.ExtensionContext): void {
   const postConfig = () => view.post({ type: 'config', config: viewConfig(overrides()) });
   const postSettings = () => {
     const config = vscode.workspace.getConfiguration('pokemonAgents');
-    view.post({ type: 'settings', values: Object.fromEntries(SETTINGS.map((s) => [s.key, config.get(s.key)])) });
+    // the command is read from the user settings only, like when it runs
+    view.post({ type: 'settings', values: Object.fromEntries(SETTINGS.map((s) => [s.key, s.type === 'text' ? config.inspect(s.key)?.globalValue : config.get(s.key)])) });
   };
   /** Writes a checked value where the current one comes from, so a workspace value does not hide the change. */
   const writeSetting = async (key: string, value: unknown) => {
@@ -188,7 +189,10 @@ export function activate(context: vscode.ExtensionContext): void {
     else if (m.type === 'override' && typeof m.id === 'string') void saveOverride(m.id, m.override);
     else if (m.type === 'rename' && typeof m.id === 'string') void rename(m.id, String(m.title ?? ''));
     else if (m.type === 'setting' && typeof m.key === 'string') void writeSetting(m.key, m.value);
-    else if (m.type === 'openSettings') void vscode.commands.executeCommand('workbench.action.openSettings', `@ext:${context.extension.id}`);
+    else if (m.type === 'openSettings') {
+      const one = SETTINGS.find((s) => s.key === m.key);
+      void vscode.commands.executeCommand('workbench.action.openSettings', one ? `pokemonAgents.${one.key}` : `@ext:${context.extension.id}`);
+    }
     else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
       const file = m.path;
       vscode.window.showTextDocument(vscode.Uri.file(file), { preview: true }).then(undefined, () => {
