@@ -63,7 +63,17 @@ canvas.dragging {
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+.team-head {
+  display: flex;
+  align-items: center;
+  padding-right: 6px;
   border-bottom: 2px solid var(--line);
+}
+
+.team-head h2 {
+  flex: 1;
 }
 
 .row {
@@ -696,6 +706,12 @@ canvas.dragging {
 .setting input[type='checkbox'] {
   margin: 0;
   accent-color: var(--accent);
+}
+
+.setting .setting-text {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+  color: var(--text);
 }
 
 .setting .dim {

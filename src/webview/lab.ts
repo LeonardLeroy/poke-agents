@@ -33,6 +33,8 @@ export class Lab {
   hour?: number;
   /** A Pokémon (its agent id) or the empty floor was clicked. */
   onSelect?: (id?: string) => void;
+  /** A Pokémon (its agent id) was double-clicked. */
+  onOpen?: (id: string) => void;
   /** The Pokédex button was pressed. */
   onDex?: () => void;
   /** Asked to turn sound effects on or off. */
@@ -361,6 +363,10 @@ export class Lab {
       // off the room: the editor drops its preview
       if (!this.drag) this.edit?.move(-1, -1, false);
     });
-    c.addEventListener('dblclick', () => this.refit());
+    c.addEventListener('dblclick', (e) => {
+      const id = this.edit ? undefined : this.actors.actorAt(...this.toWorld(e))?.id;
+      if (id) this.onOpen?.(id);
+      else this.refit();
+    });
   }
 }

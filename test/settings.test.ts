@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { cleanSetting, SETTINGS } from '../src/core/settings.ts';
 
-type Schema = { type: string; enum?: unknown[]; minimum?: number; items?: { enum?: unknown[] } };
+type Schema = { type: string; scope?: string; enum?: unknown[]; minimum?: number; items?: { enum?: unknown[] } };
 const properties: Record<string, Schema> = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).contributes.configuration.properties;
 
 test('the panel shows every setting, with the schema of package.json', () => {
@@ -15,6 +15,14 @@ test('the panel shows every setting, with the schema of package.json', () => {
     if (s.type === 'number') assert.equal(s.min, p.minimum, s.key);
     if (s.type === 'list') assert.deepEqual(s.values, p.items?.enum, s.key);
     if (s.type === 'link') assert.ok(p.type === 'array' || p.type === 'object', s.key);
+    if (s.type === 'text') assert.equal(p.type, 'string', s.key);
+  }
+});
+
+test('a command run in a shell cannot come from a workspace or the view', () => {
+  for (const s of SETTINGS.filter((s) => s.type === 'text')) {
+    assert.ok(['machine', 'application'].includes(properties[`pokemonAgents.${s.key}`]!.scope!), s.key);
+    assert.equal(cleanSetting(s.key, 'rm -rf /'), undefined, s.key);
   }
 });
 

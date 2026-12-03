@@ -40,6 +40,14 @@ const panel = new TeamPanel({
   rename: (agent) => host.post({ type: 'rename', id: agent.id, title: agent.title }),
   shiny: (agent, on) => override(agent.id, { shiny: on }),
   reset: (agent) => host.post({ type: 'override', id: agent.id }),
+  launch: () => {
+    select(undefined); // a selection lost while picking would close the picker
+    const choices = roster.filter((s) => s.sprite);
+    const current = choices[Math.floor(Math.random() * choices.length)]!;
+    // Automatic launches without a species: the lab picks one as for any session
+    picker.open({ title: 'the new agent', current, shiny: false, apply: (species, shiny) => host.post({ type: 'launch', species, shiny }) });
+  },
+  focus: (agent) => host.post({ type: 'focusTerminal', id: agent.id }),
   describe: (id) => lab.actors.info(id),
   speciesName: name,
 });
@@ -59,12 +67,13 @@ function configure(next: ViewConfig): void {
 }
 
 lab.onSelect = select;
+lab.onOpen = (id) => host.post({ type: 'focusTerminal', id });
 lab.onDex = () => dexView.open(dex);
 lab.onSound = (on) => host.post({ type: 'setting', key: 'sound', value: on });
 const settings = new SettingsPanel();
 lab.onSettings = () => settings.open();
 settings.onChange = (key, value) => host.post({ type: 'setting', key, value });
-settings.onOpenEditor = () => host.post({ type: 'openSettings' });
+settings.onOpenEditor = (key) => host.post({ type: 'openSettings', key });
 lab.actors.onCue = (cue) => play(cue, performance.now());
 lab.actors.onSeen = (agent, species, shiny) => host.post({ type: 'seen', id: agent.id, kind: agent.kind, species: species.id, shiny });
 const editor = new Editor(lab);

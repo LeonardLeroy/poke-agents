@@ -32,6 +32,9 @@ export function typeChips(species: Species): HTMLElement {
   return box;
 }
 
+/** Two presses on a row this close make a double press. */
+const DOUBLE_MS = 400;
+
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const count = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(n));
 
@@ -91,6 +94,10 @@ export interface PanelHooks {
   rename(agent: AgentView): void;
   shiny(agent: AgentView, on: boolean): void;
   reset(agent: AgentView): void;
+  /** The + button: start a new agent in a terminal. */
+  launch(): void;
+  /** A row pressed twice: show the terminal of its session. */
+  focus(agent: AgentView): void;
   /** The agent's Pokémon while it is in the lab. */
   describe(id: string): Pokemon | undefined;
   speciesName(s: Species): string;
@@ -107,6 +114,8 @@ export class TeamPanel {
   private readonly hooks: PanelHooks;
   private readonly portrait = el('canvas', 'portrait');
   private drawn = 0;
+  /** Last press on a row, to tell a double press. */
+  private last?: { id: string; t: number };
 
   constructor(hooks: PanelHooks) {
     this.hooks = hooks;
@@ -154,7 +163,18 @@ export class TeamPanel {
     if (!target || (target instanceof HTMLButtonElement && target.disabled)) return;
     const { action, id, path } = target.dataset;
     if (path) return this.hooks.open(path);
-    if (id) return this.hooks.select(id === this.selected ? undefined : id);
+    if (action === 'launch') return this.hooks.launch();
+    if (id) {
+      // rows are rebuilt between the presses, so a double-click is two presses on the same id
+      const twice = id === this.last?.id && e.timeStamp - this.last.t < DOUBLE_MS;
+      this.last = twice ? undefined : { id, t: e.timeStamp };
+      const agent = this.agents.find((a) => a.id === id);
+      if (twice && agent) {
+        this.hooks.select(id);
+        return this.hooks.focus(agent);
+      }
+      return this.hooks.select(id === this.selected ? undefined : id);
+    }
     const agent = this.agents.find((a) => a.id === this.selected);
     if (action === 'close' || !agent) return this.hooks.select(undefined);
     if (action === 'pick') this.hooks.pick(agent);
@@ -168,7 +188,9 @@ export class TeamPanel {
     if (!rows.length) rows.push(el('div', 'empty', 'No active agent session. Start an agent in this workspace and it will show up here.'));
     const scroll = this.el.scrollTop;
     const focus = this.focusKey();
-    this.el.replaceChildren(el('h2', undefined, 'Team'), ...rows, ...this.details());
+    const head = el('div', 'team-head');
+    head.append(el('h2', undefined, 'Team'), button('+', 'launch', 'Start a new agent in a terminal'));
+    this.el.replaceChildren(head, ...rows, ...this.details());
     this.el.scrollTop = scroll;
     if (focus) this.el.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
   }

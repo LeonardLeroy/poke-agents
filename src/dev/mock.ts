@@ -7,10 +7,12 @@
  * `reduced`, `time=day|night`, `weather=0`, `lang=fr`, `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
  * seconds in, with every Pokémon already at its spot. `sky=rain|sun|sand|clear` forces the weather.
+ * The + button logs the terminal it would open; a new session appears in it a few seconds later (until the loop restarts).
  */
 import { promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';
 import { parseAnimData, pickWanted, SPRITE_SOURCE } from '../core/animdata.ts';
+import { Launches } from '../core/launch.ts';
 import { cleanLayout, type Layout, survey } from '../core/layout.ts';
 import { type Dex, recordSeen } from '../core/pokedex.ts';
 import { cleanSetting } from '../core/settings.ts';
@@ -159,6 +161,7 @@ const flag = (name: string) => params.get(name) !== '0';
 const settings: Record<string, unknown> = {
   scope: 'workspace',
   activeMinutes: 20,
+  launchCommand: '',
   sessionRoots: [],
   spawnEffect: pick('effect', ['split', 'ball', 'none'], 'split'),
   speciesMode: pick('mode', ['family', 'random', 'parent'], 'family'),
@@ -250,11 +253,46 @@ function importLayout(): void {
   input.click();
 }
 
+/** Terminals stand in as their names. */
+const launches = new Launches<string>();
+let launched = 0;
+
+/** Logs the terminal the host would open, then a new session shows up in it a few seconds later. */
+function launch(species?: number, shiny?: boolean): void {
+  let command = String(settings.launchCommand ?? '');
+  if (!command) {
+    command = prompt('Command that starts an agent in a terminal')?.trim() ?? '';
+    if (!command) return;
+    settings.launchCommand = command;
+    send({ type: 'settings', values: { ...settings } });
+  }
+  const terminal = `Pokémon Agents: ${species ? `#${species}` : 'new agent'} (${++launched})`;
+  console.info('launch', { terminal, cwd: '/work/app', command, species, shiny });
+  launches.add({ terminal, cwd: '/work/app', at: Date.now(), species, shiny });
+  const id = `dev-launch-${Date.now()}`;
+  const feed = (line: string) => store.apply(id, parseLine(line));
+  setTimeout(() => {
+    const t = Date.now();
+    store.ensureSession(id, t);
+    feed(promptLine('Look around the repository', t));
+    feed(toolLine(`${id}-1`, 'Glob', { pattern: '**/*.ts' }, t + 500));
+  }, 3000);
+  setTimeout(() => {
+    const t = Date.now();
+    feed(resultLine(`${id}-1`, t));
+    feed(textLine('Ready for the next task.', t + 500));
+  }, 9000);
+}
+
 function publish(): void {
   const now = Date.now();
   if (now - t0 > LOOP_MS) restart(now);
   while (next < steps.length && steps[next]!.at <= now - t0) steps[next++]!.run(now);
-  send({ type: 'agents', agents: store.snapshot(now), now });
+  const agents = store.snapshot(now);
+  for (const { sessionId, launch } of launches.update(agents, now)) {
+    if (launch.species) saveOverride(sessionId, { ...overrides()[sessionId], species: launch.species, shiny: launch.shiny });
+  }
+  send({ type: 'agents', agents, now });
 }
 
 window.mockHost = {
@@ -279,7 +317,7 @@ window.mockHost = {
       settings[m.key] = value;
       send({ type: 'config', config: config() });
       send({ type: 'settings', values: { ...settings } });
-    } else if (m.type === 'openSettings') console.info('open the settings editor');
+    } else if (m.type === 'openSettings') console.info('open the settings editor', m.key ?? '');
     else if (m.type === 'override') saveOverride(m.id, m.override);
     else if (m.type === 'rename') {
       const nickname = prompt(`Nickname for "${m.title}"`, overrides()[m.id]?.nickname ?? '');
@@ -287,6 +325,11 @@ window.mockHost = {
     } else if (m.type === 'layout') saveLayout(m.layout);
     else if (m.type === 'exportLayout') exportLayout(m.layout);
     else if (m.type === 'importLayout') importLayout();
+    else if (m.type === 'launch') launch(m.species, m.shiny);
+    else if (m.type === 'focusTerminal') {
+      const sessionId = store.snapshot().find((a) => a.id === m.id)?.sessionId;
+      console.info('show terminal', (sessionId && launches.terminalOf(sessionId)) ?? `none: ${m.id} was not launched from the lab`);
+    }
     else console.info('open', m.path);
   },
 };

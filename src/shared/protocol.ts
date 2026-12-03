@@ -158,8 +158,8 @@ export type ViewMessage =
   | { type: 'ready' }
   /** Writes a setting from the ⚙ panel or the sound button; the host checks the value first. */
   | { type: 'setting'; key: string; value: unknown }
-  /** Opens the settings editor on the extension's settings. */
-  | { type: 'openSettings' }
+  /** Opens the settings editor on the extension's settings, or on one of them. */
+  | { type: 'openSettings'; key?: string }
   | { type: 'open'; path: string }
   | { type: 'sprite'; key: string }
   /** Replaces the agent's override; none clears it. */
@@ -173,4 +173,8 @@ export type ViewMessage =
   /** Asks where to write the layout as JSON. */
   | { type: 'exportLayout'; layout: Layout }
   /** Asks for a JSON file, then saves the layout in it when it is usable. */
-  | { type: 'importLayout' };
+  | { type: 'importLayout' }
+  /** Starts an agent in a new terminal with the user's launch command; its session gets this species, automatic when none. */
+  | { type: 'launch'; species?: number; shiny?: boolean }
+  /** Shows the terminal the agent's session was launched in, if the lab launched it. */
+  | { type: 'focusTerminal'; id: string };

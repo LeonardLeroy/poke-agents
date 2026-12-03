@@ -8,7 +8,8 @@ const label = (v: string | number) => (typeof v === 'number' ? `Gen ${ROMAN[v - 
 export class SettingsPanel {
   readonly el = el('div', 'picker');
   onChange?: (key: string, value: unknown) => void;
-  onOpenEditor?: () => void;
+  /** Opens the settings editor, on one setting when given. */
+  onOpenEditor?: (key?: string) => void;
   private readonly closer = Object.assign(el('button', 'btn', '×'), { title: 'Close', type: 'button' });
   /** Shows a value in the control of its setting. */
   private readonly show = new Map<string, (value: unknown) => void>();
@@ -92,6 +93,13 @@ export class SettingsPanel {
         for (const [i, chip] of [...chips.children].entries()) chip.setAttribute('aria-pressed', String(picked.includes(s.values[i])));
       });
       row.append(el('span', 'setting-name', s.label), chips);
+    } else if (s.type === 'text') {
+      row.classList.add('wide');
+      const value = el('code', 'setting-text');
+      const open = Object.assign(el('button', 'btn', 'Edit…'), { type: 'button', id, title: 'Open the settings editor on this setting' });
+      open.addEventListener('click', () => this.onOpenEditor?.(s.key));
+      this.show.set(s.key, (v) => (value.textContent = typeof v === 'string' && v.trim() ? v : 'not set'));
+      row.append(name, open, value);
     } else {
       const open = Object.assign(el('button', 'btn', 'Edit…'), { type: 'button', id, title: 'Open the settings editor' });
       open.addEventListener('click', () => this.onOpenEditor?.());

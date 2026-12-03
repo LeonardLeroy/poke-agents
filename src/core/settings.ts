@@ -9,7 +9,9 @@ export type Control =
   | { type: 'number'; min: number; integer?: true }
   | { type: 'list'; values: readonly (string | number)[] }
   /** Edited in the settings editor only: a list of paths or a map. */
-  | { type: 'link' };
+  | { type: 'link' }
+  /** Shown as read-only text, edited in the settings editor only: a command run in a shell. */
+  | { type: 'text' };
 
 export type Setting = Control & {
   /** Name under `pokemonAgents.`. */
@@ -24,6 +26,7 @@ export const TYPES = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fi
 export const SETTINGS: readonly Setting[] = [
   { key: 'scope', label: 'Sessions shown', group: 'Sessions', type: 'enum', values: ['workspace', 'all'] },
   { key: 'activeMinutes', label: 'Hide idle sessions after (minutes)', group: 'Sessions', type: 'number', min: 1 },
+  { key: 'launchCommand', label: 'Agent command of the + button', group: 'Sessions', type: 'text', hint: 'From your user settings only.' },
   { key: 'sessionRoots', label: 'Extra session folders', group: 'Sessions', type: 'link' },
   { key: 'spawnEffect', label: 'Sub-agents appear', group: 'Pokémon', type: 'enum', values: ['split', 'ball', 'none'] },
   { key: 'speciesMode', label: 'Sub-agent species', group: 'Pokémon', type: 'enum', values: ['family', 'random', 'parent'] },
@@ -57,6 +60,7 @@ export function cleanSetting(key: unknown, value: unknown): unknown {
     case 'list':
       // in the schema's order, each once
       return Array.isArray(value) ? s.values.filter((v) => value.includes(v)) : undefined;
+    case 'text': // never from the view: it runs in a shell
     default:
       return undefined;
   }
