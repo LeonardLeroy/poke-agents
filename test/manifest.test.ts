@@ -10,8 +10,8 @@ test('every view lives in a contributed panel container', () => {
 });
 
 test('commands and settings use the extension prefix', () => {
-  for (const c of pkg.contributes.commands) assert.match(c.command, /^pokemonAgents\./);
+  for (const c of pkg.contributes.commands) assert.match(c.command, /^pokeAgents\./);
   for (const key of Object.keys(pkg.contributes.configuration?.properties ?? {})) {
-    assert.match(key, /^pokemonAgents\./);
+    assert.match(key, /^pokeAgents\./);
   }
 });

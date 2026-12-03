@@ -18,8 +18,8 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      - run: npm run package -- --out pokemon-agents.vsix
+      - run: npm run package -- --out poke-agents.vsix
       - uses: actions/upload-artifact@v7
         with:
-          name: pokemon-agents-vsix
-          path: pokemon-agents.vsix
+          name: poke-agents-vsix
+          path: poke-agents.vsix

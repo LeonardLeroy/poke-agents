@@ -7,7 +7,7 @@ import { discoverRoots, projectKey, readNewLines, SessionWatcher } from '../src/
 import { promptLine, resultLine, toolLine } from './fixtures.ts';
 
 async function tempHome() {
-  const home = await fs.mkdtemp(path.join(os.tmpdir(), 'pokemon-agents-'));
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), 'poke-agents-'));
   const root = path.join(home, '.agentcli', 'projects');
   const project = path.join(root, projectKey('/work/app'));
   await fs.mkdir(project, { recursive: true });

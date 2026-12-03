@@ -88,7 +88,7 @@ test('permission prompts are told apart from idle reminders', () => {
 });
 
 test('the hook script appends a trimmed line per event, stays silent and always exits 0', () => {
-  const spool = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pokemon-agents-')), 'spool');
+  const spool = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'poke-agents-')), 'spool');
   const script = fileURLToPath(new URL('../src/hook.ts', import.meta.url));
   const run = (input: string, args = [spool]) => spawnSync(process.execPath, [script, ...args], { input, encoding: 'utf8', timeout: 10_000 });
   const event = { session_id: '../s/1', transcript_path: '/t/s.jsonl', cwd: '/w', hook_event_name: 'Notification', message: 'needs your permission to use Bash', tool_input: { secret: 'x' } };

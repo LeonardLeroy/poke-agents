@@ -10,7 +10,7 @@ import { promptLine, toolLine } from './fixtures.ts';
 
 /** A fake dot folder of the agent CLI and a fake extension storage, both in a temp directory. */
 async function sandbox() {
-  const home = await fs.mkdtemp(path.join(os.tmpdir(), 'pokemon-agents-'));
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), 'poke-agents-'));
   const dot = path.join(home, '.agentcli');
   const storage = path.join(home, 'storage');
   const bundled = path.join(home, 'bundled-hook.cjs');

@@ -7,9 +7,9 @@ type Schema = { type: string; scope?: string; enum?: unknown[]; minimum?: number
 const properties: Record<string, Schema> = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).contributes.configuration.properties;
 
 test('the panel shows every setting, with the schema of package.json', () => {
-  assert.deepEqual(SETTINGS.map((s) => `pokemonAgents.${s.key}`).sort(), Object.keys(properties).sort());
+  assert.deepEqual(SETTINGS.map((s) => `pokeAgents.${s.key}`).sort(), Object.keys(properties).sort());
   for (const s of SETTINGS) {
-    const p = properties[`pokemonAgents.${s.key}`]!;
+    const p = properties[`pokeAgents.${s.key}`]!;
     if (s.type === 'boolean') assert.equal(p.type, 'boolean', s.key);
     if (s.type === 'enum') assert.deepEqual(s.values, p.enum, s.key);
     if (s.type === 'number') assert.equal(s.min, p.minimum, s.key);
@@ -21,7 +21,7 @@ test('the panel shows every setting, with the schema of package.json', () => {
 
 test('a command run in a shell cannot come from a workspace or the view', () => {
   for (const s of SETTINGS.filter((s) => s.type === 'text')) {
-    assert.ok(['machine', 'application'].includes(properties[`pokemonAgents.${s.key}`]!.scope!), s.key);
+    assert.ok(['machine', 'application'].includes(properties[`pokeAgents.${s.key}`]!.scope!), s.key);
     assert.equal(cleanSetting(s.key, 'rm -rf /'), undefined, s.key);
   }
 });
