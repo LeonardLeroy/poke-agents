@@ -58,7 +58,9 @@ the open workspace appear on their own.
 | --- | --- |
 | Zoom | Mouse wheel, or the `−` `+` buttons |
 | Pan | Drag the lab |
-| Fit the lab | Double-click, or the `⤢` button |
+| Fit the lab | Double-click the floor, or the `⤢` button |
+| Start a new agent | The `+` button of the team panel: pick its Pokémon (or `Automatic`), a terminal opens running your agent command |
+| Show an agent's terminal | Double-click its Pokémon or its row, for agents started with `+` |
 | Select and follow an agent | Click its Pokémon or its row in the team panel |
 | Clear the selection | Escape, or click the empty floor |
 | Change species, shiny, nickname | Buttons of the details card |
@@ -75,6 +77,11 @@ the open workspace appear on their own.
 The species picker searches English and French names and Pokédex numbers, filters by
 generation and type, and previews the walk cycle before you apply it.
 
+The `+` button opens a terminal in the first workspace folder and types the command of
+`pokemonAgents.launchCommand` in it; the first time, it asks for that command and saves it
+in your user settings. The first session that starts in that folder within a few minutes
+gets the Pokémon you picked, and double-clicking it brings its terminal back.
+
 While editing, blocked tiles show in red and tiles out of reach of the door are darkened;
 `Done` stays disabled until every activity has a workstation in reach.
 
@@ -83,11 +90,16 @@ While editing, blocked tiles show in red and tiles out of reach of the door are 
 Every setting can be changed from the lab's ⚙ panel or the settings editor; both stay in sync.
 Extra session folders and species by agent type open the settings editor.
 
+The agent command runs in a shell, so it is a machine setting: it is read from your user
+settings only, a workspace (a repository you cloned) cannot set it, and the ⚙ panel shows it
+without letting the lab change it. Edit it in the settings editor.
+
 | Setting | Default | Description |
 | --- | --- | --- |
 | `pokemonAgents.scope` | `workspace` | Sessions of the open workspace, or every session on this machine |
 | `pokemonAgents.sessionRoots` | `[]` | Extra transcript folders, laid out as `<root>/<project>/<session>.jsonl` |
 | `pokemonAgents.activeMinutes` | `20` | Hide sessions idle for longer |
+| `pokemonAgents.launchCommand` | `""` | Command the `+` button runs in a new terminal to start an agent; user settings only |
 | `pokemonAgents.spawnEffect` | `split` | `split`, `ball` or `none` |
 | `pokemonAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |
 | `pokemonAgents.speciesByAgentType` | `{}` | For example `{ "orchestrator": "Pikachu", "Explore": "Abra", "Plan": 65 }` |
@@ -122,7 +134,8 @@ parameters mirror the settings: `effect=ball`, `mode=random`, `shiny=1`, `names=
 `bubbles=0`, `links=0`, `sound=1`, `evolution=0`, `reduced`, `time=night`, `weather=0`, `lang=fr`,
 `type=Explore:Abra`, `gen=1`, `types=fire`, plus `hour=21` to force the clock, `sky=rain` (or `sun`,
 `sand`, `clear`) to force the weather, `at=40` to start the session
-40 seconds in and `sheet` to show the bitmap font and icons.
+40 seconds in and `sheet` to show the bitmap font and icons. The `+` button logs the terminal
+it would open in the console, then a new session walks in a few seconds later.
 
 The roster is generated with `node scripts/build-roster.mjs <generation...>` from the
 PokeAPI data and the Sprite Collab tracker. It also rewrites `CREDITS.md`.
