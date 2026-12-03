@@ -97,6 +97,8 @@ export interface ViewConfig {
   names: boolean;
   bubbles: boolean;
   links: boolean;
+  /** Cue sounds are played. */
+  sound: boolean;
   reducedMotion: boolean;
   timeOfDay: 'clock' | 'day' | 'night';
   language: 'en' | 'fr';
@@ -116,6 +118,7 @@ export const DEFAULT_CONFIG: ViewConfig = {
   names: true,
   bubbles: true,
   links: true,
+  sound: false,
   reducedMotion: false,
   timeOfDay: 'clock',
   language: 'en',
@@ -145,6 +148,8 @@ export type HostMessage =
 
 export type ViewMessage =
   | { type: 'ready' }
+  /** The lab toggle: turns sound effects on or off. */
+  | { type: 'sound'; on: boolean }
   | { type: 'open'; path: string }
   | { type: 'sprite'; key: string }
   /** Replaces the agent's override; none clears it. */

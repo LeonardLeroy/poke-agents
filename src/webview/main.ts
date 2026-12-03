@@ -8,6 +8,7 @@ import { connect } from './host.ts';
 import { Lab } from './lab.ts';
 import { TeamPanel } from './panel.ts';
 import { SpeciesPicker } from './picker.ts';
+import { play, sound } from './sound.ts';
 import { SpriteBank } from './sprites.ts';
 
 const roster = pokedex.species as Species[];
@@ -50,12 +51,15 @@ function select(id?: string): void {
 
 function configure(next: ViewConfig): void {
   config = next;
+  sound.on = next.sound;
   lab.configure({ ...next, reducedMotion: next.reducedMotion || reducedMotion.matches });
   panel.refresh();
 }
 
 lab.onSelect = select;
 lab.onDex = () => dexView.open(dex);
+lab.onSound = (on) => host.post({ type: 'sound', on });
+lab.actors.onCue = (cue) => play(cue, performance.now());
 lab.actors.onSeen = (agent, species, shiny) => host.post({ type: 'seen', id: agent.id, kind: agent.kind, species: species.id, shiny });
 app.append(stage, panel.el, picker.el, dexView.el);
 const hour = new URLSearchParams(location.search).get('hour');

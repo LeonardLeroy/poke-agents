@@ -159,6 +159,11 @@ canvas.dragging {
   opacity: 0.85;
 }
 
+.tools button.sound[aria-pressed='false'] {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
 .tools button:hover,
 .btn:hover:not(:disabled) {
   background: #3c3c62;

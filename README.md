@@ -39,6 +39,8 @@ touch and when they wait for you.
   card, and a details card for the
   selected agent: task, todo list, files touched, recent actions with durations, tokens,
   model, branch and timers.
+- **Sound effects.** Optional original chiptune blips when a sub-agent appears or returns,
+  an agent waits for you, or a Pokémon levels up. Off by default; the ♪ button toggles it.
 - **Make it yours.** Pick any species for any agent, toggle shiny colors, give nicknames,
   map agent types to species, choose spawn effects, lighting and what is displayed.
 
@@ -57,6 +59,7 @@ the open workspace appear on their own.
 | Change species, shiny, nickname | Buttons of the details card |
 | Open a touched file | Click it in the details card |
 | Open the Pokédex | The `Dex` button |
+| Turn sound on or off | The ♪ button |
 
 The species picker searches English and French names and Pokédex numbers, filters by
 generation and type, and previews the walk cycle before you apply it.
@@ -78,6 +81,7 @@ generation and type, and previews the walk cycle before you apply it.
 | `pokemonAgents.showNames` | `true` | Orchestrator names under their Pokémon |
 | `pokemonAgents.showBubbles` | `true` | Activity bubbles |
 | `pokemonAgents.showTeamLinks` | `true` | Links between an agent and its sub-agents on hover or selection |
+| `pokemonAgents.sound` | `false` | Short original chiptune sound effects (also the ♪ button of the lab) |
 | `pokemonAgents.reducedMotion` | `false` | No spawn effects, sparks, wandering or bobbing (the system preference is followed too) |
 | `pokemonAgents.timeOfDay` | `clock` | `clock`, `day` or `night` |
 | `pokemonAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
@@ -97,7 +101,7 @@ npm run package   # build a .vsix
 
 The browser harness replays a scripted team session through the real parser. URL
 parameters mirror the settings: `effect=ball`, `mode=random`, `shiny=1`, `names=0`,
-`bubbles=0`, `links=0`, `evolution=0`, `reduced`, `time=night`, `lang=fr`,
+`bubbles=0`, `links=0`, `sound=1`, `evolution=0`, `reduced`, `time=night`, `lang=fr`,
 `type=Explore:Abra`, `gen=1`, `types=fire`, plus `hour=21` to force the clock, `at=40` to start the session
 40 seconds in and `sheet` to show the bitmap font and icons.
 

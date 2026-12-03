@@ -3,6 +3,7 @@ import { type Item, itemOf } from '../core/activity.ts';
 import { animMs, frameAt } from '../core/animdata.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
 import { evolveTo } from '../core/progress.ts';
+import { type Cue, isWaiting, startedWaiting } from '../core/sound.ts';
 import { findSpecies, type Fx, nocturnal, ofGenerations, ofTypes, pickSpecies, type Species, spriteKey, TYPE_FX } from '../core/species.ts';
 import { type Activity, type AgentView, DEFAULT_CONFIG, type SpawnEffect, type ViewConfig } from '../shared/protocol.ts';
 import { drawBubble, drawIcon, type IconName, label } from './font.ts';
@@ -124,6 +125,8 @@ interface Actor {
   hurtAt: number;
   hurtUntil: number;
   popped?: boolean;
+  /** The agent was waiting at the last update, so the chime plays once per episode. */
+  waiting: boolean;
   /** Species and shiny state last reported to the Pokédex. */
   shown?: string;
   look: Look;
@@ -158,6 +161,8 @@ export class Actors {
   selected?: string;
   /** Each species and shiny state a Pokémon shows, once per actor, for the Pokédex. */
   onSeen?: (agent: AgentView, species: Species, shiny: boolean) => void;
+  /** Sound cues for sub-agents appearing or leaving, waiting episodes and level ups; none for the first load or idle exits. */
+  onCue?: (cue: Cue) => void;
   private readonly scene: Scene;
   private readonly bank: SpriteBank;
   private readonly roster: Species[];
@@ -187,6 +192,9 @@ export class Actors {
         continue;
       }
       const actor = this.actors.get(agent.id) ?? this.spawn(agent, now);
+      if (this.config.evolution && agent.level > actor.agent.level) this.onCue?.('levelUp');
+      if (startedWaiting(actor.waiting, agent)) this.onCue?.('waiting');
+      actor.waiting = isWaiting(agent);
       actor.agent = agent;
       this.grow(actor, now);
       if ((agent.lastErrorAt ?? 0) > actor.hurtAt) {
@@ -428,9 +436,11 @@ export class Actors {
       from,
       hurtAt: agent.lastErrorAt ?? 0,
       hurtUntil: 0,
+      waiting: isWaiting(agent),
       look: { x: at.x, y: at.y, alpha: 0, white: 0, tint: C.white, hidden: true },
     };
     if (parent && (entry === 'split' || entry === 'ball')) parent.flashAt = now;
+    if (parent && entry !== 'instant') this.onCue?.('spawn');
     this.actors.set(agent.id, actor);
     return actor;
   }
@@ -501,6 +511,7 @@ export class Actors {
 
   private leave(actor: Actor, now: number, kind: 'recall' | 'done' | 'exit'): void {
     actor.leaving = { start: now, kind };
+    if (kind !== 'exit') this.onCue?.('recall');
     actor.path = [];
     this.release(actor);
     this.retired.add(actor.id);

@@ -2,7 +2,7 @@
  * Browser stand-in for the extension host. Replays a scripted team session through the real
  * transcript parser and agent store, so the preview shows what VS Code would show.
  * Sprites come straight from Sprite Collab; overrides live in localStorage. Settings come from the URL:
- * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`,
+ * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`, `sound=1`,
  * `reduced`, `time=day|night`, `lang=fr`, `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
  * seconds in, with every Pokémon already at its spot.
@@ -20,6 +20,8 @@ const LOOP_MS = 100_000;
 const OVERRIDES_KEY = 'pokemon-agents.overrides';
 const DEX_KEY = 'pokemon-agents.dex';
 const params = new URLSearchParams(location.search);
+/** The lab's sound toggle, kept in memory; `sound=1` turns it on at load. */
+let soundOn = params.get('sound') === '1';
 const MAIN = 'dev-main';
 const DOCS = 'dev-docs';
 const REVIEW = 'dev-review';
@@ -163,6 +165,7 @@ function config(): ViewConfig {
     names: flag('names'),
     bubbles: flag('bubbles'),
     links: flag('links'),
+    sound: soundOn,
     reducedMotion: params.has('reduced'),
     timeOfDay: pick('time', ['clock', 'day', 'night'], 'clock'),
     language: pick('lang', ['en', 'fr'], 'en'),
@@ -203,7 +206,10 @@ window.mockHost = {
       localStorage.setItem(DEX_KEY, JSON.stringify(next));
       send({ type: 'dex', dex: next.dex });
     }
-    else if (m.type === 'override') saveOverride(m.id, m.override);
+    else if (m.type === 'sound') {
+      soundOn = m.on;
+      send({ type: 'config', config: config() });
+    } else if (m.type === 'override') saveOverride(m.id, m.override);
     else if (m.type === 'rename') {
       const nickname = prompt(`Nickname for "${m.title}"`, overrides()[m.id]?.nickname ?? '');
       if (nickname !== null) saveOverride(m.id, { ...overrides()[m.id], nickname });
