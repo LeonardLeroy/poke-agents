@@ -44,6 +44,7 @@ function viewConfig(overrides: Record<string, Override>): ViewConfig {
     names: config.get<boolean>('showNames', true),
     bubbles: config.get<boolean>('showBubbles', true),
     links: config.get<boolean>('showTeamLinks', true),
+    sound: config.get<boolean>('sound', false),
     reducedMotion: config.get<boolean>('reducedMotion', false),
     timeOfDay: config.get<'clock' | 'day' | 'night'>('timeOfDay', 'clock'),
     language: names === 'french' || (names === 'auto' && vscode.env.language.startsWith('fr')) ? 'fr' : 'en',
@@ -118,6 +119,9 @@ export function activate(context: vscode.ExtensionContext): void {
     else if (m.type === 'seen') void see(m);
     else if (m.type === 'override' && typeof m.id === 'string') void saveOverride(m.id, m.override);
     else if (m.type === 'rename' && typeof m.id === 'string') void rename(m.id, String(m.title ?? ''));
+    else if (m.type === 'sound' && typeof m.on === 'boolean') {
+      void vscode.workspace.getConfiguration('pokemonAgents').update('sound', m.on, vscode.ConfigurationTarget.Global);
+    }
     else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
       const file = m.path;
       vscode.window.showTextDocument(vscode.Uri.file(file), { preview: true }).then(undefined, () => {

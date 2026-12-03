@@ -206,6 +206,11 @@
           "default": true,
           "description": "Draw dotted links between an agent and its sub-agents when it is hovered or selected."
         },
+        "pokemonAgents.sound": {
+          "type": "boolean",
+          "default": false,
+          "description": "Play short original chiptune sound effects when a sub-agent appears or returns, an agent waits for you, or a Pokémon levels up. Also toggled by the sound button in the lab."
+        },
         "pokemonAgents.reducedMotion": {
           "type": "boolean",
           "default": false,
