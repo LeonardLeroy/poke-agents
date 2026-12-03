@@ -1,5 +1,6 @@
 import type { Action, Activity, AgentView, FileTouch, Todo } from '../shared/protocol.ts';
 import { activityOf, detailOf, isSpawnTool, mayAskPermission, todoList } from './activity.ts';
+import { type HookEvent, isPermissionPrompt } from './hooks.ts';
 import { levelOf, xpOf } from './progress.ts';
 import { cleanText, type TranscriptEvent } from './transcript.ts';
 
@@ -36,7 +37,16 @@ interface Agent extends Omit<AgentView, 'activity' | 'maybeWaiting' | 'tool' | '
   promptSeen: boolean;
   /** Todos seen turning completed, over every todo list of the agent. */
   todosDone: number;
+  /** Id in the sub-agent's transcript file name, which hook events use. */
+  fileId?: string;
+  /** A hook said this agent asks the user for a permission, at this time; cleared by any later activity. */
+  askedAt?: number;
+  /** A hook said the turn ended at this time: older transcript lines do not wake the agent again. */
+  stoppedAt?: number;
 }
+
+/** Transcript events from before a hook's stop event do not reopen the turn. */
+const afterStop = (a: Agent, t: number): boolean => a.stoppedAt === undefined || t > a.stoppedAt;
 
 const MAX_HISTORY = 25;
 const MAX_FILES = 15;
@@ -51,6 +61,8 @@ export class AgentStore {
   private readonly agents = new Map<string, Agent>();
   /** Spawning tool id to the id of the agent that issued it. */
   private readonly spawners = new Map<string, string>();
+  /** Sessions a hook event came from. */
+  private readonly hooked = new Set<string>();
 
   private create(id: string, sessionId: string, t: number, patch: Partial<Agent>): Agent {
     const a: Agent = {
@@ -97,6 +109,7 @@ export class AgentStore {
         title: meta.description || meta.agentType || 'Sub-agent',
       });
     }
+    a.fileId = fileAgentId;
     if (meta.agentType) a.agentType = meta.agentType;
     if (meta.spawnDepth) a.depth = meta.spawnDepth;
     if (meta.finished && a.doneAt === undefined) a.doneAt = Math.max(t, a.lastEventAt);
@@ -113,6 +126,7 @@ export class AgentStore {
     if ('t' in e && e.t) {
       a.lastEventAt = Math.max(a.lastEventAt, e.t);
       a.startedAt = Math.min(a.startedAt, e.t);
+      if (a.askedAt !== undefined && e.t > a.askedAt) a.askedAt = undefined;
     }
     switch (e.kind) {
       case 'title':
@@ -123,7 +137,7 @@ export class AgentStore {
         if (e.branch) a.branch = e.branch;
         return;
       case 'prompt':
-        a.turnEnded = false;
+        if (afterStop(a, e.t)) a.turnEnded = false;
         if (a.kind === 'orchestrator') a.task = clip(e.text, 240);
         else if (!a.task) a.task = clip(e.text, 240);
         if (!a.promptSeen && a.kind === 'orchestrator' && a.title.startsWith('Session ')) a.title = clip(e.text, 48);
@@ -136,7 +150,7 @@ export class AgentStore {
         return;
       case 'thinking':
       case 'text':
-        a.turnEnded = false;
+        if (afterStop(a, e.t)) a.turnEnded = false;
         return;
       case 'usage':
         if (e.model) a.model = e.model;
@@ -162,11 +176,13 @@ export class AgentStore {
   }
 
   private onTool(a: Agent, e: Extract<TranscriptEvent, { kind: 'tool' }>): void {
-    a.turnEnded = false;
     a.toolCount++;
     const activity = activityOf(e.name);
     const action: Action = { tool: e.name, detail: detailOf(e.name, e.input), activity, t: e.t };
-    a.pending.set(e.id, { name: e.name, t: e.t, action });
+    if (afterStop(a, e.t)) {
+      a.turnEnded = false;
+      a.pending.set(e.id, { name: e.name, t: e.t, action });
+    }
     a.history.push(action);
     if (a.history.length > MAX_HISTORY) a.history.shift();
 
@@ -228,6 +244,7 @@ export class AgentStore {
 
   removeSession(sessionId: string): void {
     for (const [id, a] of this.agents) if (a.sessionId === sessionId) this.agents.delete(id);
+    this.hooked.delete(sessionId);
     for (const [tool, owner] of this.spawners) if (owner === sessionId || owner.startsWith(sessionId + '/')) this.spawners.delete(tool);
   }
 
@@ -243,14 +260,57 @@ export class AgentStore {
     for (const a of this.agents.values()) {
       if (a.kind === 'subagent' && a.doneAt === undefined && now - a.lastEventAt > ORPHAN_MS) a.doneAt = a.lastEventAt;
       if (a.doneAt !== undefined && now - a.doneAt > LINGER_MS) continue;
-      out.push(view(a, now, kids.get(a.id) ?? 0));
+      out.push(view(a, now, kids.get(a.id) ?? 0, this.hooked.has(a.sessionId)));
     }
     return out;
   }
+
+  /** Merges a lifecycle event from the CLI hooks; events older than the transcript activity they target are ignored. */
+  hook(e: HookEvent): void {
+    const o = this.agents.get(e.session);
+    if (!o || o.kind !== 'orchestrator') return;
+    this.hooked.add(e.session);
+    const team = [...this.agents.values()].filter((a) => a.sessionId === e.session && a.doneAt === undefined);
+    switch (e.event) {
+      case 'Notification': {
+        if (!isPermissionPrompt(e)) return;
+        // the prompt names no agent: the one whose newest tool call is still pending asks
+        let who = o;
+        let newest = -1;
+        for (const a of team) for (const p of a.pending.values()) if (p.t > newest) [who, newest] = [a, p.t];
+        if (e.t >= who.lastEventAt) who.askedAt = e.t;
+        return;
+      }
+      case 'UserPromptSubmit':
+        for (const a of team) a.askedAt = undefined;
+        if (e.t < o.lastEventAt) return;
+        o.turnEnded = false;
+        o.lastEventAt = e.t;
+        return;
+      case 'Stop':
+      case 'SessionEnd':
+        if (e.t < o.lastEventAt) return;
+        o.askedAt = undefined;
+        o.pending.clear();
+        o.turnEnded = true;
+        o.turnEndedAt = o.stoppedAt = o.lastEventAt = e.t;
+        return;
+      case 'SubagentStop': {
+        const running = team.filter((a) => a.kind === 'subagent');
+        // without an id, only a lone sub-agent can be told apart
+        const sub = e.agent ? running.find((a) => a.fileId === e.agent) : running.length === 1 ? running[0] : undefined;
+        if (!sub) return;
+        sub.askedAt = undefined;
+        sub.doneAt = Math.max(e.t, sub.lastEventAt);
+        return;
+      }
+    }
+  }
 }
 
-function view(a: Agent, now: number, kidsDone: number): AgentView {
-  const { pending, turnEnded, lastUsageId, background, promptSeen, todosDone, ...rest } = a;
+/** With hooks, `hooked` is set: permission prompts are known exactly and the timing guess is left out. */
+function view(a: Agent, now: number, kidsDone: number, hooked: boolean): AgentView {
+  const { pending, turnEnded, lastUsageId, background, promptSeen, todosDone, fileId, askedAt, stoppedAt, ...rest } = a;
   const xp = xpOf({ toolCount: a.toolCount, todosDone, kidsDone });
   let activity: Activity = 'thinking';
   let maybeWaiting = false;
@@ -258,9 +318,10 @@ function view(a: Agent, now: number, kidsDone: number): AgentView {
   for (const p of pending.values()) if (!current || p.t >= current.t) current = p;
 
   if (a.doneAt !== undefined) activity = 'done';
+  else if (askedAt !== undefined) activity = 'waiting';
   else if (current) {
     activity = current.action.activity;
-    maybeWaiting = activity !== 'waiting' && mayAskPermission(current.name) && now - current.t > WAIT_MS && now - a.lastEventAt > WAIT_MS;
+    maybeWaiting = !hooked && activity !== 'waiting' && mayAskPermission(current.name) && now - current.t > WAIT_MS && now - a.lastEventAt > WAIT_MS;
   } else if (turnEnded || now - a.lastEventAt > STALL_MS) {
     activity = now - a.lastEventAt > SLEEP_MS ? 'sleeping' : 'idle';
   }
