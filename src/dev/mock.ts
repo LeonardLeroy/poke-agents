@@ -3,9 +3,9 @@
  * transcript parser and agent store, so the preview shows what VS Code would show.
  * Sprites come straight from Sprite Collab; overrides live in localStorage. Settings come from the URL:
  * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`, `sound=1`,
- * `reduced`, `time=day|night`, `lang=fr`, `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
+ * `reduced`, `time=day|night`, `weather=0`, `lang=fr`, `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
- * seconds in, with every Pokémon already at its spot.
+ * seconds in, with every Pokémon already at its spot. `sky=rain|sun|sand|clear` forces the weather.
  */
 import { promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';
@@ -168,6 +168,7 @@ function config(): ViewConfig {
     sound: soundOn,
     reducedMotion: params.has('reduced'),
     timeOfDay: pick('time', ['clock', 'day', 'night'], 'clock'),
+    weather: flag('weather'),
     language: pick('lang', ['en', 'fr'], 'en'),
     evolution: flag('evolution'),
     overrides: overrides(),

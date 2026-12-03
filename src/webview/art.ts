@@ -2,6 +2,7 @@
  * Original procedural pixel art for the lab: floors, walls and furniture.
  * Static pieces render once into canvases; animated details are drawn every frame.
  */
+import type { Weather } from '../core/weather.ts';
 import { BAYER, C, hash, makeCanvas, pick, Pix, rng } from './pix.ts';
 
 export function sprite(w: number, h: number, draw: (p: Pix) => void): HTMLCanvasElement {
@@ -158,21 +159,53 @@ const DAY_SKY = [C.b3, '#73b4ef', C.b4];
 const DAWN_SKY = [C.p3, C.pk2, C.y4];
 const DUSK_SKY = [C.p2, C.r4, C.y3];
 const NIGHT_SKY = [C.b0, '#18224f', C.p0];
+const SUNNY_SKY = ['#73b4ef', C.b4, '#d2ecff'];
+/** Star positions before wrapping into a window: the first nine always shine, a clear night shows the rest. */
+const STARS = Array.from({ length: 14 }, (_, i) => [hash(`star${i}`), hash(`sky${i}`)] as const);
+
+/**
+ * Weather over the sky: its colors by day, at dawn or dusk and by night, how much sky it covers at full
+ * strength, how much thinner it gets away from where its clouds gather, and the milliseconds it takes to drift a pixel.
+ */
+const VEILS = {
+  rain: { day: [C.m3, C.t1, C.m4], low: [C.shade, C.m2, C.m3], night: [C.m1, C.shade, C.m2], cover: 3.5, patch: 2.5, drift: 500 },
+  sand: { day: [C.w4, C.w5, C.w6], low: [C.w2, C.w3, C.y2], night: [C.w0, C.w1, C.y0], cover: 1.5, patch: 0.5, drift: 120 },
+  sun: { day: SUNNY_SKY, low: SUNNY_SKY, night: SUNNY_SKY, cover: 0.6, patch: 0, drift: 1 },
+};
+
+/** Where clouds gather, from 0 to 1, over a strip 16 pixels tall that wraps around every 64 pixels. */
+const CLOUDS = Float32Array.from({ length: 64 * 16 }, (_, k) => {
+  const a = ((k % 64) / 64) * Math.PI * 2;
+  const j = k >> 6;
+  return 0.5 + 0.25 * Math.sin(a * 2 + j * 0.2) + 0.15 * Math.sin(a * 3 - j * 0.3 + 1.7) + 0.1 * Math.sin(a * 5 + j * 0.5 + 0.4);
+});
 
 /**
  * Sky seen through a window (dark 0 day, 1 night): day colors turn into pink at dawn or orange at
  * dusk, then night, each change dithered in. With `sun`, the sun rises or sets in this window.
+ * Weather covers it with grey clouds, amber haze or a brighter blue; `still` stops its particles.
  */
-export function sky(p: Pix, x: number, y: number, w: number, h: number, dark: number, dawn: boolean, sun: boolean, t: number): void {
+export function sky(p: Pix, x: number, y: number, w: number, h: number, dark: number, dawn: boolean, sun: boolean, t: number, weather: Weather, still: boolean): void {
   const ctx = p.ctx;
   const low = dawn ? DAWN_SKY : DUSK_SKY;
   const [from, to, k] = dark < 0.5 ? [DAY_SKY, low, dark * 2] : [low, NIGHT_SKY, dark * 2 - 1];
+  const wt = still ? 0 : t;
+  const veil = weather.kind === 'clear' ? undefined : VEILS[weather.kind];
+  const vfrom = !veil ? from : dark < 0.5 ? veil.day : veil.low;
+  const vto = !veil ? to : dark < 0.5 ? veil.low : veil.night;
+  // sunshine only brightens a daytime sky
+  const cover = veil ? weather.strength * veil.cover * (weather.kind === 'sun' ? Math.max(0, 1 - dark * 2) : 1) : 0;
+  const shift = veil ? x + Math.floor(wt / veil.drift) : 0;
+  const patch = veil?.patch ?? 0;
   for (let j = 0; j < h; j++) {
     const v = (j / h) * 3;
     const band = Math.floor(v);
     const edge = v - band > 0.65 && band < 2;
     for (let i = 0; i < w; i++) {
-      const bands = BAYER[(j % 4) * 4 + (i % 4)]! < k * 16 ? to : from;
+      const b = BAYER[(j % 4) * 4 + (i % 4)]!;
+      // the weather takes the pixels the night comes to last, thicker where its clouds gather
+      const covered = 15 - b < (cover - (1 - CLOUDS[(j & 15) * 64 + ((i + shift) & 63)]!) * patch) * 16;
+      const bands = b < k * 16 ? (covered ? vto : to) : covered ? vfrom : from;
       p.px(x + i, y + j, bands[edge && (i + j) % 2 === 0 ? band + 1 : band]!);
     }
   }
@@ -180,37 +213,88 @@ export function sky(p: Pix, x: number, y: number, w: number, h: number, dark: nu
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.clip();
-  if (sun && dark > 0 && dark < 1) {
+  // clouds and haze hide the sun, the moon and the stars; sunshine clears the clouds away
+  const veiled = weather.kind === 'rain' || weather.kind === 'sand' ? weather.strength : 0;
+  const clear = weather.kind === 'sun' ? weather.strength : 0;
+  if (sun && dark > 0 && dark < 1 && veiled < 0.5) {
     // low over the horizon, higher as the day comes
     const sy = y + h + 1 - Math.round((1 - dark) * (h - 2));
     p.ellipse(x + w - 8, sy, 3, 3, dawn ? C.y3 : C.y2);
     p.ellipse(x + w - 8, sy, 2, 2, C.y4);
   }
   if (dark >= 0.75) {
-    for (let i = 0; i < 9; i++) {
-      const sx = x + (hash(`star${i}`) % w);
-      const sy = y + (hash(`sky${i}`) % (h - 2));
-      if ((Math.floor(t / 700) + i) % 5 !== 0) p.px(sx, sy, i % 3 ? C.y4 : C.white);
+    for (let i = 0, n = Math.round(9 * (1 - veiled) + 5 * clear); i < n; i++) {
+      const [sx, sy] = STARS[i]!;
+      if (clear > 0.5 || (Math.floor(t / 700) + i) % 5 !== 0) p.px(x + (sx % w), y + (sy % (h - 2)), i % 3 ? C.y4 : C.white);
     }
-    p.ellipse(x + w - 7, y + 4, 2, 2, C.pa3);
-    p.ellipse(x + w - 6, y + 3, 2, 2, to[0]!);
+    if (veiled < 0.5) {
+      p.ellipse(x + w - 7, y + 4, 2, 2, C.pa3);
+      p.ellipse(x + w - 6, y + 3, 2, 2, to[0]!);
+    }
   } else {
-    for (let i = 0; i < 2; i++) {
+    const rain = weather.kind === 'rain' && weather.strength > 0.25;
+    const thin = weather.kind === 'sun' || weather.kind === 'sand' ? weather.strength : 0;
+    for (let i = 0, n = Math.max(0, Math.round(2 - 3 * thin)); i < n; i++) {
       const cx = x - 10 + ((t / (1800 + i * 900) + i * 17) % (w + 14));
       const cy = y + 3 + i * 6;
-      // lit from below by a low sun
-      const [cloud, under] = dark < 0.25 ? [C.white, C.b4] : dawn ? [C.pa3, C.pk] : [C.pk2, C.r4];
+      // lit from below by a low sun, grey with rain
+      const [cloud, under] = rain ? [C.m4, C.m3] : dark < 0.25 ? [C.white, C.b4] : dawn ? [C.pa3, C.pk] : [C.pk2, C.r4];
       p.rect(cx + 1, cy, 6, 2, cloud);
       p.rect(cx, cy + 1, 9, 2, cloud);
       p.h(cx + 1, cy + 3, 8, under);
     }
   }
+  weatherFx(p, x, y, w, h, dark, weather, wt);
   ctx.restore();
   // mullions on top of the sky
   p.rect(x + 13, y, 2, h, C.w2);
   p.h(x + 13, y, 1, C.w3);
   p.rect(x, y + 7, w, 2, C.w2);
   p.h(x, y + 7, w, C.w3);
+}
+
+const GRAINS = [C.y3, C.w6, C.y2];
+const NIGHT_GRAINS = [C.w3, C.y1, C.w2];
+/** Arm length of the glint on the glass through one twinkle. */
+const TWINKLE = [1, 2, 1, 0, 0, 0, 0, 0];
+
+/** Over a window's sky: rain streaks and drops on the glass, blown sand grains, or a glint of sunshine. */
+function weatherFx(p: Pix, x: number, y: number, w: number, h: number, dark: number, { kind, strength }: Weather, t: number): void {
+  const night = dark >= 0.6;
+  if (kind === 'rain') {
+    for (let i = 0, n = Math.round(strength * 12); i < n; i++) {
+      // each streak falls at its own pace, slanted by the wind
+      const fall = ((t / (240 + (i % 3) * 60) + i * 0.37) % 1) * (h + 4) - 3;
+      p.v(x + ((i * 11 + Math.floor(fall / 4)) % w), y + Math.floor(fall), 2 + (i % 2), night ? C.m4 : C.t3);
+    }
+    for (let i = 0, n = Math.round(strength * 5); i < n; i++) {
+      // drops on the glass slide down now and then
+      const dx = x + ((i * 7 + 3) % w);
+      const dy = y + ((i * 5 + Math.floor(t / (1500 + i * 400))) % (h - 1));
+      p.px(dx, dy, night ? C.m5 : C.t4);
+      p.px(dx, dy + 1, night ? C.m1 : C.m3);
+    }
+  } else if (kind === 'sand') {
+    const grains = night ? NIGHT_GRAINS : GRAINS;
+    for (let i = 0, n = Math.round(strength * 16); i < n; i++) {
+      // blown across, bobbing in the wind
+      const gx = x + Math.floor(((t / (600 + (i % 4) * 150) + i * 0.29) % 1) * w);
+      p.px(gx, y + ((i * 5) % h) + Math.round(Math.sin(t / 240 + i)), grains[i % 3]!);
+    }
+  } else if (kind === 'sun' && dark < 0.75) {
+    // a glint twinkles on the glass, or stays small and still
+    const size = Math.min(Math.round(strength * 2), TWINKLE[Math.floor(t / 160) % 8]!);
+    const gx = x + w - 6;
+    const gy = y + 3;
+    if (size > 0) p.px(gx, gy, C.white);
+    for (let d = 1; d <= size; d++) {
+      const c = d === 1 ? C.y4 : C.pa3;
+      p.px(gx - d, gy, c);
+      p.px(gx + d, gy, c);
+      p.px(gx, gy - d, c);
+      p.px(gx, gy + d, c);
+    }
+  }
 }
 
 export function clockFace(p: Pix, cx: number, cy: number): void {

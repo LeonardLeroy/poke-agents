@@ -64,6 +64,8 @@ lab.actors.onSeen = (agent, species, shiny) => host.post({ type: 'seen', id: age
 app.append(stage, panel.el, picker.el, dexView.el);
 const hour = new URLSearchParams(location.search).get('hour');
 if (hour !== null && Number.isFinite(Number(hour))) lab.hour = Number(hour);
+const sky = new URLSearchParams(location.search).get('sky');
+if (sky === 'clear' || sky === 'rain' || sky === 'sun' || sky === 'sand') lab.sky = sky;
 reducedMotion.addEventListener('change', () => configure(config));
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
@@ -74,7 +76,7 @@ addEventListener('keydown', (e) => {
 
 host.listen((m) => {
   if (m.type === 'agents') {
-    lab.update(m.agents);
+    lab.update(m.agents, m.now);
     panel.update(m.agents, m.now);
     if (selected && !m.agents.some((a) => a.id === selected)) select(undefined);
   } else if (m.type === 'sprite') bank.receive(m);

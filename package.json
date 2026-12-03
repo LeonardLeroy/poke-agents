@@ -232,6 +232,11 @@
           "default": "clock",
           "description": "Lighting of the lab."
         },
+        "pokemonAgents.weather": {
+          "type": "boolean",
+          "default": true,
+          "description": "Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches."
+        },
         "pokemonAgents.speciesNames": {
           "type": "string",
           "enum": [

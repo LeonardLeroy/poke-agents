@@ -1,4 +1,5 @@
 /** The lab layout: background, furniture, workstations with their slots, and lighting. */
+import type { Weather } from '../core/weather.ts';
 import type { Activity } from '../shared/protocol.ts';
 import * as art from './art.ts';
 import { BAYER, C, type Pix } from './pix.ts';
@@ -326,6 +327,15 @@ function tint(dark: number, dawn: boolean): string {
   return `rgb(${c.join(', ')})`;
 }
 
+/** Daylight shafts at full strength of each weather: brighter in sunshine, dimmer under clouds or haze. */
+const SHAFTS: Record<Weather['kind'], number> = { clear: 0, sun: 0.8, rain: -0.7, sand: -0.3 };
+/** Rain dims the room toward blue-grey, sand warms it toward amber: multiply colors from none to full in 16 steps. */
+const WEATHER_TINT: Partial<Record<Weather['kind'], readonly string[]>> = {
+  rain: Array.from({ length: 17 }, (_, i) => `rgb(${mix([255, 255, 255], [208, 216, 238], i / 16).join(', ')})`),
+  sand: Array.from({ length: 17 }, (_, i) => `rgb(${mix([255, 255, 255], [255, 236, 198], i / 16).join(', ')})`),
+};
+const MOTE = 'rgba(255, 228, 168, 0.6)';
+
 const pools = new Map<string, HTMLCanvasElement>();
 
 /** A pool of light: an ellipse brightest in its middle, falling off in four dithered steps. */
@@ -379,10 +389,10 @@ export class Scene {
     return best;
   }
 
-  drawWall(p: Pix, t: number, date: Date, dark: number, busy: ReadonlySet<Piece>): void {
+  drawWall(p: Pix, t: number, date: Date, dark: number, busy: ReadonlySet<Piece>, weather: Weather, still: boolean): void {
     // the sun rises in the right window and sets in the left one
     const dawn = date.getHours() < 12;
-    WINDOWS.forEach((x, i) => art.sky(p, x + 2, 6, 28, 16, dark, dawn, i === (dawn ? 1 : 0), t));
+    WINDOWS.forEach((x, i) => art.sky(p, x + 2, 6, 28, 16, dark, dawn, i === (dawn ? 1 : 0), t, weather, still));
     art.clockHands(p, CLOCK[0], CLOCK[1], date);
     for (const piece of this.pieces) if (piece.layer === 'wall') piece.animate?.(p, t, busy.has(piece));
   }
@@ -396,23 +406,44 @@ export class Scene {
     piece.animate?.(p, t, busy);
   }
 
-  /** Daylight shafts, the dawn, dusk or night tint, then pools of light under lamps and screens. */
-  light(g: CanvasRenderingContext2D, date: Date, dark: number, busy: ReadonlySet<Piece>, t: number): void {
+  /**
+   * Daylight shafts, the dawn, dusk or night tint, then pools of light under lamps and screens.
+   * Sunshine brightens the shafts, rain dims them and the room, sand turns it amber with dust in the light.
+   */
+  light(g: CanvasRenderingContext2D, date: Date, dark: number, busy: ReadonlySet<Piece>, t: number, weather: Weather, still: boolean): void {
     const hour = date.getHours() + date.getMinutes() / 60;
     const dawn = hour < 12;
+    const { kind, strength } = weather;
     g.globalCompositeOperation = 'lighter';
     if (dark < 1) {
       // the sun shines from the right in the morning, from the left in the evening, longer when low
       const sun = Math.max(-1, Math.min(1, (hour - 13) / 7));
       const len = Math.round(60 + 30 * Math.abs(sun));
       const rgb = mix([255, 244, 214], dawn ? [255, 200, 220] : [255, 180, 120], Math.min(1, dark * 2)).join(', ');
+      const shine = (1 - dark) * (1 + strength * SHAFTS[kind]);
+      const wt = still ? 0 : t;
       for (const x of WINDOWS) {
         for (let j = 0; j < len; j++) {
           const a = Math.ceil((1 - j / len) * 4) / 4;
-          g.fillStyle = `rgba(${rgb}, ${(0.11 * a * (1 - dark)).toFixed(3)})`;
+          g.fillStyle = `rgba(${rgb}, ${(0.11 * a * shine).toFixed(3)})`;
           g.fillRect(x + 3 + Math.floor(j * 0.9 * sun), 26 + j, 26, 1);
         }
+        if (kind !== 'sand') continue;
+        // dust motes drifting in the light
+        g.fillStyle = MOTE;
+        g.globalAlpha = 1 - dark;
+        for (let i = 0, n = Math.round(strength * 8); i < n; i++) {
+          const j = 4 + ((i * 23 + x) % (len - 8)) + Math.round(Math.sin(wt / 2300 + i * 1.7) * 3);
+          g.fillRect(x + 4 + ((i * 11) % 24) + Math.round(Math.sin(wt / 1700 + i * 2.3) * 2) + Math.floor(j * 0.9 * sun), 26 + j, 1, 1);
+        }
+        g.globalAlpha = 1;
       }
+    }
+    const veil = WEATHER_TINT[kind];
+    if (veil) {
+      g.globalCompositeOperation = 'multiply';
+      g.fillStyle = veil[Math.round(strength * 16)]!;
+      g.fillRect(0, 0, W, H);
     }
     if (dark > 0) {
       g.globalCompositeOperation = 'multiply';
