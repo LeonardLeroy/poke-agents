@@ -89,6 +89,9 @@ export function itemOf(tool: string, detail: string): Item | undefined {
   return undefined;
 }
 
+/** A command that runs tests, from the tool and its detail: `npm test`, `pytest -q`, "Run the test suite"... */
+export const isTestRun = (tool: string, detail: string): boolean => activityOf(tool) === 'running' && TESTS.test(detail.toLowerCase());
+
 /** Planning tools carry their list as `todos` or `items` of `{ content, status }`. */
 export function todoList(input: Record<string, unknown>): unknown[] | undefined {
   const list = Array.isArray(input.todos) ? input.todos : Array.isArray(input.items) ? input.items : undefined;
