@@ -34,6 +34,12 @@ test('malformed sightings are ignored and the counted list is capped', () => {
   assert.equal(next.counted[0], 'old1#1');
 });
 
+test('generation III is counted as its own generation', () => {
+  const sp = (id: number, gen: number) => ({ id, gen }) as Species;
+  const dex: Dex = { 252: { first: T, sessions: 1, agents: 0 } };
+  assert.deepEqual(perGen(dex, [sp(1, 1), sp(152, 2), sp(252, 3), sp(253, 3)]).at(-1), { gen: 3, seen: 1, total: 2 });
+});
+
 test('generations count the species met', () => {
   const sp = (id: number, gen: number) => ({ id, gen }) as Species;
   const roster = [sp(1, 1), sp(2, 1), sp(152, 2), sp(3, 1)];

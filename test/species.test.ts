@@ -113,6 +113,26 @@ test('every roster type has particles, and liked furniture exists in the lab', (
   }
 });
 
+test('the roster holds generations I to III with their baby families', () => {
+  const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
+  const count = (gen: number) => roster.filter((s) => s.gen === gen).length;
+  assert.deepEqual([count(1), count(2), count(3)], [151, 100, 135]);
+  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 386 }, (_, i) => i + 1));
+  assert.ok(roster.filter((s) => s.gen === 3).every((s) => s.sprite), 'every generation III species has a sprite');
+  const family = (id: number) => roster.filter((s) => s.chain === findSpecies(roster, id)!.chain).map((s) => s.id);
+  assert.deepEqual(family(183), [183, 184, 298], 'Azurill opens the Marill line');
+  assert.deepEqual(family(202), [202, 360], 'Wynaut opens the Wobbuffet line');
+  const wobbuffet = findSpecies(roster, 'Wobbuffet')!;
+  assert.equal(pickSpecies(roster, 3, wobbuffet, 'family', false, true)?.id, 360, 'sub-agents of sub-agents get the baby');
+  assert.equal(pickSpecies(roster, 3, wobbuffet)?.id, 202, 'direct sub-agents of a lone second stage stay as they are');
+  assert.ok(roster.filter((s) => s.baby).every((s) => s.stage === 0));
+  assert.ok(ofGenerations(roster, [3]).every((s) => s.gen === 3));
+});
+
+test('generation III night creatures stay up', () => {
+  assert.ok([313, 314, 331, 337].every((id) => nocturnal(sp(id, 1, 0))), 'Volbeat, Illumise, Cacnea, Lunatone');
+});
+
 test('overrides keep only valid fields', () => {
   assert.deepEqual(cleanOverride({ species: 25, shiny: true, nickname: '  Sparky  ', extra: 1 }), { species: 25, shiny: true, nickname: 'Sparky' });
   assert.deepEqual(cleanOverride({ species: 2.5, shiny: 'yes', nickname: 'x'.repeat(40) }), { nickname: 'x'.repeat(24) });
