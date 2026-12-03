@@ -1,0 +1,11 @@
+name: Idea
+description: A feature, a new agent tool to support, something for the lab
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you would like to see, and why it would help.
+    validations:
+      required: true
