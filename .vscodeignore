@@ -1,5 +1,6 @@
 **
 !dist/extension.cjs
+!dist/hook.cjs
 !dist/webview.js
 !dist/webview.css
 !media/**

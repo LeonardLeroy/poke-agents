@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { addHooks, HOOK_EVENTS, HOOK_SCRIPT, hasOurHooks, hookCommand, isPermissionPrompt, parseHookLine, removeHooks } from '../src/core/hooks.ts';
 
 const CMD = hookCommand(`/store/${HOOK_SCRIPT}`, '/store/spool')!;
@@ -80,4 +85,28 @@ test('permission prompts are told apart from idle reminders', () => {
   assert.ok(!isPermissionPrompt(n('waiting for your input')));
   assert.ok(!isPermissionPrompt(n('needs your permission', 'idle_prompt')));
   assert.ok(!isPermissionPrompt({ event: 'Stop', session: 's', t: 0 }));
+});
+
+test('the hook script appends a trimmed line per event, stays silent and always exits 0', () => {
+  const spool = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pokemon-agents-')), 'spool');
+  const script = fileURLToPath(new URL('../src/hook.ts', import.meta.url));
+  const run = (input: string, args = [spool]) => spawnSync(process.execPath, [script, ...args], { input, encoding: 'utf8', timeout: 10_000 });
+  const event = { session_id: '../s/1', transcript_path: '/t/s.jsonl', cwd: '/w', hook_event_name: 'Notification', message: 'needs your permission to use Bash', tool_input: { secret: 'x' } };
+  for (const input of [JSON.stringify(event), '{broken', '{}', JSON.stringify({ ...event, hook_event_name: 'PreCompact' }), 'x'.repeat(70 * 1024)]) {
+    const r = run(input);
+    assert.equal(r.status, 0);
+    assert.equal(r.stdout, '');
+  }
+  assert.equal(run(JSON.stringify(event), []).status, 0, 'no spool argument');
+  run(JSON.stringify({ session_id: '../s/1', hook_event_name: 'SubagentStop', agent_transcript_path: '/t/s/subagents/agent-abc.jsonl' }));
+  assert.deepEqual(fs.readdirSync(spool), ['___s_1.jsonl']);
+  const lines = fs.readFileSync(path.join(spool, '___s_1.jsonl'), 'utf8').trim().split('\n');
+  assert.ok(!lines.some((l) => l.includes('secret')));
+  assert.deepEqual(
+    lines.map(parseHookLine).map((e) => [e?.event, e?.session, e?.message, e?.agent]),
+    [
+      ['Notification', '../s/1', event.message, undefined],
+      ['SubagentStop', '../s/1', undefined, 'abc'],
+    ],
+  );
 });
