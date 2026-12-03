@@ -43,15 +43,22 @@ Coming next, help welcome: [Codex CLI](https://github.com/LeonardLeroy/poke-agen
 
 ## Features
 
+Each piece of furniture is a workstation: the **library** to read, **desks** to write, the
+**server racks** to run commands, the **map table** to search, the **radio** to browse the web,
+the **workbench** for other tools, the **help desk** when an agent waits for you, the
+**teleporter** to delegate and the **cushions** to sleep.
+
 | | |
 | --- | --- |
+| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/details.png" alt="Details card of a selected agent"> | **Click a Pokémon** to follow it: its task, todo list, files touched, recent actions, tokens, model and branch. |
 | <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/night.png" alt="The lab at night in the rain"> | **A living lab.** Day and night follow your clock, lamps glow after dark, rain falls while errors pile up and the sun comes out after green tests. |
 | <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/basement.png" alt="The basement with background tasks"> | **A basement for background work.** Dev servers, monitors and long commands run on machines downstairs, with who started them. |
-| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/dex.png" alt="The Pokédex"> | **493 species, levels and a Pokédex.** Sub-agents come from the same evolution family, Pokémon level up and evolve as they work, shinies show up now and then. |
-| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/editor.png" alt="The layout editor"> | **Make it yours.** Rearrange the lab, pick species and nicknames, and change every setting from the ⚙ panel. |
+| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/picker.png" alt="The species picker"> | **493 species, levels and a Pokédex.** Pick any species, shiny or nickname per agent. Sub-agents come from the same evolution family, and Pokémon level up and evolve as they work. |
+| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/editor.png" alt="The layout editor"> | **Rearrange the lab.** Move, turn, add or remove furniture, paint the floor, share layouts as JSON. |
+| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/settings.png" alt="The settings panel"> | **Every setting one click away.** The ⚙ panel changes spawn effects, generations, types, lighting, weather, sounds and more, live. |
 
-Also: a + button to launch a new agent in a terminal, activity bubbles and held items,
-chiptune sounds (off by default), and opt-in CLI hooks for exact "waiting for you" alerts.
+Also: a **+** button to launch a new agent in a terminal, activity bubbles and held items,
+chiptune sounds (off by default) and opt-in CLI hooks for exact "waiting for you" alerts.
 Everything is in the [usage guide](docs/USAGE.md).
 
 ## Contributing
