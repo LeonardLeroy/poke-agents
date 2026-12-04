@@ -34,6 +34,9 @@ the open workspace appear on their own.
 The species picker searches English and French names and Pokédex numbers, filters by
 generation and type, and previews the walk cycle before you apply it.
 
+An orchestrator running 3 or more sub-agents at once gets a mega boost: a burst of
+crystal shards, then an aura in its type color until the team shrinks.
+
 The `+` button opens a terminal in the first workspace folder and types the command of
 `pokeAgents.launchCommand` in it; the first time, it asks for that command and saves it
 in your user settings. The first session that starts in that folder within a few minutes
