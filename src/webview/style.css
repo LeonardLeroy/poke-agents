@@ -874,3 +874,13 @@ button.tl-name:hover {
 .tl-bar.error {
   outline: 1px solid #ff5d5d;
 }
+
+/* read by screen readers, not shown */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

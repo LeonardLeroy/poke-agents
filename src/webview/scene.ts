@@ -473,7 +473,7 @@ export class Scene {
       g.fillStyle = tint(dark, dawn);
       g.fillRect(0, 0, W, H);
       g.globalCompositeOperation = 'lighter';
-      const flicker = 0.96 + Math.sin(t / 130) * 0.02 + Math.sin(t / 47) * 0.02;
+      const flicker = still ? 1 : 0.96 + Math.sin(t / 130) * 0.02 + Math.sin(t / 47) * 0.02;
       for (const piece of this.pieces) {
         for (const l of piece.lights ?? []) {
           const pool = poolOf(l);

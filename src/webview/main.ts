@@ -1,13 +1,14 @@
 import './style.css';
 import pokedex from '../../data/pokedex.json';
+import { announcements, summary } from '../core/announce.ts';
 import type { Dex } from '../core/pokedex.ts';
 import type { Species } from '../core/species.ts';
-import { DEFAULT_CONFIG, type Override, type ViewConfig } from '../shared/protocol.ts';
+import { type AgentView, DEFAULT_CONFIG, type Override, type ViewConfig } from '../shared/protocol.ts';
 import { Pokedex } from './dex.ts';
 import { Editor } from './editor.ts';
 import { connect } from './host.ts';
 import { Lab } from './lab.ts';
-import { TeamPanel } from './panel.ts';
+import { el, TeamPanel } from './panel.ts';
 import { SpeciesPicker } from './picker.ts';
 import { SettingsPanel } from './settings.ts';
 import { StatsPanel } from './stats.ts';
@@ -100,6 +101,19 @@ if (sky === 'clear' || sky === 'rain' || sky === 'sun' || sky === 'sand') lab.sk
 if (new URLSearchParams(location.search).has('basement')) lab.toggleBasement(true);
 if (new URLSearchParams(location.search).has('timeline')) timeline.open();
 reducedMotion.addEventListener('change', () => configure(config));
+// a closing overlay gives the focus back to the control that opened it
+const overlays: HTMLElement[] = [picker.el, dexView.el, settings.el, timeline.el, stats.el];
+let opener: HTMLElement | undefined;
+addEventListener('focusin', (e) => {
+  if (e.target instanceof HTMLElement && !overlays.some((o) => o.contains(e.target as Node))) opener = e.target;
+});
+new MutationObserver((records) => {
+  // only a change from shown to hidden: close() also runs on overlays already hidden
+  if (!records.some((r) => r.oldValue === null && overlays.includes(r.target as HTMLElement) && (r.target as HTMLElement).hidden) ||!overlays.every((o) => o.hidden) || !opener) return;
+  // the team panel rebuilds its buttons: find the same action again
+  const action = opener.dataset.action;
+  (opener.isConnected ? opener : action ? document.querySelector<HTMLElement>(`[data-action="${CSS.escape(action)}"]`) : null)?.focus();
+}).observe(app, { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!timeline.el.hidden) timeline.close();
@@ -110,8 +124,36 @@ addEventListener('keydown', (e) => {
   else if (!editor.escape()) select(undefined);
 });
 
+/** Screen reader news: merged, and at most one message every few seconds. */
+const SAY_MS = 4000;
+const live = el('div', 'sr-only');
+live.setAttribute('role', 'status');
+live.setAttribute('aria-live', 'polite');
+let news: string[] = [];
+let saidAt = 0;
+let sayTimer: ReturnType<typeof setTimeout> | undefined;
+function say(lines: string[]): void {
+  news.push(...lines);
+  if (!news.length || sayTimer) return;
+  sayTimer = setTimeout(() => {
+    sayTimer = undefined;
+    saidAt = Date.now();
+    live.textContent = `${news.join('. ')}.`;
+    news = [];
+  }, Math.max(0, saidAt + SAY_MS - Date.now()));
+}
+/** The last snapshot, none before the first: the agents already there are not news. */
+let previous: AgentView[] | undefined;
+lab.canvas.setAttribute('role', 'img');
+lab.canvas.setAttribute('aria-label', summary([]));
+app.append(live);
+
 host.listen((m) => {
   if (m.type === 'agents') {
+    if (previous) say(announcements(previous, m.agents, (a) => lab.actors.info(a.id)?.nickname ?? a.title));
+    previous = m.agents;
+    const label = summary(m.agents);
+    if (lab.canvas.getAttribute('aria-label') !== label) lab.canvas.setAttribute('aria-label', label);
     lab.update(m.agents, m.now);
     panel.update(m.agents, m.now);
     timeline.update(m.agents, m.now);
