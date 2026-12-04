@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { KINDS } from '../src/core/layout.ts';
 import { evolveTo } from '../src/core/progress.ts';
-import { findSpecies, matchSpecies, nocturnal, ofGenerations, ofTypes, pickSpecies, type Species, spriteKey, TYPE_FX } from '../src/core/species.ts';
+import { findSpecies, matchSpecies, nocturnal, ofGenerations, ofTypes, pickSpecies, type Species, spriteKey, TYPE_FX, withForm } from '../src/core/species.ts';
 import { cleanOverride } from '../src/shared/protocol.ts';
 
 const sp = (id: number, chain: number, stage: number, extra: Partial<Species> = {}): Species => ({
@@ -201,4 +201,32 @@ test('overrides keep only valid fields', () => {
   assert.deepEqual(cleanOverride({ species: 2.5, shiny: 'yes', nickname: 'x'.repeat(40) }), { nickname: 'x'.repeat(24) });
   assert.equal(cleanOverride({ nickname: '   ' }), undefined);
   assert.equal(cleanOverride(null), undefined);
+});
+
+test('regional forms have their own sprite folders, types and shiny state', () => {
+  const sandshrew = sp(27, 11, 0, { types: ['ground'], forms: [{ key: '0001', name: 'Alola', types: ['ice', 'steel'], shiny: false, credit: 'B' }] });
+  const alola = withForm(sandshrew, '0001');
+  assert.deepEqual([alola.form, alola.types, alola.shiny, alola.credit], ['0001', ['ice', 'steel'], false, 'B']);
+  assert.equal(withForm(sandshrew, '0001'), alola, 'the same object every time, so the lab sees no change');
+  assert.equal(withForm(sandshrew, '0009'), sandshrew, 'an unknown form is the usual one');
+  assert.equal(withForm(sandshrew), sandshrew);
+  assert.equal(spriteKey(alola, false), '0027/0001');
+  assert.equal(spriteKey(alola, true), '0027/0001', 'no shiny sprite for this form');
+  assert.equal(spriteKey(withForm(sp(37, 15, 0, { forms: [{ key: '0001', name: 'Alola', types: ['ice'], shiny: true, credit: 'C' }] }), '0001'), true), '0037/0001/0001');
+});
+
+test('overrides keep a form only with a species', () => {
+  assert.deepEqual(cleanOverride({ species: 37, form: '0001' }), { species: 37, form: '0001' });
+  assert.deepEqual(cleanOverride({ species: 37, form: '../x' }), { species: 37 });
+  assert.equal(cleanOverride({ form: '0001' }), undefined);
+});
+
+test('the roster lists alolan forms with a sprite, automatic picks keep the usual forms', () => {
+  const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
+  const vulpix = findSpecies(roster, 'Vulpix')!;
+  assert.deepEqual(vulpix.forms?.map((f) => [f.key, f.name, f.types]), [['0001', 'Alola', ['ice']]]);
+  assert.deepEqual(withForm(findSpecies(roster, 'Ninetales')!, '0001').types, ['ice', 'fairy']);
+  assert.ok(roster.every((s) => (s.forms ?? []).every((f) => f.name === 'Alola' && /^\d{4}$/.test(f.key))), 'regional forms only');
+  assert.equal(findSpecies(roster, 'Pikachu')!.forms, undefined, 'no cap or cosplay forms');
+  for (let seed = 0; seed < 500; seed++) assert.equal(pickSpecies(roster, seed)!.form, undefined);
 });

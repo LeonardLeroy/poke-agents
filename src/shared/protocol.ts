@@ -103,6 +103,8 @@ export interface Override {
   species?: number;
   shiny?: boolean;
   nickname?: string;
+  /** Sprite Collab form folder of the species, `0001`; an unknown one shows the usual form. */
+  form?: string;
 }
 
 export const NICKNAME_MAX = 24;
@@ -156,15 +158,16 @@ export const DEFAULT_CONFIG: ViewConfig = {
 /** Keeps the known fields with the right types; undefined when nothing is left. */
 export function cleanOverride(o: unknown): Override | undefined {
   if (!o || typeof o !== 'object') return undefined;
-  const { species, shiny, nickname } = o as Record<string, unknown>;
+  const { species, shiny, nickname, form } = o as Record<string, unknown>;
   const out: Override = {};
   if (Number.isInteger(species) && (species as number) > 0) out.species = species as number;
   if (typeof shiny === 'boolean') out.shiny = shiny;
   if (typeof nickname === 'string' && nickname.trim()) out.nickname = nickname.trim().slice(0, NICKNAME_MAX);
+  if (out.species && typeof form === 'string' && /^\d{4}$/.test(form)) out.form = form;
   return Object.keys(out).length ? out : undefined;
 }
 
-/** Sprite folder `key` is `0025` or `0025/0000/0001` (shiny); `base` is its URL in the webview. */
+/** Sprite folder `key` is `0025`, `0025/0000/0001` (shiny), `0019/0001` (form) or `0019/0001/0001`; `base` is its URL in the webview. */
 export type SpriteMessage = { type: 'sprite'; key: string; base?: string; info?: SpriteInfo; error?: string };
 
 export type HostMessage =
@@ -202,7 +205,7 @@ export type ViewMessage =
   /** Asks for a JSON file, then saves the layout in it when it is usable. */
   | { type: 'importLayout' }
   /** Starts an agent in a new terminal with the user's launch command; its session gets this species, automatic when none. */
-  | { type: 'launch'; species?: number; shiny?: boolean }
+  | { type: 'launch'; species?: number; shiny?: boolean; form?: string }
   /** Shows the terminal the agent's session was launched in, if the lab launched it. */
   | { type: 'focusTerminal'; id: string }
   /** Asks for the statistics of every session. */

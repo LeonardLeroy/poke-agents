@@ -283,7 +283,7 @@ const launches = new Launches<string>();
 let launched = 0;
 
 /** Logs the terminal the host would open, then a new session shows up in it a few seconds later. */
-function launch(species?: number, shiny?: boolean): void {
+function launch(species?: number, shiny?: boolean, form?: string): void {
   let command = String(settings.launchCommand ?? '');
   if (!command) {
     command = prompt('Command that starts an agent in a terminal')?.trim() ?? '';
@@ -292,8 +292,8 @@ function launch(species?: number, shiny?: boolean): void {
     send({ type: 'settings', values: { ...settings } });
   }
   const terminal = `Poke Agents: ${species ? `#${species}` : 'new agent'} (${++launched})`;
-  console.info('launch', { terminal, cwd: '/work/app', command, species, shiny });
-  launches.add({ terminal, cwd: '/work/app', at: Date.now(), species, shiny });
+  console.info('launch', { terminal, cwd: '/work/app', command, species, shiny, form });
+  launches.add({ terminal, cwd: '/work/app', at: Date.now(), species, shiny, form });
   const id = `dev-launch-${Date.now()}`;
   const feed = (line: string) => store.apply(id, parseLine(line));
   setTimeout(() => {
@@ -315,7 +315,7 @@ function publish(): void {
   while (next < steps.length && steps[next]!.at <= now - t0) steps[next++]!.run(now);
   const agents = store.snapshot(now);
   for (const { sessionId, launch } of launches.update(agents, now)) {
-    if (launch.species) saveOverride(sessionId, { ...overrides()[sessionId], species: launch.species, shiny: launch.shiny });
+    if (launch.species) saveOverride(sessionId, { ...overrides()[sessionId], species: launch.species, shiny: launch.shiny, form: launch.form });
   }
   send({ type: 'agents', agents, now });
 }
@@ -350,7 +350,7 @@ window.mockHost = {
     } else if (m.type === 'layout') saveLayout(m.layout);
     else if (m.type === 'exportLayout') exportLayout(m.layout);
     else if (m.type === 'importLayout') importLayout();
-    else if (m.type === 'launch') launch(m.species, m.shiny);
+    else if (m.type === 'launch') launch(m.species, m.shiny, m.form);
     else if (m.type === 'stats') send({ type: 'stats', sessions: sessionStats(store.all()) });
     else if (m.type === 'exportStats') exportStats();
     else if (m.type === 'focusTerminal') {

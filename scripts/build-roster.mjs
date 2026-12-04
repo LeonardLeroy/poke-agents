@@ -11,6 +11,8 @@ const out = path.join(root, 'data', 'pokedex.json');
 const POKEAPI = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/';
 const COLLAB = 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/';
 const LANG = { fr: '5', en: '9' };
+/** Sprite Collab form names kept as selectable forms: regional forms only (no cosmetic forms, megas or gigantamax). */
+const REGIONS = ['Alola'];
 
 const gens = process.argv.slice(2).map(Number);
 if (!gens.length || gens.some((g) => !Number.isInteger(g) || g < 1 || g > 9)) {
@@ -52,8 +54,9 @@ function csv(text) {
   return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
 }
 
-const [species, names, types, typeRows, trackerText, creditText] = await Promise.all([
+const [species, pokemon, names, types, typeRows, trackerText, creditText] = await Promise.all([
   get(POKEAPI + 'pokemon_species.csv').then(csv),
+  get(POKEAPI + 'pokemon.csv').then(csv),
   get(POKEAPI + 'pokemon_species_names.csv').then(csv),
   get(POKEAPI + 'pokemon_types.csv').then(csv),
   get(POKEAPI + 'types.csv').then(csv),
@@ -82,6 +85,26 @@ for (const t of types) {
 }
 const nameOf = new Map(names.filter((n) => n.local_language_id === LANG.en || n.local_language_id === LANG.fr).map((n) => [`${n.pokemon_species_id}/${n.local_language_id}`, n.name]));
 const byId = new Map(species.map((s) => [s.id, s]));
+const pokemonId = new Map(pokemon.map((p) => [p.identifier, p.id]));
+
+/** Regional forms with a sprite: the Sprite Collab form folder, its region, types (the species' when PokeAPI has none) and credits. */
+const formsOf = (s, node) =>
+  Object.entries(node?.subgroups ?? {})
+    .filter(([, f]) => REGIONS.includes(f.name) && (f.sprite_complete ?? 0) > 0)
+    .map(([key, f]) => {
+      const shiny = f.subgroups?.['0001'];
+      const credit = credits(f.sprite_credit);
+      const shinyCredit = credits(shiny?.sprite_credit);
+      const own = (typesOf.get(pokemonId.get(`${s.identifier}-${f.name.toLowerCase()}`)) ?? []).filter(Boolean);
+      return {
+        key,
+        name: f.name,
+        types: own.length ? own : (typesOf.get(s.id) ?? []).filter(Boolean),
+        shiny: (shiny?.sprite_complete ?? 0) > 0,
+        credit,
+        ...(shinyCredit && shinyCredit !== credit && { shinyCredit }),
+      };
+    });
 const stageOf = (s) => (s.evolves_from_species_id ? stageOf(byId.get(s.evolves_from_species_id)) + 1 : 0);
 
 const entries = species
@@ -91,6 +114,7 @@ const entries = species
     const shiny = node?.subgroups?.['0000']?.subgroups?.['0001'];
     const credit = credits(node?.sprite_credit);
     const shinyCredit = credits(shiny?.sprite_credit);
+    const forms = formsOf(s, node);
     return {
       id: Number(s.id),
       name: nameOf.get(`${s.id}/${LANG.en}`) ?? s.identifier,
@@ -106,6 +130,7 @@ const entries = species
       shiny: (shiny?.sprite_complete ?? 0) > 0,
       credit,
       ...(shinyCredit && shinyCredit !== credit && { shinyCredit }),
+      ...(forms.length && { forms }),
     };
   });
 

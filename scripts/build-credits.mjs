@@ -5,7 +5,8 @@ import fs from 'node:fs/promises';
 const root = new URL('../', import.meta.url);
 const { species } = JSON.parse(await fs.readFile(new URL('data/pokedex.json', root), 'utf8'));
 const cell = (artists) => (artists || 'unknown').replaceAll('|', '\\|');
-const rows = species.map((s) => `| ${String(s.id).padStart(3, '0')} | ${s.name} | ${cell(s.credit)} | ${s.shiny ? cell(s.shinyCredit ?? s.credit) : 'none'} |`);
+const row = (id, name, s) => `| ${String(id).padStart(3, '0')} | ${name} | ${cell(s.credit)} | ${s.shiny ? cell(s.shinyCredit ?? s.credit) : 'none'} |`;
+const rows = species.flatMap((s) => [row(s.id, s.name, s), ...(s.forms ?? []).map((f) => row(s.id, `${s.name} (${f.name})`, f))]);
 
 await fs.writeFile(
   new URL('CREDITS.md', root),

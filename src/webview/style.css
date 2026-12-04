@@ -428,7 +428,8 @@ canvas.dragging {
 }
 
 .picker-filters input,
-.picker-filters select {
+.picker-filters select,
+.picker-side select {
   font: inherit;
   color: var(--text);
   background: var(--ink);

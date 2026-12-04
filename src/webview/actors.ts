@@ -6,7 +6,7 @@ import { DOOR } from '../core/layout.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
 import { evolveTo } from '../core/progress.ts';
 import { type Cue, isWaiting, startedWaiting } from '../core/sound.ts';
-import { findSpecies, type Fx, nocturnal, ofGenerations, ofTypes, pickSpecies, type Species, spriteKey, TYPE_FX } from '../core/species.ts';
+import { findSpecies, type Fx, nocturnal, ofGenerations, ofTypes, pickSpecies, type Species, spriteKey, TYPE_FX, withForm } from '../core/species.ts';
 import { type Activity, type AgentView, DEFAULT_CONFIG, type SpawnEffect, type ViewConfig } from '../shared/protocol.ts';
 import { drawBubble, drawIcon, type IconName, label } from './font.ts';
 import { ACTIVITY_LABEL } from './panel.ts';
@@ -521,12 +521,13 @@ export class Actors {
     const seed = hash(agent.id);
     const usable = (s?: Species) => (s?.sprite ? s : undefined);
     const own = this.config.overrides[agent.id];
+    const picked = own?.species === undefined ? undefined : findSpecies(this.roster, own.species);
     const typed = this.config.typeSpecies[agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? '')];
     const evolve = this.config.evolution;
     const pool = ofTypes(ofGenerations(this.roster, this.config.generations), this.config.types);
     const auto = pickSpecies(pool, seed, parent, this.config.speciesMode, evolve, agent.depth >= 2);
     const species =
-      usable(own?.species === undefined ? undefined : findSpecies(this.roster, own.species)) ??
+      usable(picked && withForm(picked, own?.form)) ??
       usable(typed === undefined ? undefined : findSpecies(this.roster, typed)) ??
       (auto && evolve ? evolveTo(pool, auto, agent.level, seed >>> 12) : auto) ??
       this.roster[0]!;

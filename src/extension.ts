@@ -185,7 +185,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const launches = new Launches<vscode.Terminal>();
   /** Opens a terminal running the launch command; asks for the command the first time. */
-  const launch = async (speciesId: unknown, shiny: unknown) => {
+  const launch = async (speciesId: unknown, shiny: unknown, form: unknown) => {
     const species = roster.find((s) => s.id === speciesId);
     let command = launchCommand();
     if (!command) {
@@ -200,7 +200,7 @@ export function activate(context: vscode.ExtensionContext): void {
     }
     const cwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
     const terminal = vscode.window.createTerminal({ name: `Poke Agents: ${species?.name ?? 'new agent'}`, cwd });
-    launches.add({ terminal, cwd, at: Date.now(), species: species?.id, shiny: species?.shiny === true && shiny === true });
+    launches.add({ terminal, cwd, at: Date.now(), species: species?.id, shiny: shiny === true, form: species?.forms?.find((f) => f.key === form)?.key });
     terminal.show();
     terminal.sendText(command);
   };
@@ -280,7 +280,7 @@ export function activate(context: vscode.ExtensionContext): void {
     } else if (m.type === 'layout') void saveLayout(m.layout);
     else if (m.type === 'exportLayout') void exportLayout(m.layout);
     else if (m.type === 'importLayout') void importLayout();
-    else if (m.type === 'launch') void launch(m.species, m.shiny);
+    else if (m.type === 'launch') void launch(m.species, m.shiny, m.form);
     else if (m.type === 'focusTerminal' && typeof m.id === 'string') focusTerminal(m.id);
     else if (m.type === 'stats') view.post({ type: 'stats', sessions: sessionStats(watcher.store.all()) });
     else if (m.type === 'exportStats') void exportStats();
@@ -341,7 +341,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const watcher = new SessionWatcher(() => ({ ...watchOptions(), spool }), (next) => {
     agents = next;
     for (const { sessionId, launch } of launches.update(next, Date.now())) {
-      if (launch.species) void saveOverride(sessionId, { ...overrides()[sessionId], species: launch.species, shiny: launch.shiny });
+      if (launch.species) void saveOverride(sessionId, { ...overrides()[sessionId], species: launch.species, shiny: launch.shiny, form: launch.form });
     }
     publish();
     notifyWaiting(Date.now());

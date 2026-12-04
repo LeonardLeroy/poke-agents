@@ -16,6 +16,7 @@ export interface Launch<T> {
   at: number;
   species?: number;
   shiny?: boolean;
+  form?: string;
 }
 
 export interface Binding<T> {

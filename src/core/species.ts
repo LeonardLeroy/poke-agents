@@ -1,5 +1,16 @@
 /** Roster entries and deterministic species assignment for agents. */
 
+/** A regional form with its own sprite folder (`sprite/<id>/<key>` in Sprite Collab). */
+export interface Form {
+  key: string;
+  /** Region: `Alola`. */
+  name: string;
+  types: string[];
+  shiny: boolean;
+  credit: string;
+  shinyCredit?: string;
+}
+
 export interface Species {
   id: number;
   name: string;
@@ -17,6 +28,9 @@ export interface Species {
   shiny: boolean;
   credit: string;
   shinyCredit?: string;
+  forms?: Form[];
+  /** Set on a species seen in one of its forms, see `withForm`. */
+  form?: string;
 }
 
 /** How sub-agents get their species: a younger stage of the parent's family, any species, or the parent's. */
@@ -59,7 +73,25 @@ const NIGHT_OWLS = new Set([35, 36, 41, 42, 48, 49, 52, 53, 96, 97, 163, 164, 16
 /** Species awake at night: they leave the cushions while the others doze. */
 export const nocturnal = (s: Species): boolean => NIGHT_OWLS.has(s.id) || s.types.includes('ghost') || s.types.includes('dark');
 
-export const spriteKey = (s: Species, shiny: boolean): string => String(s.id).padStart(4, '0') + (shiny && s.shiny ? '/0000/0001' : '');
+/** Sprite folder: `0025`, `0025/0000/0001` shiny, `0019/0001` for a form and `0019/0001/0001` for its shiny. */
+export const spriteKey = (s: Species, shiny: boolean): string =>
+  String(s.id).padStart(4, '0') + (s.form ? `/${s.form}` : '') + (shiny && s.shiny ? (s.form ? '/0001' : '/0000/0001') : '');
+
+const formed = new WeakMap<Species, Map<string, Species>>();
+
+/** The species in one of its forms, with the form's types, shiny sprite and credits; the species itself for no or an unknown form. Same object every time. */
+export function withForm(s: Species, form?: string): Species {
+  const f = form === undefined ? undefined : s.forms?.find((x) => x.key === form);
+  if (!f) return s;
+  const known = formed.get(s) ?? new Map<string, Species>();
+  formed.set(s, known);
+  let out = known.get(f.key);
+  if (!out) {
+    out = { ...s, form: f.key, types: f.types, shiny: f.shiny, credit: f.credit, shinyCredit: f.shinyCredit };
+    known.set(f.key, out);
+  }
+  return out;
+}
 
 const at = <T>(list: readonly T[], seed: number): T => list[(seed >>> 0) % list.length]!;
 

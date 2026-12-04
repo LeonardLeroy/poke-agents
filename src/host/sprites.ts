@@ -2,8 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { parseAnimData, pickWanted, SPRITE_SOURCE, sheetNames, type SpriteInfo } from '../core/animdata.ts';
 
-/** `0025` or `0025/0000/0001` (shiny). */
-const KEY = /^\d{4}(\/\d{4}\/\d{4})?$/;
+/** `0025`, `0025/0000/0001` (shiny), `0019/0001` (form) or `0019/0001/0001` (shiny form). */
+const KEY = /^\d{4}(\/\d{4}){0,2}$/;
 
 type Fetch = (url: string) => Promise<{ ok: boolean; status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
 
