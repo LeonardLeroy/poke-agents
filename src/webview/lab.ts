@@ -193,8 +193,10 @@ export class Lab {
       return this.present();
     }
     p.ctx.drawImage(this.scene.background, 0, 0);
-    this.scene.drawWall(p, t, date, dark, busy, this.weather, still);
-    this.scene.drawFloor(p, t, busy);
+    // with reduced motion the furniture holds its first frame
+    const ft = still ? 0 : t;
+    this.scene.drawWall(p, ft, date, dark, busy, this.weather, still);
+    this.scene.drawFloor(p, ft, busy);
     this.actors.drawShadows(p, t);
     // furniture and actors interleaved by their bottom edge
     const pieces = this.scene.sorted;
@@ -202,7 +204,7 @@ export class Lab {
     for (let i = 0, j = 0; i < pieces.length || j < actors.length; ) {
       const piece = pieces[i];
       const actor = actors[j];
-      if (piece && (!actor || piece.y + piece.h <= actor.look.y)) this.scene.drawPiece(p, pieces[i++]!, t, busy.has(piece));
+      if (piece && (!actor || piece.y + piece.h <= actor.look.y)) this.scene.drawPiece(p, pieces[i++]!, ft, busy.has(piece));
       else this.actors.drawActor(p, actors[j++]!, t);
     }
     this.scene.light(p.ctx, date, dark, busy, t, this.weather, still);
