@@ -75,7 +75,12 @@ function viewConfig(overrides: Record<string, Override>): ViewConfig {
   };
 }
 
-export function activate(context: vscode.ExtensionContext): void {
+/** Read by the end-to-end tests only: the agents last posted to a loaded lab. */
+export interface TestApi {
+  posted(): AgentView[] | undefined;
+}
+
+export function activate(context: vscode.ExtensionContext): TestApi | undefined {
   const sprites = new SpriteCache(path.join(context.globalStorageUri.fsPath, 'sprites'));
   const overrides = () => context.globalState.get<Record<string, Override>>(OVERRIDES, {});
   const postConfig = () => view.post({ type: 'config', config: viewConfig(overrides()) });
@@ -245,10 +250,14 @@ export function activate(context: vscode.ExtensionContext): void {
 
   let agents: AgentView[] = [];
   let sent = '';
+  /** The webview said it is ready; from then on posted agents reach it. */
+  let ready = false;
+  let posted: AgentView[] | undefined;
   const publish = (force = false) => {
     const json = JSON.stringify(agents);
     if (!force && json === sent) return;
     sent = json;
+    if (ready) posted = agents;
     view.post({ type: 'agents', agents, now: Date.now() });
   };
 
@@ -264,6 +273,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const onMessage = (m: ViewMessage) => {
     if (!m || typeof m !== 'object') return;
     if (m.type === 'ready') {
+      ready = true;
       postConfig();
       postSettings();
       publish(true);
@@ -444,6 +454,7 @@ export function activate(context: vscode.ExtensionContext): void {
       postLayout();
     }),
   );
+  return context.extensionMode === vscode.ExtensionMode.Test ? { posted: () => posted } : undefined;
 }
 
 export function deactivate(): void {}

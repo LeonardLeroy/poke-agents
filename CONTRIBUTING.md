@@ -20,6 +20,11 @@ npm run build     # bundle into dist/
 npm run package   # build a .vsix
 ```
 
+`npm run test:e2e` builds, downloads VS Code into `.vscode-test/` and runs `test/e2e/suite.ts` in
+it: fake transcripts in a temp folder, the lab opened, the agents the host posts checked. Profile,
+extensions and workspace are temp folders, so your own setup is never touched. It opens a VS Code
+window; on Linux without a display, run it under `xvfb-run -a`. CI runs it on every pull request.
+
 ## Where things are
 
 | Folder | What |
