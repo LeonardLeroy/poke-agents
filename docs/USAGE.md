@@ -45,6 +45,16 @@ gets the Pokémon you picked, and double-clicking it brings its terminal back.
 While editing, blocked tiles show in red and tiles out of reach of the door are darkened;
 `Done` stays disabled until every activity has a workstation in reach.
 
+### Accessibility
+
+In the team panel, Tab reaches the agent list, Up and Down move between agents, Enter or
+Space selects one and Escape clears the selection. Escape closes any open panel and gives
+the focus back to the button that opened it. Screen readers hear, at most every few
+seconds, when an agent waits for you (with its question), when a session or sub-agent
+finishes and when a sub-agent appears; the lab itself reads as a short summary such as
+"Lab with 3 agents: 1 waiting". Reduced motion (the setting or the system preference)
+also stills the furniture animations.
+
 ## Settings
 
 Every setting can be changed from the lab's ⚙ panel or the settings editor; both stay in sync.
