@@ -25,15 +25,20 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 017 | Pidgeotto | CHUNSOFT | Moo, bwappi |
 | 018 | Pidgeot | CHUNSOFT | SilverDeoxys563 |
 | 019 | Rattata | CHUNSOFT | ShyStarryRain |
+| 019 | Rattata (Alola) | NeroIntruder | ShyStarryRain |
 | 020 | Raticate | CHUNSOFT | SilverDeoxys563, 3Monika4 |
+| 020 | Raticate (Alola) | NeroIntruder, ShyStarryRain | ShyStarryRain |
 | 021 | Spearow | CHUNSOFT | SilverDeoxys563 |
 | 022 | Fearow | CHUNSOFT | SilverDeoxys563 |
 | 023 | Ekans | CHUNSOFT, Emmuffin | Emmuffin |
 | 024 | Arbok | CHUNSOFT | Moo, Morei |
 | 025 | Pikachu | CHUNSOFT | SilverDeoxys563 |
 | 026 | Raichu | CHUNSOFT, Grimlin, Top_Kec | none |
+| 026 | Raichu (Alola) | baronessfaron | ShyStarryRain |
 | 027 | Sandshrew | CHUNSOFT, Emboarger, 3P1C | ShyStarryRain |
+| 027 | Sandshrew (Alola) | Top_Kec, baronessfaron | none |
 | 028 | Sandslash | CHUNSOFT, Emmuffin | SilverDeoxys563, XModxGodX, Emmuffin |
+| 028 | Sandslash (Alola) | baronessfaron | rhys |
 | 029 | Nidoran♀ | CHUNSOFT | lokatts |
 | 030 | Nidorina | CHUNSOFT | Audino, baronessfaron |
 | 031 | Nidoqueen | CHUNSOFT | Emmuffin |
@@ -43,7 +48,9 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 035 | Clefairy | CHUNSOFT | Tacocoa |
 | 036 | Clefable | CHUNSOFT | Tacocoa |
 | 037 | Vulpix | CHUNSOFT | Lovi |
+| 037 | Vulpix (Alola) | NeroIntruder, baronessfaron | baronessfaron |
 | 038 | Ninetales | CHUNSOFT, baronessfaron | Emmuffin |
+| 038 | Ninetales (Alola) | NeroIntruder, baronessfaron | Audino |
 | 039 | Jigglypuff | CHUNSOFT, JFain | Emmuffin |
 | 040 | Wigglytuff | CHUNSOFT | Lovi, Morei |
 | 041 | Zubat | CHUNSOFT | Tacocoa |
@@ -56,9 +63,13 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 048 | Venonat | CHUNSOFT, anomalocaris | Tacocoa, Emmuffin |
 | 049 | Venomoth | CHUNSOFT | Anonymous |
 | 050 | Diglett | CHUNSOFT | El_Pangoro_Parse |
+| 050 | Diglett (Alola) | Emboarger | Morei |
 | 051 | Dugtrio | CHUNSOFT | El_Pangoro_Parse |
+| 051 | Dugtrio (Alola) | NeroIntruder | ShyStarryRain |
 | 052 | Meowth | CHUNSOFT | El_Pangoro_Parse |
+| 052 | Meowth (Alola) | ShyStarryRain | ShyStarryRain |
 | 053 | Persian | CHUNSOFT | El_Pangoro_Parse |
+| 053 | Persian (Alola) | Pink_no_tori | ShyStarryRain |
 | 054 | Psyduck | CHUNSOFT | ShyStarryRain |
 | 055 | Golduck | CHUNSOFT | El_Pangoro_Parse |
 | 056 | Mankey | CHUNSOFT | El_Pangoro_Parse |
@@ -80,8 +91,11 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 072 | Tentacool | CHUNSOFT | Tacocoa |
 | 073 | Tentacruel | CHUNSOFT | Tacocoa |
 | 074 | Geodude | CHUNSOFT | El_Pangoro_Parse |
+| 074 | Geodude (Alola) | NeroIntruder | Morei |
 | 075 | Graveler | CHUNSOFT, Emmuffin | Emmuffin |
+| 075 | Graveler (Alola) | NeroIntruder | Morei |
 | 076 | Golem | CHUNSOFT, Emmuffin | Emmuffin, El_Pangoro_Parse |
+| 076 | Golem (Alola) | NeroIntruder | Morei |
 | 077 | Ponyta | CHUNSOFT, JFain | Tacocoa, Emmuffin |
 | 078 | Rapidash | CHUNSOFT | El_Pangoro_Parse, Noo |
 | 079 | Slowpoke | CHUNSOFT | ShyStarryRain |
@@ -94,7 +108,9 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 086 | Seel | CHUNSOFT | Tacocoa |
 | 087 | Dewgong | CHUNSOFT | Tacocoa |
 | 088 | Grimer | CHUNSOFT | Emmuffin |
+| 088 | Grimer (Alola) | Emboarger | Morei |
 | 089 | Muk | CHUNSOFT | G〜 |
+| 089 | Muk (Alola) | NeroIntruder | Morei |
 | 090 | Shellder | CHUNSOFT | El_Pangoro_Parse |
 | 091 | Cloyster | CHUNSOFT | El_Pangoro_Parse, Emmuffin |
 | 092 | Gastly | CHUNSOFT | El_Pangoro_Parse, ShyStarryRain |
@@ -109,8 +125,10 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 101 | Electrode | CHUNSOFT | Tacocoa, Noo |
 | 102 | Exeggcute | CHUNSOFT | Prismatic, Noo |
 | 103 | Exeggutor | CHUNSOFT | Audino, Noo |
+| 103 | Exeggutor (Alola) | baronessfaron | ShyStarryRain |
 | 104 | Cubone | CHUNSOFT, Sceptile, Some_Shinx | Emmuffin, Some_Shinx |
 | 105 | Marowak | CHUNSOFT | El_Pangoro_Parse |
+| 105 | Marowak (Alola) | Emmuffin | Emmuffin |
 | 106 | Hitmonlee | CHUNSOFT | Tacocoa |
 | 107 | Hitmonchan | CHUNSOFT | Tacocoa |
 | 108 | Lickitung | CHUNSOFT | Audino |
