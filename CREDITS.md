@@ -655,6 +655,78 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 647 | Keldeo | baronessfaron | Morei |
 | 648 | Meloetta | baronessfaron, Ariakyu | Morei, baronessfaron, Ariakyu |
 | 649 | Genesect | Emboarger | Emboarger |
+| 650 | Chespin | Emmuffin, G〜 | Emmuffin, ◥θ┴θ◤ |
+| 651 | Quilladin | ◥θ┴θ◤, baronessfaron, Soulja | Emmuffin |
+| 652 | Chesnaught | Soulja | Emmuffin |
+| 653 | Fennekin | Smalusion, Emmuffin | Emmuffin |
+| 654 | Braixen | Emmuffin, baronessfaron | Emmuffin |
+| 655 | Delphox | Jhony-Rex, Emmuffin | Emmuffin |
+| 656 | Froakie | Emmuffin | Emmuffin |
+| 657 | Frogadier | Caitemis | Caitemis |
+| 658 | Greninja | Jhony-Rex, Soulja | Emmuffin |
+| 659 | Bunnelby | pi3.14, baronessfaron | baronessfaron |
+| 660 | Diggersby | pi3.14, Soulja | Emmuffin |
+| 661 | Fletchling | Axcel | ◥θ┴θ◤ |
+| 662 | Fletchinder | Emmuffin, Soulja | Emmuffin |
+| 663 | Talonflame | Soulja, Michael12, Emmuffin | Emmuffin |
+| 664 | Scatterbug | Riodise, baronessfaron | Emmuffin |
+| 665 | Spewpa | Emmuffin, baronessfaron | Emmuffin |
+| 666 | Vivillon | Emmuffin | Emmuffin |
+| 667 | Litleo | Caitemis | Caitemis |
+| 668 | Pyroar | unknown | none |
+| 669 | Flabébé | baronessfaron | Morei |
+| 670 | Floette | baronessfaron | Morei, baronessfaron |
+| 671 | Florges | baronessfaron | Morei |
+| 672 | Skiddo | TawnySoup | baronessfaron |
+| 673 | Gogoat | JFain | Emmuffin |
+| 674 | Pancham | baronessfaron | G〜 |
+| 675 | Pangoro | Soulja | Emmuffin |
+| 676 | Furfrou | baronessfaron | ShyStarryRain, ◥θ┴θ◤ |
+| 677 | Espurr | NeroIntruder | Noo |
+| 678 | Meowstic | NeroIntruder, Emmuffin | Emmuffin |
+| 679 | Honedge | Emmuffin | Emmuffin |
+| 680 | Doublade | Emmuffin | Emmuffin |
+| 681 | Aegislash | Top_Kec | Top_Kec |
+| 682 | Spritzee | baronessfaron | Caitemis |
+| 683 | Aromatisse | stressparticles, baronessfaron | none |
+| 684 | Swirlix | mixy:3 | ◥θ┴θ◤, mixy:3 |
+| 685 | Slurpuff | mixy:3 | baronessfaron |
+| 686 | Inkay | baronessfaron | Emmuffin |
+| 687 | Malamar | Soulja, pi3.14, JFain | Emmuffin |
+| 688 | Binacle | Soulja | baronessfaron |
+| 689 | Barbaracle | Soulja | baronessfaron, Soulja |
+| 690 | Skrelp | Top_Kec | Top_Kec |
+| 691 | Dragalge | baronessfaron | ShyStarryRain |
+| 692 | Clauncher | Jhony-Rex, baronessfaron | G〜, baronessfaron |
+| 693 | Clawitzer | Pink_no_tori, baronessfaron | baronessfaron |
+| 694 | Helioptile | Emmuffin, Leif | Emmuffin, Leif |
+| 695 | Heliolisk | Emmuffin | Emmuffin |
+| 696 | Tyrunt | NeroIntruder, baronessfaron, Tainted#3886 | Emmuffin |
+| 697 | Tyrantrum | Jhony-Rex, Soulja | baronessfaron |
+| 698 | Amaura | Emmuffin | Emmuffin |
+| 699 | Aurorus | Emmuffin | Emmuffin |
+| 700 | Sylveon | baronessfaron | Mond |
+| 701 | Hawlucha | Emmuffin | Emmuffin |
+| 702 | Dedenne | Inv3rse, baronessfaron | none |
+| 703 | Carbink | Caitemis | ShyStarryRain |
+| 704 | Goomy | Emmuffin | Emmuffin |
+| 705 | Sliggoo | NeroIntruder, Emmuffin | Caitemis |
+| 706 | Goodra | Emmuffin | Emmuffin |
+| 707 | Klefki | ◥θ┴θ◤, Emmuffin | ◥θ┴θ◤, Emmuffin |
+| 708 | Phantump | Emmuffin, ShyStarryRain | Emmuffin |
+| 709 | Trevenant | baronessfaron | Chesyon |
+| 710 | Pumpkaboo | baronessfaron | Emboarger |
+| 711 | Gourgeist | JFain, baronessfaron | baronessfaron |
+| 712 | Bergmite | baronessfaron | baronessfaron |
+| 713 | Avalugg | baronessfaron | Emmuffin |
+| 714 | Noibat | JFain, G〜, baronessfaron | Noo, Caitemis, baronessfaron |
+| 715 | Noivern | Soulja, Top_Kec | Top_Kec |
+| 716 | Xerneas | baronessfaron | ShyStarryRain |
+| 717 | Yveltal | Top_Kec, Deleca7755 | Top_Kec |
+| 718 | Zygarde | Soulja, Deeshura, DeltaL | Emmuffin, DeltaL |
+| 719 | Diancie | Emmuffin | Emmuffin |
+| 720 | Hoopa | programmedsleepstate | Morei |
+| 721 | Volcanion | Dejais | ShyStarryRain |
 
 ## Lab scenery
 
