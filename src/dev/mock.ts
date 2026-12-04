@@ -18,6 +18,7 @@ import { Launches } from '../core/launch.ts';
 import { cleanLayout, type Layout, survey } from '../core/layout.ts';
 import { type Dex, recordSeen } from '../core/pokedex.ts';
 import { cleanSetting } from '../core/settings.ts';
+import { sessionStats, statsJson } from '../core/stats.ts';
 import { parseLine } from '../core/transcript.ts';
 import { cleanOverride, DEFAULT_CONFIG, type HostMessage, type Override, type ViewConfig, type ViewMessage } from '../shared/protocol.ts';
 import { drawBubble, drawText, LINE_HEIGHT } from '../webview/font.ts';
@@ -269,6 +270,14 @@ function importLayout(): void {
   input.click();
 }
 
+/** A download stands in for the save dialog. */
+function exportStats(): void {
+  const a = Object.assign(document.createElement('a'), { download: 'agent-stats.json' });
+  a.href = URL.createObjectURL(new Blob([statsJson(sessionStats(store.all()), Date.now())], { type: 'application/json' }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 /** Terminals stand in as their names. */
 const launches = new Launches<string>();
 let launched = 0;
@@ -342,6 +351,8 @@ window.mockHost = {
     else if (m.type === 'exportLayout') exportLayout(m.layout);
     else if (m.type === 'importLayout') importLayout();
     else if (m.type === 'launch') launch(m.species, m.shiny);
+    else if (m.type === 'stats') send({ type: 'stats', sessions: sessionStats(store.all()) });
+    else if (m.type === 'exportStats') exportStats();
     else if (m.type === 'focusTerminal') {
       const sessionId = store.snapshot().find((a) => a.id === m.id)?.sessionId;
       console.info('show terminal', (sessionId && launches.terminalOf(sessionId)) ?? `none: ${m.id} was not launched from the lab`);

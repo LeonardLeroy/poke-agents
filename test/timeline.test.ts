@@ -7,7 +7,7 @@ const T = 1_000_000;
 const act = (t: number, ms?: number): Action => ({ tool: 'Read', detail: 'a.ts', activity: 'reading', t, ms });
 const agent = (id: string, startedAt: number, history: Action[], parentId?: string): AgentView => ({
   id, sessionId: 's', parentId, depth: parentId ? 1 : 0, kind: parentId ? 'subagent' : 'orchestrator', title: id, activity: 'idle', maybeWaiting: false,
-  todos: [], files: [], history, tokens: { output: 0, context: 0 }, startedAt, lastEventAt: startedAt, toolCount: 0, errorCount: 0, xp: 0, level: 1, tasks: [],
+  todos: [], files: [], history, tokens: { output: 0, context: 0 }, startedAt, lastEventAt: startedAt, toolCount: 0, errorCount: 0, xp: 0, level: 1, tasks: [], toolsUsed: {}, activityMs: {},
 });
 
 test('lanes nest sub-agents under their parent and bars run from start to end, or to now', () => {

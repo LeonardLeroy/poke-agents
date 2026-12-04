@@ -10,6 +10,7 @@ import { HOOK_EVENTS } from './core/hooks.ts';
 import { cleanLayout, survey } from './core/layout.ts';
 import { WaitNotifier } from './core/notify.ts';
 import { cleanSetting, SETTINGS } from './core/settings.ts';
+import { sessionStats, statsJson } from './core/stats.ts';
 import { type Dex, recordSeen, type Sighting } from './core/pokedex.ts';
 import type { Species, SpeciesMode } from './core/species.ts';
 import { type AgentView, cleanOverride, NICKNAME_MAX, type Override, type SpawnEffect, type ViewConfig, type ViewMessage } from './shared/protocol.ts';
@@ -170,6 +171,18 @@ export function activate(context: vscode.ExtensionContext): void {
     postLayout();
   };
 
+  /** Writes the statistics of every session, finished sub-agents included, where the user picks. */
+  const exportStats = async () => {
+    const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
+    const target = await vscode.window.showSaveDialog({ defaultUri: folder && vscode.Uri.joinPath(folder, 'agent-stats.json'), filters: { 'Session statistics': ['json'] }, saveLabel: 'Export' });
+    if (!target) return;
+    try {
+      await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(statsJson(sessionStats(watcher.store.all()), Date.now())));
+    } catch {
+      void vscode.window.showWarningMessage(`Poke Agents: cannot write ${path.basename(target.fsPath)}.`);
+    }
+  };
+
   const launches = new Launches<vscode.Terminal>();
   /** Opens a terminal running the launch command; asks for the command the first time. */
   const launch = async (speciesId: unknown, shiny: unknown) => {
@@ -269,6 +282,8 @@ export function activate(context: vscode.ExtensionContext): void {
     else if (m.type === 'importLayout') void importLayout();
     else if (m.type === 'launch') void launch(m.species, m.shiny);
     else if (m.type === 'focusTerminal' && typeof m.id === 'string') focusTerminal(m.id);
+    else if (m.type === 'stats') view.post({ type: 'stats', sessions: sessionStats(watcher.store.all()) });
+    else if (m.type === 'exportStats') void exportStats();
   };
 
   const storage = context.globalStorageUri.fsPath;

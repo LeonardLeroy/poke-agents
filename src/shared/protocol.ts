@@ -3,6 +3,7 @@ import type { SpriteInfo } from '../core/animdata.ts';
 import type { Layout } from '../core/layout.ts';
 import type { Dex, Sighting } from '../core/pokedex.ts';
 import type { SpeciesMode } from '../core/species.ts';
+import type { SessionStats } from '../core/stats.ts';
 
 export type Activity =
   | 'idle'
@@ -81,6 +82,10 @@ export interface AgentView {
   lastEventAt: number;
   toolCount: number;
   errorCount: number;
+  /** Tool calls by tool name. */
+  toolsUsed: Record<string, number>;
+  /** Time spent per activity, from the gaps between transcript events. */
+  activityMs: Partial<Record<Activity, number>>;
   /** Experience from tool calls, finished todos and finished sub-agents; it never goes down. */
   xp: number;
   level: number;
@@ -172,7 +177,9 @@ export type HostMessage =
   /** Current values of the settings the ⚙ panel shows, by key under `pokeAgents.`. */
   | { type: 'settings'; values: Record<string, unknown> }
   /** Selects an agent, as clicking it would; sent from the waiting notification. */
-  | { type: 'select'; id: string };
+  | { type: 'select'; id: string }
+  /** Statistics of every session, answering a `stats` request. */
+  | { type: 'stats'; sessions: SessionStats[] };
 
 export type ViewMessage =
   | { type: 'ready' }
@@ -197,4 +204,8 @@ export type ViewMessage =
   /** Starts an agent in a new terminal with the user's launch command; its session gets this species, automatic when none. */
   | { type: 'launch'; species?: number; shiny?: boolean }
   /** Shows the terminal the agent's session was launched in, if the lab launched it. */
-  | { type: 'focusTerminal'; id: string };
+  | { type: 'focusTerminal'; id: string }
+  /** Asks for the statistics of every session. */
+  | { type: 'stats' }
+  /** Asks where to write the statistics of every session as JSON. */
+  | { type: 'exportStats' };
