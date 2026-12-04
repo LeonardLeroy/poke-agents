@@ -57,3 +57,6 @@ export function sessionStats(agents: readonly AgentView[]): SessionStats[] {
   }
   return out.sort((a, b) => b.lastEventAt - a.lastEventAt);
 }
+
+/** The exported file: the statistics of every session, with the time they were taken. */
+export const statsJson = (sessions: SessionStats[], now: number): string => `${JSON.stringify({ exportedAt: new Date(now).toISOString(), sessions }, null, 2)}\n`;
