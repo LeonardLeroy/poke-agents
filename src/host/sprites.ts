@@ -28,7 +28,9 @@ export class SpriteCache {
     let job = this.loading.get(key);
     if (!job) {
       job = this.load(key);
-      job.catch(() => this.loading.delete(key));
+      // a folder left without any sheet is tried again next time
+      const forget = () => this.loading.delete(key);
+      job.then((info) => Object.keys(info.anims).length || forget(), forget);
       this.loading.set(key, job);
     }
     return job;
@@ -37,6 +39,18 @@ export class SpriteCache {
   async clear(): Promise<void> {
     this.loading.clear();
     await fs.rm(this.dir, { recursive: true, force: true });
+  }
+
+  /** Bytes on disk, 0 when nothing was downloaded yet. */
+  async size(): Promise<number> {
+    let entries;
+    try {
+      entries = await fs.readdir(this.dir, { recursive: true, withFileTypes: true });
+    } catch {
+      return 0;
+    }
+    const sizes = await Promise.all(entries.filter((e) => e.isFile()).map((e) => fs.stat(path.join(e.parentPath, e.name)).then((s) => s.size, () => 0)));
+    return sizes.reduce((a, b) => a + b, 0);
   }
 
   private async load(key: string): Promise<SpriteInfo> {

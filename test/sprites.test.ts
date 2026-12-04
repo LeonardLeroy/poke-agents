@@ -34,4 +34,21 @@ test('sprite cache downloads wanted sheets once and drops missing ones', async (
   await assert.rejects(cache.ensure('0019/0001/0001/0001'), /Invalid sprite key/);
   await new SpriteCache(dir, fetcher).ensure('0019/0001');
   assert.ok(asked.includes('0019/0001/AnimData.xml'), 'form folders are valid keys');
+
+  assert.equal(await cache.size(), 2 * (XML.length + 3), 'two folders, each with its animation data and one sheet');
+  await cache.clear();
+  assert.equal(await cache.size(), 0);
+});
+
+test('a cached sprite loads without the network', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pokemon-sprites-'));
+  await fs.mkdir(path.join(dir, '0001'));
+  await fs.writeFile(path.join(dir, '0001', 'AnimData.xml'), XML);
+  for (const sheet of ['Walk', 'Sleep', 'Twirl']) await fs.writeFile(path.join(dir, '0001', `${sheet}-Anim.png`), 'png');
+  const offline = async (): Promise<never> => {
+    throw new Error('offline');
+  };
+  const info = await new SpriteCache(dir, offline).ensure('0001');
+  assert.deepEqual(Object.keys(info.anims).sort(), ['Idle', 'Sleep', 'Walk']);
+  await fs.rm(dir, { recursive: true, force: true });
 });

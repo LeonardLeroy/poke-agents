@@ -36,5 +36,16 @@
   "Terminal": "Terminal",
   "The agent CLI will run \"node {0}\" on these events: {1}. The script only appends small JSON lines (session id, event name, notification text) under {2}. Your other settings and hooks are kept, and the file is backed up next to itself first. Undo it with \"Poke Agents: Remove Agent CLI Hooks\".": "La CLI d'agent exécutera « node {0} » sur ces événements : {1}. Le script ajoute seulement de courtes lignes JSON (id de session, nom de l'événement, texte de notification) dans {2}. Les autres paramètres et hooks sont conservés, et le fichier est d'abord sauvegardé à côté de lui-même. Pour annuler : « Poke Agents: Retirer les hooks de la CLI d'agent ».",
   "Up to {0} characters.": "{0} caractères au maximum.",
-  "new agent": "nouvel agent"
+  "new agent": "nouvel agent",
+  "All generations": "Toutes les générations",
+  "Clear": "Vider",
+  "Clear the Pokémon sprite cache ({0})?": "Vider le cache des sprites Pokémon ({0}) ?",
+  "Generation {0}": "Génération {0}",
+  "Poke Agents: download stopped after {0} of {1} sprites.": "Poke Agents : téléchargement arrêté après {0} sprites sur {1}.",
+  "Poke Agents: downloading sprites": "Poke Agents : téléchargement des sprites",
+  "Poke Agents: {0} of {1} sprites could not be downloaded. Run the command again to retry them.": "Poke Agents : {0} sprites sur {1} n'ont pas pu être téléchargés. Relancez la commande pour réessayer.",
+  "Poke Agents: {0} sprites ready for offline use.": "Poke Agents : {0} sprites prêts pour un usage hors ligne.",
+  "Sprites to download for offline use": "Sprites à télécharger pour un usage hors ligne",
+  "Sprites will download again when needed, so the lab needs the network until then.": "Les sprites seront de nouveau téléchargés si nécessaire : le labo aura besoin du réseau d'ici là.",
+  "{0} sprites": "{0} sprites"
 }

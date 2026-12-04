@@ -90,8 +90,17 @@ without letting the lab change it. Edit it in the settings editor.
 | `pokeAgents.weather` | `true` | Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches |
 | `pokeAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
 
-Commands: `Show Lab`, `Clear Sprite Cache`, `Reset Customizations`, `Reset Pokédex`, `Reset Lab Layout`,
-`Install Agent CLI Hooks`, `Remove Agent CLI Hooks`.
+Commands: `Show Lab`, `Download Sprites for Offline Use`, `Clear Sprite Cache`, `Reset Customizations`,
+`Reset Pokédex`, `Reset Lab Layout`, `Install Agent CLI Hooks`, `Remove Agent CLI Hooks`.
+
+## Offline use
+
+Sprites download the first time a Pokémon shows up and stay in the extension storage. To work without a
+network, run **Poke Agents: Download Sprites for Offline Use** and pick a generation or all of them: every
+sprite (normal, shiny and regional forms) is fetched with a cancellable progress, and sprites already on disk
+are skipped. Once done, the lab needs no network at all. Run the command again to retry sprites that failed.
+
+**Poke Agents: Clear Sprite Cache** shows the space the cache takes and asks before deleting it.
 
 ## Precise tracking with agent CLI hooks (opt-in)
 

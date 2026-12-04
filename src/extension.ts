@@ -11,6 +11,7 @@ import { cleanLayout, survey } from './core/layout.ts';
 import { WaitNotifier } from './core/notify.ts';
 import { cleanSetting, SETTINGS } from './core/settings.ts';
 import { sessionStats, statsJson } from './core/stats.ts';
+import { eachLimit, formatBytes, spriteKeys } from './core/offline.ts';
 import { type Dex, recordSeen, type Sighting } from './core/pokedex.ts';
 import type { Species, SpeciesMode } from './core/species.ts';
 import { type AgentView, cleanOverride, NICKNAME_MAX, type Override, type SpawnEffect, type ViewConfig, type ViewMessage } from './shared/protocol.ts';
@@ -346,6 +347,37 @@ export function activate(context: vscode.ExtensionContext): void {
     }
   };
 
+  /** Downloads every sprite of the chosen generations so the lab works offline. */
+  const prefetchCommand = async () => {
+    const gens = [...new Set(roster.map((s) => s.gen))].sort((a, b) => a - b);
+    const items = [
+      { label: tr('All generations'), gens: [] as number[] },
+      ...gens.map((g) => ({ label: tr('Generation {0}', g), gens: [g] })),
+    ].map((item) => ({ ...item, description: tr('{0} sprites', spriteKeys(roster, item.gens).length) }));
+    const pick = await vscode.window.showQuickPick(items, { placeHolder: tr('Sprites to download for offline use') });
+    if (!pick) return;
+    const keys = spriteKeys(roster, pick.gens);
+    let done = 0;
+    let failed = 0;
+    let stopped = false;
+    await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Notification, title: tr('Poke Agents: downloading sprites'), cancellable: true },
+      async (progress, token) => {
+        progress.report({ message: `0 / ${keys.length}` });
+        // six folders at a time, each fetching its sheets in parallel; lower it if the sprite host throttles
+        await eachLimit(keys, 6, async (key) => {
+          // a folder without any sheet cannot show up in the lab
+          if (!(await sprites.ensure(key).then((info) => Object.keys(info.anims).length, () => 0))) failed++;
+          progress.report({ message: `${++done} / ${keys.length}`, increment: 100 / keys.length });
+        }, () => token.isCancellationRequested);
+        stopped = token.isCancellationRequested;
+      },
+    );
+    if (stopped) void vscode.window.showInformationMessage(tr('Poke Agents: download stopped after {0} of {1} sprites.', done, keys.length));
+    else if (failed) void vscode.window.showWarningMessage(tr('Poke Agents: {0} of {1} sprites could not be downloaded. Run the command again to retry them.', failed, keys.length));
+    else void vscode.window.showInformationMessage(tr('Poke Agents: {0} sprites ready for offline use.', keys.length));
+  };
+
   const view = new LabViewProvider(context.extensionUri, onMessage, () => [vscode.Uri.file(sprites.dir)]);
   const watcher = new SessionWatcher(() => ({ ...watchOptions(), spool }), (next) => {
     agents = next;
@@ -364,7 +396,16 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('pokeAgents.show', () =>
       vscode.commands.executeCommand(`${LabViewProvider.id}.focus`),
     ),
+    vscode.commands.registerCommand('pokeAgents.prefetchSprites', prefetchCommand),
     vscode.commands.registerCommand('pokeAgents.clearSpriteCache', async () => {
+      const clear = tr('Clear');
+      const size = formatBytes(await sprites.size(), vscode.env.language);
+      const answer = await vscode.window.showWarningMessage(
+        tr('Clear the Pokémon sprite cache ({0})?', size),
+        { modal: true, detail: tr('Sprites will download again when needed, so the lab needs the network until then.') },
+        clear,
+      );
+      if (answer !== clear) return;
       await sprites.clear();
       void vscode.window.showInformationMessage(tr('Pokémon sprite cache cleared. Sprites will download again when needed.'));
     }),
