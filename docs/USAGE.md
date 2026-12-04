@@ -16,7 +16,7 @@ the open workspace appear on their own.
 | Show an agent's terminal | Double-click its Pokémon or its row, for agents started with `+` |
 | Select and follow an agent | Click its Pokémon or its row in the team panel |
 | Clear the selection | Escape, or click the empty floor |
-| Change species, shiny, nickname | Buttons of the details card |
+| Change species, form, shiny, nickname | Buttons of the details card |
 | Open a touched file | Click it in the details card |
 | Open the Pokédex | The `Dex` button |
 | See tool calls over time | The `Time` button: a lane per agent, sub-agents under their parent; click a name to select it |

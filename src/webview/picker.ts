@@ -1,5 +1,5 @@
-/** Species picker: search by name or number, generation and type filters, animated preview, shiny toggle. */
-import { matchSpecies, type Species, spriteKey } from '../core/species.ts';
+/** Species picker: search by name or number, generation and type filters, animated preview, shiny toggle, regional form. */
+import { matchSpecies, type Species, spriteKey, withForm } from '../core/species.ts';
 import { el, typeChips } from './panel.ts';
 import { drawFrame, type SpriteBank } from './sprites.ts';
 
@@ -9,10 +9,11 @@ const TURN_MS = 900;
 
 export interface PickRequest {
   title: string;
+  /** Seen in a form when it carries one. */
   current: Species;
   shiny: boolean;
-  /** No species means back to the automatic choice. */
-  apply(species?: number, shiny?: boolean): void;
+  /** No species means back to the automatic choice; no form is the usual one. */
+  apply(species?: number, shiny?: boolean, form?: string): void;
 }
 
 export class SpeciesPicker {
@@ -28,6 +29,7 @@ export class SpeciesPicker {
   private readonly preview = el('canvas', 'preview');
   private readonly about = el('div', 'about');
   private readonly shiny = el('input');
+  private readonly form = el('select', 'form');
   private request?: PickRequest;
   private shown: Species[] = [];
   private current?: Species;
@@ -52,6 +54,7 @@ export class SpeciesPicker {
     this.shiny.type = 'checkbox';
     const shinyLabel = el('label', 'shiny');
     shinyLabel.append(this.shiny, el('span', undefined, ' Shiny'));
+    this.form.setAttribute('aria-label', 'Form');
 
     const box = el('div', 'picker-box');
     box.setAttribute('role', 'dialog');
@@ -62,7 +65,7 @@ export class SpeciesPicker {
     const filters = el('div', 'picker-filters');
     filters.append(this.search, this.gen, this.type);
     const side = el('div', 'picker-side');
-    side.append(this.preview, this.about, shinyLabel);
+    side.append(this.preview, this.about, this.form, shinyLabel);
     const body = el('div', 'picker-body');
     body.append(this.list, side);
     const foot = el('div', 'picker-foot');
@@ -75,6 +78,7 @@ export class SpeciesPicker {
     this.search.addEventListener('input', () => this.filter());
     this.gen.addEventListener('change', () => this.filter());
     this.type.addEventListener('change', () => this.filter());
+    this.form.addEventListener('change', () => this.current && this.describe(this.current));
     this.list.addEventListener('pointerdown', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-id]')?.dataset.id;
       const s = id ? this.roster.find((x) => x.id === Number(id)) : undefined;
@@ -113,11 +117,14 @@ export class SpeciesPicker {
     this.gen.value = '';
     this.type.value = '';
     this.shiny.checked = request.shiny;
-    this.current = request.current;
+    const current = this.roster.find((s) => s.id === request.current.id) ?? request.current;
+    this.current = current;
     // visible first, so the current species can scroll into view
     this.el.hidden = false;
     this.filter();
-    this.choose(request.current);
+    this.choose(current);
+    this.form.value = request.current.form ?? '';
+    this.describe(current);
     this.search.focus();
     if (!this.animating) {
       this.animating = true;
@@ -132,7 +139,8 @@ export class SpeciesPicker {
 
   private apply(): void {
     if (!this.request || !this.current) return;
-    this.request.apply(this.current.id, this.shiny.checked && this.current.shiny);
+    const s = this.shownForm(this.current);
+    this.request.apply(s.id, this.shiny.checked && s.shiny, s.form);
     this.close();
   }
 
@@ -155,9 +163,24 @@ export class SpeciesPicker {
   }
 
   private choose(s: Species): void {
+    const form = this.current === s ? this.form.value : '';
     this.current = s;
     for (const item of this.list.children) item.classList.toggle('selected', (item as HTMLElement).dataset.id === String(s.id));
     this.list.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
+    const option = (value: string, text: string) => Object.assign(el('option', undefined, text), { value });
+    this.form.replaceChildren(option('', 'Usual form'), ...(s.forms ?? []).map((f) => option(f.key, `${f.name} form`)));
+    this.form.value = form;
+    this.form.hidden = !s.forms?.length;
+    this.describe(s);
+  }
+
+  /** The chosen species in the chosen form. */
+  private shownForm(s: Species): Species {
+    return withForm(s, this.form.value || undefined);
+  }
+
+  private describe(base: Species): void {
+    const s = this.shownForm(base);
     this.shiny.disabled = !s.shiny;
     const rare = s.legendary ? ' · legendary' : s.mythical ? ' · mythical' : '';
     const title = el('div', 'title', `#${String(s.id).padStart(3, '0')} ${this.name(s)}`);
@@ -170,10 +193,10 @@ export class SpeciesPicker {
       return;
     }
     requestAnimationFrame(this.animate);
-    const s = this.current;
     const g = this.preview.getContext('2d')!;
     g.clearRect(0, 0, this.preview.width, this.preview.height);
-    if (!s) return;
+    if (!this.current) return;
+    const s = this.shownForm(this.current);
     const shiny = this.shiny.checked && s.shiny;
     let set = this.bank.get(spriteKey(s, shiny));
     if (shiny && set.state === 'failed') set = this.bank.get(spriteKey(s, false));

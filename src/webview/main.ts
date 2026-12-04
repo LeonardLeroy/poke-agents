@@ -38,7 +38,7 @@ const panel = new TeamPanel({
   open: (path) => host.post({ type: 'open', path }),
   pick: (agent) => {
     const mon = lab.actors.info(agent.id);
-    if (mon) picker.open({ title: agent.title, current: mon.species, shiny: mon.shiny, apply: (species, shiny) => override(agent.id, { species, shiny }) });
+    if (mon) picker.open({ title: agent.title, current: mon.species, shiny: mon.shiny, apply: (species, shiny, form) => override(agent.id, { species, shiny, form }) });
   },
   rename: (agent) => host.post({ type: 'rename', id: agent.id, title: agent.title }),
   shiny: (agent, on) => override(agent.id, { shiny: on }),
@@ -48,7 +48,7 @@ const panel = new TeamPanel({
     const choices = roster.filter((s) => s.sprite);
     const current = choices[Math.floor(Math.random() * choices.length)]!;
     // Automatic launches without a species: the lab picks one as for any session
-    picker.open({ title: 'the new agent', current, shiny: false, apply: (species, shiny) => host.post({ type: 'launch', species, shiny }) });
+    picker.open({ title: 'the new agent', current, shiny: false, apply: (species, shiny, form) => host.post({ type: 'launch', species, shiny, form }) });
   },
   focus: (agent) => host.post({ type: 'focusTerminal', id: agent.id }),
   describe: (id) => lab.actors.info(id),
