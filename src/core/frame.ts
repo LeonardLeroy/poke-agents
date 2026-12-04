@@ -25,3 +25,36 @@ export class FrameClock {
     this.last = undefined;
   }
 }
+
+/** Draw cost and pace of the last frames, for the `perf` overlay of the dev harness. */
+export class FrameStats {
+  private readonly costs: number[] = [];
+  private readonly times: number[] = [];
+  private readonly size: number;
+
+  constructor(size = 60) {
+    this.size = size;
+  }
+
+  /** A frame drawn at `now` (ms) that took `cost` ms. */
+  record(now: number, cost: number): void {
+    this.costs.push(cost);
+    this.times.push(now);
+    if (this.costs.length > this.size) {
+      this.costs.shift();
+      this.times.shift();
+    }
+  }
+
+  /** Mean and worst draw cost in ms, and frames per second, over the frames kept. */
+  summary(): { avg: number; worst: number; fps: number } {
+    const { costs, times } = this;
+    const n = costs.length;
+    const span = n > 1 ? times[n - 1]! - times[0]! : 0;
+    return {
+      avg: n ? costs.reduce((a, b) => a + b, 0) / n : 0,
+      worst: n ? Math.max(...costs) : 0,
+      fps: span > 0 ? ((n - 1) * 1000) / span : 0,
+    };
+  }
+}

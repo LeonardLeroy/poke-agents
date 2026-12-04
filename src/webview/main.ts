@@ -1,6 +1,7 @@
 import './style.css';
 import pokedex from '../../data/pokedex.json';
 import { announcements, summary } from '../core/announce.ts';
+import { FrameStats } from '../core/frame.ts';
 import { tr } from '../core/i18n.ts';
 import type { Dex } from '../core/pokedex.ts';
 import type { Species } from '../core/species.ts';
@@ -99,6 +100,7 @@ const hour = new URLSearchParams(location.search).get('hour');
 if (hour !== null && Number.isFinite(Number(hour))) lab.hour = Number(hour);
 const sky = new URLSearchParams(location.search).get('sky');
 if (sky === 'clear' || sky === 'rain' || sky === 'sun' || sky === 'sand') lab.sky = sky;
+if (new URLSearchParams(location.search).has('perf')) lab.perf = new FrameStats();
 if (new URLSearchParams(location.search).has('basement')) lab.toggleBasement(true);
 if (new URLSearchParams(location.search).has('timeline')) timeline.open();
 reducedMotion.addEventListener('change', () => configure(config));

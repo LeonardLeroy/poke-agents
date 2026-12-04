@@ -1,12 +1,12 @@
 /** World renderer: integer-scaled pixel canvas with zoom, pan, layers and lighting. */
-import { FrameClock } from '../core/frame.ts';
+import { FrameClock, FrameStats } from '../core/frame.ts';
 import type { Layout } from '../core/layout.ts';
 import type { Species } from '../core/species.ts';
 import { SUN_MS, type Weather, weatherOf } from '../core/weather.ts';
 import type { AgentView, ViewConfig } from '../shared/protocol.ts';
 import { Actors } from './actors.ts';
 import { Basement, type Machine } from './basement.ts';
-import { label } from './font.ts';
+import { drawText, label, LINE_HEIGHT, textWidth } from './font.ts';
 import { activityLabel } from './panel.ts';
 import { tr } from '../core/i18n.ts';
 import { C, makeCanvas, Pix } from './pix.ts';
@@ -78,6 +78,9 @@ export class Lab {
   private raf = 0;
   /** Forces the weather, for previews. */
   sky?: Weather['kind'];
+  /** Measures each frame and shows the numbers, for the `perf` parameter of the dev harness. */
+  perf?: FrameStats;
+  private perfCanvas?: [HTMLCanvasElement, CanvasRenderingContext2D];
   /** Agents seen lately, gone ones included: their errors and test runs still count. */
   private readonly seen = new Map<string, AgentView>();
   /** Host clock minus this one. */
@@ -162,9 +165,24 @@ export class Lab {
     this.raf = requestAnimationFrame(this.frame);
     const dt = this.pace.tick(now);
     if (dt === undefined) return;
+    const start = performance.now();
     this.actors.step(now, dt);
     this.render(now);
+    if (this.perf) this.drawPerf(now, performance.now() - start);
   };
+
+  /** Draw cost (mean and worst of the last frames, in ms) and frame rate, in the bottom left corner of the screen. */
+  private drawPerf(now: number, cost: number): void {
+    const stats = this.perf!;
+    stats.record(now, cost);
+    const { avg, worst, fps } = stats.summary();
+    const text = `${avg.toFixed(1)} ms, max ${worst.toFixed(1)}, ${Math.round(fps)} fps`;
+    const [canvas, ctx] = (this.perfCanvas ??= makeCanvas(textWidth(text) + 40, LINE_HEIGHT + 2));
+    ctx.fillStyle = C.ink;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawText(new Pix(ctx), text, 1, 1, C.white);
+    this.ctx.drawImage(canvas, 0, this.canvas.height - canvas.height * 2, canvas.width * 2, canvas.height * 2);
+  }
 
   /** Stops the loop, or starts it again with no catch-up: one frame's step for the actors and the weather. */
   private pause(paused: boolean): void {

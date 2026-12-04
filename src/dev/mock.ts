@@ -10,6 +10,7 @@
  * The + button logs the terminal it would open; a new session appears in it a few seconds later (until the loop restarts).
  * Background commands and a monitor run in the basement from about 32 s in (`at=45` shows them running);
  * `basement` opens the basement view at start; `timeline` opens the timeline of tool calls.
+ * `perf` shows the draw cost of the last frames (mean and worst, in ms) and the frame rate in a corner.
  */
 import { noticeLine, promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';
