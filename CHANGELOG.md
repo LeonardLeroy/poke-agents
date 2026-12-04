@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 · Generation VI
+
+- 721 species. Sylveon joins the Eevee family.
+- Mega boost: an orchestrator running 3 or more sub-agents at once bursts into crystal shards and keeps an aura until its team shrinks.
+- Accessibility: reduced motion freezes every animation, a screen reader hears waits, finished agents and new sub-agents, arrow keys move through the team, dialogs give focus back when they close.
+
 ## 0.6.0 · Generation V
 
 - 649 species. A few Generation V species have no sprite yet: they are skipped until they get one.
