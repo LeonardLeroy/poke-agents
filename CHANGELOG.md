@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 · Generation VIII
+
+- 905 species. A few Generation VIII species have no sprite yet: they are skipped until they get one.
+- Galarian and Hisuian forms join the Alolan ones in the picker.
+- Offline use: **Download Sprites for Offline Use** fetches one generation or all of them; **Clear Sprite Cache** shows the cache size first.
+- Frame rate setting: 30 or 60 fps.
+
 ## 0.8.0 · Generation VII
 
 - 809 species. Ultra Beasts are as rare as legendaries. A few Generation VII species have no sprite yet: they are skipped until they get one.
