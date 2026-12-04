@@ -252,3 +252,7 @@ test('the roster lists alolan forms with a sprite, automatic picks keep the usua
   assert.equal(findSpecies(roster, 'Pikachu')!.forms, undefined, 'no cap or cosplay forms');
   for (let seed = 0; seed < 500; seed++) assert.equal(pickSpecies(roster, seed)!.form, undefined);
 });
+
+test('ultra beasts are as rare as legendary pokemon', () => {
+  for (const id of [793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]) assert.ok(roster.find((s) => s.id === id)?.legendary, String(id));
+});

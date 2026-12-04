@@ -11,6 +11,7 @@ const out = path.join(root, 'data', 'pokedex.json');
 const POKEAPI = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/';
 const COLLAB = 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/';
 const LANG = { fr: '5', en: '9' };
+const ULTRA_BEASTS = new Set([793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]);
 /** Sprite Collab form names kept as selectable forms: regional forms only (no cosmetic forms, megas or gigantamax). */
 const REGIONS = ['Alola'];
 
@@ -123,7 +124,8 @@ const entries = species
       gen: Number(s.generation_id),
       chain: Number(s.evolution_chain_id),
       stage: stageOf(s),
-      ...(s.is_legendary === '1' && { legendary: true }),
+      // PokeAPI does not flag Ultra Beasts as legendary; they are as rare in the games
+      ...((s.is_legendary === '1' || ULTRA_BEASTS.has(Number(s.id))) && { legendary: true }),
       ...(s.is_mythical === '1' && { mythical: true }),
       ...(s.is_baby === '1' && { baby: true }),
       sprite: (node?.sprite_complete ?? 0) > 0,
