@@ -31,7 +31,7 @@ export const SETTINGS: readonly Setting[] = [
   { key: 'notifyWaiting', label: 'Notify when an agent waits', group: 'Sessions', type: 'boolean' },
   { key: 'spawnEffect', label: 'Sub-agents appear', group: 'Pokémon', type: 'enum', values: ['split', 'ball', 'none'] },
   { key: 'speciesMode', label: 'Sub-agent species', group: 'Pokémon', type: 'enum', values: ['family', 'random', 'parent'] },
-  { key: 'generations', label: 'Generations', group: 'Pokémon', type: 'list', values: [1, 2, 3, 4, 5], hint: 'None picked: all of them.' },
+  { key: 'generations', label: 'Generations', group: 'Pokémon', type: 'list', values: [1, 2, 3, 4, 5, 6], hint: 'None picked: all of them.' },
   { key: 'types', label: 'Types', group: 'Pokémon', type: 'list', values: TYPES, hint: 'None picked: all of them.' },
   { key: 'shinyRate', label: 'Shiny odds, 1 in', group: 'Pokémon', type: 'number', min: 0, integer: true, hint: '0: never shiny.' },
   { key: 'evolution', label: 'Levels and evolution', group: 'Pokémon', type: 'boolean' },

@@ -61,7 +61,7 @@ without letting the lab change it. Edit it in the settings editor.
 | `pokeAgents.spawnEffect` | `split` | `split`, `ball` or `none` |
 | `pokeAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |
 | `pokeAgents.speciesByAgentType` | `{}` | For example `{ "orchestrator": "Pikachu", "Explore": "Abra", "Plan": 65 }` |
-| `pokeAgents.generations` | `[]` | Generations (1 to 5) the automatic picks come from, for example `[1]`; every one when empty |
+| `pokeAgents.generations` | `[]` | Generations (1 to 6) the automatic picks come from, for example `[1]`; every one when empty |
 | `pokeAgents.types` | `[]` | Types the automatic picks come from, for example `["fire", "dragon"]` for fire or dragon Pokémon; every one when empty |
 | `pokeAgents.shinyRate` | `32` | One agent in this many is shiny, `0` for never |
 | `pokeAgents.evolution` | `true` | Levels and evolution; when off, orchestrators appear fully evolved |
