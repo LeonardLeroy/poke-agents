@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write # Marketplace trusted publishing (OIDC)
 
 env:
   VSCE_PAT: ${{ secrets.VSCE_PAT }}
@@ -30,8 +31,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && gh release upload "$GITHUB_REF_NAME" poke-agents-*.vsix --clobber || gh release create "$GITHUB_REF_NAME" poke-agents-*.vsix --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md
       - name: Visual Studio Marketplace
-        if: env.VSCE_PAT != ''
-        run: npx vsce publish --no-dependencies --packagePath poke-agents-*.vsix
+        # Trusted publishing by default; a VSCE_PAT secret, if set, is used instead.
+        run: |
+          if [ -n "$VSCE_PAT" ]; then auth=; else auth=--oidc; fi
+          npx vsce publish $auth --no-dependencies --packagePath poke-agents-*.vsix
       - name: Open VSX
         if: env.OVSX_PAT != ''
         run: npx --yes ovsx publish poke-agents-*.vsix -p "$OVSX_PAT"

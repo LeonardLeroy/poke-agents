@@ -52,4 +52,19 @@ the top of `src/dev/mock.ts`.
   support for more agent tools.
 - A new generation of Pokémon: see the open milestones.
 
+## Releasing
+
+1. Bump `version` in `package.json` (`npm version <x.y.z> --no-git-tag-version`) and add a
+   section to `CHANGELOG.md`. Merge that to `main`.
+2. Tag the merge commit and push the tag: `git tag v<x.y.z> && git push origin v<x.y.z>`.
+3. `.github/workflows/release.yml` checks, tests and packages `poke-agents-<x.y.z>.vsix`,
+   attaches it to the GitHub release, then publishes it to the Visual Studio Marketplace with
+   `vsce publish --oidc` (trusted publishing, no token). A `VSCE_PAT` secret, if set, is used
+   instead. Open VSX is published only when the `OVSX_PAT` secret is set.
+4. One time setup, before the first tagged release: on the
+   [Marketplace publisher page](https://marketplace.visualstudio.com/manage), open the
+   `leonardleroy` publisher, select **Trusted Publishing**, expand **Create** and enter:
+   repository owner `LeonardLeroy`, repository `poke-agents`, workflow `release.yml`,
+   environment left empty. Without this policy the Marketplace step fails.
+
 By contributing you agree that your code is released under the [MIT license](LICENSE).
