@@ -31,4 +31,7 @@ test('sprite cache downloads wanted sheets once and drops missing ones', async (
   await new SpriteCache(dir, fetcher).ensure('0025/0000/0001');
   assert.deepEqual(asked, ['0025/0000/0001/Sleep-Anim.png'], 'cached files are not downloaded again');
   await assert.rejects(cache.ensure('../etc'), /Invalid sprite key/);
+  await assert.rejects(cache.ensure('0019/0001/0001/0001'), /Invalid sprite key/);
+  await new SpriteCache(dir, fetcher).ensure('0019/0001');
+  assert.ok(asked.includes('0019/0001/AnimData.xml'), 'form folders are valid keys');
 });
