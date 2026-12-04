@@ -833,6 +833,102 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 807 | Zeraora | Emmuffin, Caitemis | Emmuffin, Caitemis |
 | 808 | Meltan | FlowerSnek | FlowerSnek |
 | 809 | Melmetal | Jhony-Rex, DeltaL, Soulja | Emmuffin |
+| 810 | Grookey | bwappi, JFain | none |
+| 811 | Thwackey | baronessfaron | Emmuffin |
+| 812 | Rillaboom | baronessfaron | Emmuffin |
+| 813 | Scorbunny | NeroIntruder, Emmuffin | Caitemis, Emmuffin |
+| 814 | Raboot | Emmuffin | Emmuffin |
+| 815 | Cinderace | NeroIntruder | ShyStarryRain |
+| 816 | Sobble | JFain, G〜, baronessfaron | G〜, baronessfaron |
+| 817 | Drizzile | JFain | baronessfaron |
+| 818 | Inteleon | TawnySoup | TawnySoup |
+| 819 | Skwovet | Jhony-Rex, Soulja | Emmuffin |
+| 820 | Greedent | Jhony-Rex, Soulja | none |
+| 821 | Rookidee | Michael12, Soulja, Caitemis | G〜, Caitemis |
+| 822 | Corvisquire | Emmuffin | Emmuffin |
+| 823 | Corviknight | nataniel-sama, G〜, Soulja | G〜, Emmuffin |
+| 824 | Blipbug | Soulja | Emmuffin |
+| 825 | Dottler | Soulja | Emmuffin |
+| 826 | Orbeetle | Jhony-Rex, Soulja | Emmuffin |
+| 827 | Nickit | Top_Kec | Top_Kec |
+| 828 | Thievul | Smalusion | Caitemis |
+| 829 | Gossifleur | baronessfaron | Emmuffin, baronessfaron |
+| 830 | Eldegoss | Top_Kec, Emmuffin | Emmuffin |
+| 831 | Wooloo | Emmuffin, JFain | Emmuffin, Emboarger |
+| 832 | Dubwool | Top_Kec | Top_Kec |
+| 833 | Chewtle | nataniel-sama, Emmuffin, Soulja | Emmuffin |
+| 834 | Drednaw | nataniel-sama, Soulja | Emmuffin |
+| 835 | Yamper | RelicCipher, baronessfaron, Emmuffin | Emmuffin |
+| 836 | Boltund | Top_Kec | Top_Kec |
+| 837 | Rolycoly | baronessfaron | none |
+| 838 | Carkol | unknown | none |
+| 839 | Coalossal | unknown | none |
+| 840 | Applin | Emmuffin | Emmuffin |
+| 841 | Flapple | Emmuffin, JFain | Shitpost_Sunkern |
+| 842 | Appletun | Emmuffin | Emmuffin |
+| 843 | Silicobra | Soulja | Emmuffin |
+| 844 | Sandaconda | Soulja | Emmuffin |
+| 845 | Cramorant | G〜, Emmuffin, Top_Kec | G〜 |
+| 846 | Arrokuda | Jhony-Rex, Noo, Caitemis | Caitemis |
+| 847 | Barraskewda | Soulja | Emmuffin |
+| 848 | Toxel | baronessfaron | Keldaan |
+| 849 | Toxtricity | baronessfaron | Chesyon |
+| 850 | Sizzlipede | Soulja | Emmuffin |
+| 851 | Centiskorch | Soulja | Emmuffin |
+| 852 | Clobbopus | Emmuffin, Uni | Emmuffin |
+| 853 | Grapploct | Soulja | baronessfaron |
+| 854 | Sinistea | baronessfaron | ShyStarryRain |
+| 855 | Polteageist | JFain | Emmuffin |
+| 856 | Hatenna | baronessfaron | Emboarger |
+| 857 | Hattrem | baronessfaron | Caitemis |
+| 858 | Hatterene | baronessfaron | ShyStarryRain |
+| 859 | Impidimp | baronessfaron | lokatts |
+| 860 | Morgrem | JFain, Soulja | Emmuffin |
+| 861 | Grimmsnarl | baronessfaron | baronessfaron |
+| 862 | Obstagoon | baronessfaron | Emmuffin |
+| 863 | Perrserker | Johanne2 | Emmuffin |
+| 864 | Cursola | JFain | ShyStarryRain |
+| 865 | Sirfetch’d | baronessfaron | none |
+| 866 | Mr. Rime | unknown | none |
+| 867 | Runerigus | Top_Kec | Top_Kec |
+| 868 | Milcery | Riodise | none |
+| 869 | Alcremie | Emmuffin | Emmuffin |
+| 870 | Falinks | unknown | none |
+| 871 | Pincurchin | Michael12, Shadowcrafts | Emmuffin |
+| 872 | Snom | JFain, ◥θ┴θ◤ | G〜 |
+| 873 | Frosmoth | Jhony-Rex, Caitemis, Emmuffin | Emmuffin |
+| 874 | Stonjourner | baronessfaron, Emmuffin | none |
+| 875 | Eiscue | baronessfaron | Emmuffin |
+| 876 | Indeedee | JFain | ShyStarryRain |
+| 877 | Morpeko | Emmuffin, Uni | Emmuffin, Morei |
+| 878 | Cufant | Emmuffin | Emmuffin |
+| 879 | Copperajah | nataniel-sama, Emmuffin | none |
+| 880 | Dracozolt | Soulja | Emmuffin |
+| 881 | Arctozolt | Soulja | Emmuffin |
+| 882 | Dracovish | baronessfaron, JFain | Emmuffin |
+| 883 | Arctovish | Soulja | none |
+| 884 | Duraludon | Soulja | G〜 |
+| 885 | Dreepy | Jhony-Rex, Caitemis | Caitemis |
+| 886 | Drakloak | Jhony-Rex, Caitemis | Caitemis |
+| 887 | Dragapult | Emmuffin | Emmuffin |
+| 888 | Zacian | baronessfaron | G〜 |
+| 889 | Zamazenta | FerMrack, DeltaL | DeltaL |
+| 890 | Eternatus | Soulja | Emmuffin |
+| 891 | Kubfu | Top_Kec | Top_Kec |
+| 892 | Urshifu | baronessfaron | Deeshura |
+| 893 | Zarude | unknown | none |
+| 894 | Regieleki | baronessfaron | Ichor, Caitemis |
+| 895 | Regidrago | baronessfaron | Ichor, ShyStarryRain |
+| 896 | Glastrier | JFain | none |
+| 897 | Spectrier | baronessfaron | ShyStarryRain |
+| 898 | Calyrex | FerMrack, DeltaL | Emmuffin |
+| 899 | Wyrdeer | VOID | Emmuffin |
+| 900 | Kleavor | Soulja | G〜 |
+| 901 | Ursaluna | Emmuffin, baronessfaron | Emmuffin |
+| 902 | Basculegion | Soulja | Emmuffin |
+| 903 | Sneasler | Soulja | Emmuffin |
+| 904 | Overqwil | JFain | ShyStarryRain |
+| 905 | Enamorus | baronessfaron | G〜 |
 
 ## Lab scenery
 
