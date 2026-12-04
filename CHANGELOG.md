@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0 · Generation IX
+
+Every generation is in: the roster is complete.
+
+- 1025 species. Paradox Pokémon are as rare as legendaries. A few Generation IX species have no sprite yet: they are skipped until they get one.
+- Paldean forms: Wooper and the three Tauros breeds.
+- Scenes: the lab, a forest camp, a beach, a cave or a snowy lodge (setting `biome`), each with its own saved layout.
+- End-to-end tests run the extension in a real VS Code on every pull request.
+
 ## 0.9.0 · Generation VIII
 
 - 905 species. A few Generation VIII species have no sprite yet: they are skipped until they get one.
