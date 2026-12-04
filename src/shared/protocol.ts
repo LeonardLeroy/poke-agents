@@ -81,6 +81,10 @@ export interface AgentView {
   lastEventAt: number;
   toolCount: number;
   errorCount: number;
+  /** Tool calls by tool name. */
+  toolsUsed: Record<string, number>;
+  /** Time spent per activity, from the gaps between transcript events. */
+  activityMs: Partial<Record<Activity, number>>;
   /** Experience from tool calls, finished todos and finished sub-agents; it never goes down. */
   xp: number;
   level: number;

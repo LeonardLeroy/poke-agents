@@ -92,6 +92,8 @@ export class AgentStore {
       lastEventAt: t,
       toolCount: 0,
       errorCount: 0,
+      toolsUsed: {},
+      activityMs: {},
       todosDone: 0,
       tasks: [],
       pending: new Map(),
@@ -138,6 +140,7 @@ export class AgentStore {
 
   private applyOne(a: Agent, e: TranscriptEvent): void {
     if ('t' in e && e.t) {
+      track(a, e.t);
       a.lastEventAt = Math.max(a.lastEventAt, e.t);
       a.heardAt = Math.max(a.heardAt ?? 0, e.t);
       a.startedAt = Math.min(a.startedAt, e.t);
@@ -195,6 +198,7 @@ export class AgentStore {
 
   private onTool(a: Agent, e: Extract<TranscriptEvent, { kind: 'tool' }>): void {
     a.toolCount++;
+    a.toolsUsed[e.name] = (a.toolsUsed[e.name] ?? 0) + 1;
     const activity = activityOf(e.name);
     const action: Action = { tool: e.name, detail: detailOf(e.name, e.input), activity, t: e.t };
     const ref = TASK_REFS.map((k) => e.input[k]).find((v): v is string => typeof v === 'string' && a.tasks.some((task) => task.id === v));
@@ -281,13 +285,22 @@ export class AgentStore {
   }
 
   snapshot(now = Date.now()): AgentView[] {
+    return this.views(now, false);
+  }
+
+  /** Every agent, finished sub-agents that left the lab included, for the session statistics. */
+  all(now = Date.now()): AgentView[] {
+    return this.views(now, true);
+  }
+
+  private views(now: number, all: boolean): AgentView[] {
     // finished sub-agents stay in the map after they leave the lab, so their parents keep the experience
     const kids = new Map<string, number>();
     for (const a of this.agents.values()) if (a.parentId && a.doneAt !== undefined) kids.set(a.parentId, (kids.get(a.parentId) ?? 0) + 1);
     const out: AgentView[] = [];
     for (const a of this.agents.values()) {
       if (a.kind === 'subagent' && a.doneAt === undefined && now - a.lastEventAt > ORPHAN_MS) a.doneAt = a.lastEventAt;
-      if (a.doneAt !== undefined && now - a.doneAt > LINGER_MS) continue;
+      if (!all && a.doneAt !== undefined && now - a.doneAt > LINGER_MS) continue;
       a.tasks = a.tasks.filter((task) => task.endedAt === undefined || now - task.endedAt <= TASK_LINGER_MS);
       out.push(view(a, now, kids.get(a.id) ?? 0, this.hooked.has(a.sessionId)));
     }
@@ -367,8 +380,22 @@ function view(a: Agent, now: number, kidsDone: number, hooked: boolean): AgentVi
     files: [...a.files],
     history: a.history.map((h) => ({ ...h })),
     tokens: { ...a.tokens },
+    toolsUsed: { ...a.toolsUsed },
+    activityMs: { ...a.activityMs },
     tasks: a.tasks.map((task) => ({ ...task })),
   };
+}
+
+/**
+ * Gives the time since the previous transcript event to what the agent was doing meanwhile; idle time is not counted.
+ * ponytail: the newest pending tool wins when several run at once, and the stretch since the last event is only counted at the next one.
+ */
+function track(a: Agent, t: number): void {
+  if (a.heardAt === undefined || t <= a.heardAt) return;
+  let newest: Pending | undefined;
+  for (const p of a.pending.values()) if (!newest || p.t >= newest.t) newest = p;
+  const activity: Activity | undefined = a.askedAt !== undefined ? 'waiting' : newest ? newest.action.activity : a.turnEnded ? undefined : 'thinking';
+  if (activity) a.activityMs[activity] = (a.activityMs[activity] ?? 0) + Math.min(t - a.heardAt, STALL_MS);
 }
 
 function endTask(a: Agent, id: string, t: number, failed: boolean): void {

@@ -180,3 +180,17 @@ test('background agents are not background tasks', () => {
   assert.deepEqual(a.tasks, []);
   assert.equal(a.bgAt, undefined);
 });
+
+test('tool calls are counted by tool and busy time by activity, idle time left out', () => {
+  const { store, id, feed, get } = setup();
+  feed(id, promptLine('go', T), toolLine('r1', 'Read', { file_path: '/w/a.ts' }, T + 1000), resultLine('r1', T + 3000));
+  feed(id, toolLine('r2', 'Read', { file_path: '/w/b.ts' }, T + 4000), resultLine('r2', T + 5000), textLine('done', T + 6000));
+  feed(id, promptLine('again', T + SLEEP_MS), toolLine('t1', 'Agent', { description: 'helper' }, T + SLEEP_MS + 500), resultLine('t1', T + SLEEP_MS + 1500));
+  const a = get(id, T + SLEEP_MS + 2000)!;
+  assert.deepEqual(a.toolsUsed, { Read: 2, Agent: 1 });
+  assert.deepEqual(a.activityMs, { thinking: 3500, reading: 3000, delegating: 1000 });
+  // a finished sub-agent leaves the lab but stays in the statistics
+  const later = T + SLEEP_MS + 1500 + LINGER_MS + 1;
+  assert.equal(store.snapshot(later).length, 1);
+  assert.equal(store.all(later).length, 2);
+});
