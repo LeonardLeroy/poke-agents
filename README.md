@@ -53,7 +53,7 @@ the **workbench** for other tools, the **help desk** when an agent waits for you
 | <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/night.png" alt="The lab at night in the rain"> | **A living lab.** Day and night follow your clock, lamps glow after dark, rain falls while errors pile up and the sun comes out after green tests. |
 | <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/basement.png" alt="The basement with background tasks"> | **A basement for background work.** Dev servers, monitors and long commands run on machines downstairs, with who started them. |
 | <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/picker.png" alt="The species picker"> | **1025 species, levels and a Pokédex.** Pick any species, Alolan, Galarian, Hisuian or Paldean form, shiny or nickname per agent. Sub-agents come from the same evolution family, and Pokémon level up and evolve as they work. |
-| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/editor.png" alt="The layout editor"> | **Rearrange the lab.** Move, turn, add or remove furniture, paint the floor, share layouts as JSON. |
+| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/editor.png" alt="The layout editor"> | **Rearrange the lab, or leave it.** Move, turn, add or remove furniture, paint the floor, share layouts as JSON. Or switch to a forest camp, a beach, a cave or a snowy lodge. |
 | <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/settings.png" alt="The settings panel"> | **Every setting one click away.** The ⚙ panel changes spawn effects, generations, types, lighting, weather, sounds and more, live. |
 
 Also: a **timeline** of tool calls and **session statistics** you can export, a **+** button to
@@ -65,8 +65,8 @@ Everything is in the [usage guide](docs/USAGE.md).
 
 Ideas, bugs and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [good first issues](https://github.com/LeonardLeroy/poke-agents/labels/good%20first%20issue).
-The [milestones](https://github.com/LeonardLeroy/poke-agents/milestones) add one generation of
-Pokémon per release.
+All nine generations are in; the [issues](https://github.com/LeonardLeroy/poke-agents/issues) list
+what comes next.
 
 ## Legal
 
