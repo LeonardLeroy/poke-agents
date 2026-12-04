@@ -65,7 +65,7 @@ Everything is in the [usage guide](docs/USAGE.md).
 
 ## Scenes
 
-Not a lab person? Set `pokeAgents.biome` (or pick it in the ⚙ panel) to move the team to a
+Not a lab person? Open the layout editor (✎) and pick another **Scene** to move the team to a
 forest camp, a beach, a cave or a snowy lodge. Every scene keeps all the workstations and has its
 own saved layout.
 

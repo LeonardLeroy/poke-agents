@@ -16,7 +16,7 @@ import { noticeLine, promptLine, resultLine, textLine, titleLine, toolLine } fro
 import { AgentStore } from '../core/agents.ts';
 import { parseAnimData, pickWanted, SPRITE_SOURCE } from '../core/animdata.ts';
 import { Launches } from '../core/launch.ts';
-import { BIOMES, cleanBiome, layoutKey } from '../core/biome.ts';
+import { cleanBiome, layoutKey } from '../core/biome.ts';
 import { cleanLayout, type Layout, survey } from '../core/layout.ts';
 import { type Dex, recordSeen } from '../core/pokedex.ts';
 import { cleanSetting } from '../core/settings.ts';
@@ -199,7 +199,6 @@ const settings: Record<string, unknown> = {
   weather: flag('weather'),
   speciesNames: params.get('lang') === 'fr' ? 'french' : 'auto',
   frameRate: params.get('fps') === '60' ? 60 : 30,
-  biome: pick('biome', BIOMES, 'lab'),
 };
 
 function config(): ViewConfig {
@@ -237,10 +236,11 @@ function saveOverride(id: string, override: unknown): void {
 
 const dexState = (): { dex: Dex; counted: string[] } => JSON.parse(localStorage.getItem(DEX_KEY) ?? '{"dex":{},"counted":[]}');
 
-/** Each biome keeps its layout under its own key, as in the host. */
-const layoutStore = () => `poke-agents.${layoutKey(cleanBiome(settings.biome))}`;
+/** The scene shown, picked in the layout editor; each keeps its layout under its own key, as in the host. */
+let biome = cleanBiome(params.get('biome'));
+const layoutStore = () => `poke-agents.${layoutKey(biome)}`;
 const storedLayout = () => cleanLayout(JSON.parse(localStorage.getItem(layoutStore()) ?? 'null'));
-const sendLayout = () => send({ type: 'layout', layout: storedLayout(), biome: cleanBiome(settings.biome) });
+const sendLayout = () => send({ type: 'layout', layout: storedLayout(), biome });
 
 /** Saves a layout every activity can use; none goes back to the default one. */
 function saveLayout(layout?: Layout): void {
@@ -350,14 +350,16 @@ window.mockHost = {
       settings[m.key] = value;
       send({ type: 'config', config: config() });
       send({ type: 'settings', values: { ...settings } });
-      if (m.key === 'biome') sendLayout();
     } else if (m.type === 'openSettings') console.info('open the settings editor', m.key ?? '');
     else if (m.type === 'override') saveOverride(m.id, m.override);
     else if (m.type === 'rename') {
       const nickname = prompt(`Nickname for "${m.title}"`, overrides()[m.id]?.nickname ?? '');
       if (nickname !== null) saveOverride(m.id, { ...overrides()[m.id], nickname });
     } else if (m.type === 'layout') saveLayout(m.layout);
-    else if (m.type === 'exportLayout') exportLayout(m.layout);
+    else if (m.type === 'biome') {
+      biome = cleanBiome(m.biome);
+      sendLayout();
+    } else if (m.type === 'exportLayout') exportLayout(m.layout);
     else if (m.type === 'importLayout') importLayout();
     else if (m.type === 'launch') launch(m.species, m.shiny, m.form);
     else if (m.type === 'stats') send({ type: 'stats', sessions: sessionStats(store.all()) });

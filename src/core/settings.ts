@@ -2,7 +2,6 @@
  * The settings the lab's ⚙ panel shows, with the schema of each, and the check of a value the view sends before
  * the host writes it. `test/settings.test.ts` keeps this table in step with `package.json`.
  */
-import { BIOMES } from './biome.ts';
 
 export type Control =
   | { type: 'boolean' }
@@ -46,7 +45,6 @@ export const SETTINGS: readonly Setting[] = [
   { key: 'weather', label: 'Weather', group: 'Display', type: 'boolean' },
   { key: 'speciesNames', label: 'Species names', group: 'Display', type: 'enum', values: ['auto', 'english', 'french'] },
   { key: 'frameRate', label: 'Frames per second', group: 'Display', type: 'enum', values: [30, 60] },
-  { key: 'biome', label: 'Scene', group: 'Display', type: 'enum', values: BIOMES, hint: 'Each scene keeps its own layout.' },
 ];
 
 /** A value for a setting the panel edits, as the host should write it, or undefined when it does not fit. */

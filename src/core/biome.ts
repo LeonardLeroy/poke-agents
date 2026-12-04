@@ -7,7 +7,7 @@ import { DEFAULT_LAYOUT, type Layout } from './layout.ts';
 export const BIOMES = ['lab', 'forest', 'beach', 'cave', 'snow'] as const;
 export type Biome = (typeof BIOMES)[number];
 
-/** The biome of a setting value; anything unknown is the lab. */
+/** The scene of a stored or posted value; anything unknown is the lab. */
 export const cleanBiome = (value: unknown): Biome => (BIOMES.includes(value as Biome) ? (value as Biome) : 'lab');
 
 /** Where a biome's custom layout is saved: the lab keeps the key layouts always had. */
