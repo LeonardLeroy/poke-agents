@@ -173,7 +173,7 @@ export class SpeciesPicker {
     for (const item of this.list.children) item.classList.toggle('selected', (item as HTMLElement).dataset.id === String(s.id));
     this.list.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
     const option = (value: string, text: string) => Object.assign(el('option', undefined, text), { value });
-    this.form.replaceChildren(option('', tr('Usual form')), ...(s.forms ?? []).map((f) => option(f.key, tr('{name} form', { name: f.name }))));
+    this.form.replaceChildren(option('', tr('Usual form')), ...(s.forms ?? []).map((f) => option(f.key, tr('{name} form', { name: tr(f.name) }))));
     this.form.value = form;
     this.form.hidden = !s.forms?.length;
     this.describe(s);

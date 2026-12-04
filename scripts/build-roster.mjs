@@ -13,7 +13,7 @@ const COLLAB = 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/
 const LANG = { fr: '5', en: '9' };
 const ULTRA_BEASTS = new Set([793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]);
 /** Sprite Collab form names kept as selectable forms: regional forms only (no cosmetic forms, megas or gigantamax). */
-const REGIONS = ['Alola'];
+const REGIONS = ['Alola', 'Galar', 'Hisui'];
 
 const gens = process.argv.slice(2).map(Number);
 if (!gens.length || gens.some((g) => !Number.isInteger(g) || g < 1 || g > 9)) {
@@ -96,7 +96,9 @@ const formsOf = (s, node) =>
       const shiny = f.subgroups?.['0001'];
       const credit = credits(f.sprite_credit);
       const shinyCredit = credits(shiny?.sprite_credit);
-      const own = (typesOf.get(pokemonId.get(`${s.identifier}-${f.name.toLowerCase()}`)) ?? []).filter(Boolean);
+      const form = `${s.identifier}-${f.name.toLowerCase()}`;
+      // Galarian Darmanitan is `darmanitan-galar-standard` in PokeAPI
+      const own = (typesOf.get(pokemonId.get(form) ?? pokemonId.get(`${form}-standard`)) ?? []).filter(Boolean);
       return {
         key,
         name: f.name,

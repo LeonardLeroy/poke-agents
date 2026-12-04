@@ -31,6 +31,10 @@ export const FR: Record<string, string> = {
   Form: 'Forme',
   'Usual form': 'Forme normale',
   '{name} form': 'Forme {name}',
+  // regions of the forms, read as "Forme d'Alola"
+  Alola: "d'Alola",
+  Galar: 'de Galar',
+  Hisui: 'de Hisui',
   '{name} waits for you: {question}': '{name} attend une réponse : {question}',
   '{name} waits for you': '{name} attend une réponse',
   '{name} is done': '{name} a terminé',
