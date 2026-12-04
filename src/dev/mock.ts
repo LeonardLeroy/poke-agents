@@ -4,7 +4,7 @@
  * Sprites come straight from Sprite Collab; overrides and the lab layout live in localStorage. Settings start from the URL,
  * then the ⚙ panel changes them in memory:
  * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`, `sound=1`,
- * `reduced`, `time=day|night`, `weather=0`, `lang=fr`, `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
+ * `reduced`, `time=day|night`, `weather=0`, `lang=fr` (French interface and species names), `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
  * seconds in, with every Pokémon already at its spot. `sky=rain|sun|sand|clear` forces the weather.
  * The + button logs the terminal it would open; a new session appears in it a few seconds later (until the loop restarts).
@@ -29,6 +29,8 @@ const OVERRIDES_KEY = 'poke-agents.overrides';
 const DEX_KEY = 'poke-agents.dex';
 const LAYOUT_KEY = 'poke-agents.layout';
 const params = new URLSearchParams(location.search);
+// the interface language, read by the webview from the page as VS Code sets it
+if (params.get('lang') === 'fr') document.documentElement.lang = 'fr';
 const MAIN = 'dev-main';
 const DOCS = 'dev-docs';
 const REVIEW = 'dev-review';
