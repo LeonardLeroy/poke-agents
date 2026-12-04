@@ -38,7 +38,7 @@ test('values from the view are checked before they are written', () => {
   assert.equal(cleanSetting('shinyRate', -1), undefined);
   assert.equal(cleanSetting('activeMinutes', 0.5), undefined);
   assert.equal(cleanSetting('activeMinutes', Number.NaN), undefined);
-  assert.deepEqual(cleanSetting('generations', [3, 1, 3, 9]), [1, 3]);
+  assert.deepEqual(cleanSetting('generations', [3, 1, 3, 10, 9]), [1, 3, 9]);
   assert.deepEqual(cleanSetting('types', ['fire', 'lava']), ['fire']);
   assert.equal(cleanSetting('generations', '1'), undefined);
   assert.equal(cleanSetting('sessionRoots', ['/tmp']), undefined, 'paths only from the settings editor');
