@@ -104,7 +104,7 @@ canvas.dragging {
   flex: none;
   padding: 0 4px;
   color: var(--ink);
-  background: var(--muted);
+  background: var(--act, var(--muted));
   box-shadow: 1px 1px 0 var(--line);
 }
 
@@ -121,17 +121,19 @@ canvas.dragging {
   white-space: normal;
 }
 
-.act-reading .badge { background: #7ec4ff; }
-.act-writing .badge { background: #8ce08a; }
-.act-running .badge { background: #ffb15c; }
-.act-searching .badge { background: #d6a2ff; }
-.act-browsing .badge { background: #5fe0d6; }
-.act-planning .badge { background: #ffe37a; }
-.act-delegating .badge { background: #ff7aa8; }
-.act-waiting .badge { background: #ff5d5d; color: #fff; }
-.act-done .badge { background: #c8f7c5; }
-.act-sleeping .badge,
-.act-idle .badge { background: #7d7b98; }
+/* activity colors, for the team badges and the timeline bars */
+.act-reading { --act: #7ec4ff; }
+.act-writing { --act: #8ce08a; }
+.act-running { --act: #ffb15c; }
+.act-searching { --act: #d6a2ff; }
+.act-browsing { --act: #5fe0d6; }
+.act-planning { --act: #ffe37a; }
+.act-delegating { --act: #ff7aa8; }
+.act-waiting { --act: #ff5d5d; }
+.act-done { --act: #c8f7c5; }
+.act-sleeping,
+.act-idle { --act: #7d7b98; }
+.act-waiting .badge { color: #fff; }
 
 .row.selected {
   background: var(--panel-2);
@@ -744,4 +746,90 @@ canvas.dragging {
   .picker-side {
     display: none;
   }
+}
+
+/* timeline */
+.picker-box.timeline {
+  width: min(900px, calc(100vw - 16px));
+}
+
+.tl-scroll {
+  height: min(420px, calc(100vh - 60px));
+  overflow: auto;
+  background: var(--ink);
+  border: 2px solid var(--line);
+}
+
+.tl-row {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  height: 16px;
+}
+
+.tl-axis {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.tl-name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: none;
+  width: 150px;
+  padding: 0 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 0;
+  border-right: 2px solid var(--line);
+}
+
+button.tl-name {
+  cursor: pointer;
+}
+
+button.tl-name:hover {
+  background: #3c3c62;
+}
+
+.tl-track {
+  position: relative;
+  flex: none;
+  margin-right: 8px;
+}
+
+.tl-row + .tl-row .tl-track {
+  border-top: 1px solid var(--panel);
+}
+
+.tl-tick {
+  position: absolute;
+  padding-left: 2px;
+  white-space: nowrap;
+  border-left: 1px solid var(--muted);
+}
+
+.tl-bar {
+  position: absolute;
+  top: 3px;
+  height: 10px;
+  background: var(--act, var(--muted));
+  box-shadow: 1px 1px 0 var(--line);
+}
+
+.tl-bar.running {
+  opacity: 0.7;
+}
+
+.tl-bar.error {
+  outline: 1px solid #ff5d5d;
 }

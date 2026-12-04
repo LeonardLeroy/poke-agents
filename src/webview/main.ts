@@ -12,6 +12,7 @@ import { SpeciesPicker } from './picker.ts';
 import { SettingsPanel } from './settings.ts';
 import { play, sound } from './sound.ts';
 import { SpriteBank } from './sprites.ts';
+import { TimelineView } from './timeline.ts';
 
 const roster = pokedex.species as Species[];
 const host = connect();
@@ -76,22 +77,27 @@ settings.onChange = (key, value) => host.post({ type: 'setting', key, value });
 settings.onOpenEditor = (key) => host.post({ type: 'openSettings', key });
 lab.actors.onCue = (cue) => play(cue, performance.now());
 lab.actors.onSeen = (agent, species, shiny) => host.post({ type: 'seen', id: agent.id, kind: agent.kind, species: species.id, shiny });
+const timeline = new TimelineView((agent) => lab.actors.info(agent.id)?.nickname ?? agent.title);
+lab.onTimeline = () => timeline.open();
+timeline.onSelect = select;
 const editor = new Editor(lab);
 lab.onEdit = () => editor.toggle();
 editor.onSave = (layout) => host.post({ type: 'layout', layout });
 editor.onExport = (layout) => host.post({ type: 'exportLayout', layout });
 editor.onImport = () => host.post({ type: 'importLayout' });
 stage.append(editor.el);
-app.append(stage, panel.el, picker.el, dexView.el, settings.el);
+app.append(stage, panel.el, picker.el, dexView.el, settings.el, timeline.el);
 const hour = new URLSearchParams(location.search).get('hour');
 if (hour !== null && Number.isFinite(Number(hour))) lab.hour = Number(hour);
 const sky = new URLSearchParams(location.search).get('sky');
 if (sky === 'clear' || sky === 'rain' || sky === 'sun' || sky === 'sand') lab.sky = sky;
 if (new URLSearchParams(location.search).has('basement')) lab.toggleBasement(true);
+if (new URLSearchParams(location.search).has('timeline')) timeline.open();
 reducedMotion.addEventListener('change', () => configure(config));
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!settings.el.hidden) settings.close();
+  if (!timeline.el.hidden) timeline.close();
+  else if (!settings.el.hidden) settings.close();
   else if (!dexView.el.hidden) dexView.close();
   else if (!picker.el.hidden) picker.close();
   else if (!editor.escape()) select(undefined);
@@ -101,6 +107,7 @@ host.listen((m) => {
   if (m.type === 'agents') {
     lab.update(m.agents, m.now);
     panel.update(m.agents, m.now);
+    timeline.update(m.agents, m.now);
     if (selected && !m.agents.some((a) => a.id === selected)) select(undefined);
   } else if (m.type === 'sprite') bank.receive(m);
   else if (m.type === 'config') configure(m.config);

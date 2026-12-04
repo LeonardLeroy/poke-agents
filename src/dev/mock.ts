@@ -9,7 +9,7 @@
  * seconds in, with every Pokémon already at its spot. `sky=rain|sun|sand|clear` forces the weather.
  * The + button logs the terminal it would open; a new session appears in it a few seconds later (until the loop restarts).
  * Background commands and a monitor run in the basement from about 32 s in (`at=45` shows them running);
- * `basement` opens the basement view at start.
+ * `basement` opens the basement view at start; `timeline` opens the timeline of tool calls.
  */
 import { noticeLine, promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';
