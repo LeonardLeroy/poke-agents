@@ -183,7 +183,6 @@ test('the roster holds generation VI and leaves out the species with no sprite',
 test('the roster holds generation VII with the alolan forms and leaves out the species with no sprite', () => {
   const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
   assert.equal(roster.filter((s) => s.gen === 7).length, 88);
-  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 809 }, (_, i) => i + 1));
   const gen7 = ofGenerations(roster, [7]);
   assert.ok(gen7.every((s) => s.gen === 7));
   const missing = new Set(gen7.filter((s) => !s.sprite).map((s) => s.id));
@@ -196,6 +195,10 @@ test('the roster holds generation VII with the alolan forms and leaves out the s
   const alolan = roster.filter((s) => s.forms?.some((f) => f.name === 'Alola')).map((s) => s.name);
   for (const name of ['Rattata', 'Raichu', 'Vulpix', 'Ninetales', 'Meowth', 'Marowak']) assert.ok(alolan.includes(name), `Alolan ${name}`);
   assert.ok(withForm(findSpecies(roster, 'Meowth')!, '0001').types.includes('dark'), 'Alolan Meowth is a dark type');
+});
+
+test('generation VIII night creatures stay up', () => {
+  assert.ok([872, 873].every((id) => nocturnal(sp(id, 1, 0))), 'Snom, Frosmoth');
 });
 
 test('generation VII night creatures stay up', () => {
@@ -248,9 +251,23 @@ test('the roster lists alolan forms with a sprite, automatic picks keep the usua
   const vulpix = findSpecies(roster, 'Vulpix')!;
   assert.deepEqual(vulpix.forms?.map((f) => [f.key, f.name, f.types]), [['0001', 'Alola', ['ice']]]);
   assert.deepEqual(withForm(findSpecies(roster, 'Ninetales')!, '0001').types, ['ice', 'fairy']);
-  assert.ok(roster.every((s) => (s.forms ?? []).every((f) => f.name === 'Alola' && /^\d{4}$/.test(f.key))), 'regional forms only');
+  assert.ok(roster.every((s) => (s.forms ?? []).every((f) => ['Alola', 'Galar', 'Hisui'].includes(f.name) && /^\d{4}$/.test(f.key))), 'regional forms only');
   assert.equal(findSpecies(roster, 'Pikachu')!.forms, undefined, 'no cap or cosplay forms');
   for (let seed = 0; seed < 500; seed++) assert.equal(pickSpecies(roster, seed)!.form, undefined);
+});
+
+test('the roster holds generation VIII with the galarian and hisuian forms', () => {
+  const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
+  assert.equal(roster.filter((s) => s.gen === 8).length, 96);
+  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 905 }, (_, i) => i + 1));
+  assert.ok([888, 889, 890, 898].every((id) => roster[id - 1].legendary), 'Zacian, Zamazenta, Eternatus, Calyrex');
+  assert.ok(roster[892].mythical, 'Zarude');
+  assert.equal(findSpecies(roster, 'Ouistempo')?.id, 810);
+  const meowth = findSpecies(roster, 'Meowth')!;
+  assert.deepEqual(meowth.forms?.map((f) => [f.key, f.name]), [['0001', 'Alola'], ['0002', 'Galar']]);
+  assert.deepEqual(withForm(meowth, '0002').types, ['steel']);
+  assert.deepEqual(withForm(findSpecies(roster, 'Darmanitan')!, '0002').types, ['ice'], 'Galarian Darmanitan');
+  assert.deepEqual(withForm(findSpecies(roster, 'Growlithe')!, '0001').types, ['fire', 'rock'], 'Hisuian Growlithe');
 });
 
 test('ultra beasts are as rare as legendary pokemon', () => {
