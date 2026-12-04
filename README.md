@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/lab-eevee.gif" alt="Eevee and its evolutions splitting into sub-agents and walking from workstation to workstation" width="860">
+  <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/lab-eevee.gif?v=2" alt="Eevee and its evolutions splitting into sub-agents and walking from workstation to workstation" width="860">
 </p>
 
 Every agent session becomes a Pokémon. When it delegates, it splits into sub-agents that walk
