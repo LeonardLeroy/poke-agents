@@ -1,0 +1,62 @@
+// Runs in the extension host of the VS Code started by run.ts: writes transcripts, opens the lab and
+// checks the agents the host posts to the webview.
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import * as vscode from 'vscode';
+import type { TestApi } from '../../src/extension.ts';
+import { promptLine, resultLine, toolLine } from '../fixtures.ts';
+
+const SESSION = 'e2e-session';
+
+/** Retries a check until it passes; past the timeout its last failure is thrown. */
+async function eventually(check: () => void, ms = 60_000): Promise<void> {
+  const end = Date.now() + ms;
+  for (;;) {
+    try {
+      return check();
+    } catch (e) {
+      if (Date.now() > end) throw e;
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+
+export async function run(): Promise<void> {
+  const root = process.env.POKE_AGENTS_E2E_ROOT;
+  assert.ok(root, 'POKE_AGENTS_E2E_ROOT is set');
+  const project = path.join(root, 'work-app');
+  const subagents = path.join(project, SESSION, 'subagents');
+  const sub = path.join(subagents, 'agent-a1.jsonl');
+  const now = Date.now();
+  await fs.mkdir(subagents, { recursive: true });
+  await fs.writeFile(
+    path.join(project, `${SESSION}.jsonl`),
+    [promptLine('build it', now - 1000), toolLine('sp1', 'Agent', { description: 'Explore', subagent_type: 'Explore', prompt: 'look' }, now - 500)].join('\n') + '\n',
+  );
+  await fs.writeFile(path.join(subagents, 'agent-a1.meta.json'), JSON.stringify({ agentType: 'Explore', toolUseId: 'sp1', spawnDepth: 1 }));
+  await fs.writeFile(sub, toolLine('g1', 'Glob', { pattern: '**/*.ts' }, now - 100) + '\n');
+
+  const extension = vscode.extensions.getExtension<TestApi | undefined>('leonardleroy.poke-agents');
+  assert.ok(extension, 'the extension is installed');
+  const api = await extension.activate();
+  assert.ok(api, 'activate returns the test API in test mode');
+
+  await vscode.commands.executeCommand('pokeAgents.show');
+  const agents = () =>
+    (api.posted() ?? [])
+      .filter((a) => a.sessionId === SESSION)
+      .map((a) => [a.id, a.kind, a.parentId, a.activity])
+      .sort();
+
+  await eventually(() =>
+    assert.deepEqual(agents(), [
+      [SESSION, 'orchestrator', undefined, 'delegating'],
+      [`${SESSION}/sp1`, 'subagent', SESSION, 'searching'],
+    ]),
+  );
+
+  await fs.appendFile(sub, [resultLine('g1', Date.now()), toolLine('r1', 'Read', { file_path: path.join(root, 'a.ts') }, Date.now())].join('\n') + '\n');
+  await eventually(() => assert.equal(agents().find(([id]) => id === `${SESSION}/sp1`)?.[3], 'reading'), 30_000);
+  console.log('e2e: lab opened, agents posted, transcript update received');
+}
