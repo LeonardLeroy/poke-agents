@@ -1,4 +1,5 @@
 /** World renderer: integer-scaled pixel canvas with zoom, pan, layers and lighting. */
+import type { Biome } from '../core/biome.ts';
 import { FrameClock, FrameStats } from '../core/frame.ts';
 import type { Layout } from '../core/layout.ts';
 import type { Species } from '../core/species.ts';
@@ -139,10 +140,15 @@ export class Lab {
     this.pace.rate(config.frameRate);
   }
 
-  /** Rebuilds the lab from a layout; the Pokémon find their way in it. */
-  show(layout: Layout): void {
-    if (layout === this.scene.layout) return;
-    this.scene = new Scene(layout);
+  /** The biome the lab is drawn in. */
+  get biome(): Biome {
+    return this.scene.biome;
+  }
+
+  /** Rebuilds the lab from a layout, in a biome; the Pokémon find their way in it. */
+  show(layout: Layout, biome = this.scene.biome): void {
+    if (layout === this.scene.layout && biome === this.scene.biome) return;
+    this.scene = new Scene(layout, biome);
     this.actors.setScene(this.scene);
     this.hover = undefined;
   }
@@ -197,7 +203,7 @@ export class Lab {
   private render(t: number): void {
     const p = this.pix;
     const date = this.clock();
-    const dark = darkness(date);
+    const dark = Math.max(darkness(date), this.scene.dim);
     this.actors.night = dark >= 0.75;
     const busy = this.actors.busy();
     if (t - this.weatherAt > 1000) this.retarget(t);
