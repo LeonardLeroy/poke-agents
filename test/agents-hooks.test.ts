@@ -26,8 +26,10 @@ test('a permission notification makes the agent wait at once, its next activity 
   assert.equal(a.activity, 'waiting');
   assert.equal(a.maybeWaiting, false);
   assert.equal(a.tool, 'Bash');
+  assert.equal(a.question, ASK);
   feed(id, resultLine('b1', T + 900));
   assert.equal(get(id, T + 901).activity, 'thinking');
+  assert.equal(get(id, T + 901).question, undefined);
 });
 
 test('idle reminders do not count as a permission prompt', () => {

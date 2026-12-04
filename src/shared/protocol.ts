@@ -66,6 +66,8 @@ export interface AgentView {
   detail?: string;
   /** A permission-prone tool has been pending long enough to suspect a prompt. */
   maybeWaiting: boolean;
+  /** What the agent asks, while a hook says it waits for the user. */
+  question?: string;
   lastErrorAt?: number;
   turnEndedAt?: number;
   todos: Todo[];
