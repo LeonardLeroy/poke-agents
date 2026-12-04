@@ -60,7 +60,8 @@ const afterStop = (a: Agent, t: number): boolean => a.stoppedAt === undefined ||
 /** Input fields that point at an existing background task. */
 const TASK_REFS = ['task_id', 'shell_id', 'bash_id'] as const;
 
-const MAX_HISTORY = 25;
+/** Enough for the timeline to show a while of work; agents are posted twice a second. */
+const MAX_HISTORY = 60;
 const MAX_FILES = 15;
 
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
