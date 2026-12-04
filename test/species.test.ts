@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { KINDS } from '../src/core/layout.ts';
+import { evolveTo } from '../src/core/progress.ts';
 import { findSpecies, matchSpecies, nocturnal, ofGenerations, ofTypes, pickSpecies, type Species, spriteKey, TYPE_FX } from '../src/core/species.ts';
 import { cleanOverride } from '../src/shared/protocol.ts';
 
@@ -152,13 +153,35 @@ test('the roster holds generation IV with its baby families and cross generation
 test('the roster holds generation V and leaves out the species with no sprite', () => {
   const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
   assert.equal(roster.filter((s) => s.gen === 5).length, 156);
-  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 649 }, (_, i) => i + 1));
+  assert.deepEqual(roster.filter((s) => s.gen <= 5).map((s) => s.id), Array.from({ length: 649 }, (_, i) => i + 1));
   const gen5 = ofGenerations(roster, [5]);
   assert.ok(gen5.every((s) => s.gen === 5));
   const missing = new Set(gen5.filter((s) => !s.sprite).map((s) => s.id));
   assert.ok(missing.has(520), 'Tranquill has no sprite yet');
   for (let seed = 0; seed < 2000; seed++) assert.ok(!missing.has(pickSpecies(gen5, seed)!.id), 'species with no sprite are never picked');
   assert.equal(pickSpecies(roster, 0, findSpecies(roster, 'Unfezant'))?.id, 519, 'Unfezant steps down to Pidove past Tranquill');
+});
+
+test('the roster holds generation VI and leaves out the species with no sprite', () => {
+  const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
+  assert.equal(roster.filter((s) => s.gen === 6).length, 72);
+  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 721 }, (_, i) => i + 1));
+  const gen6 = ofGenerations(roster, [6]);
+  assert.ok(gen6.every((s) => s.gen === 6));
+  const missing = new Set(gen6.filter((s) => !s.sprite).map((s) => s.id));
+  assert.ok(missing.has(668) && missing.has(683), 'Pyroar and Aromatisse have no sprite yet');
+  for (let seed = 0; seed < 2000; seed++) assert.ok(!missing.has(pickSpecies(gen6, seed)!.id), 'species with no sprite are never picked');
+  const family = (id: number) => roster.filter((s) => s.chain === findSpecies(roster, id)!.chain).map((s) => s.id);
+  assert.deepEqual(family(133), [133, 134, 135, 136, 196, 197, 470, 471, 700], 'Sylveon joins the Eevee family');
+  assert.equal(pickSpecies(roster, 0, findSpecies(roster, 'Nymphali'))?.id, 133, 'Sylveon steps down to Eevee');
+  const eevee = findSpecies(roster, 133)!;
+  assert.ok(Array.from({ length: 16 }, (_, seed) => evolveTo(roster, eevee, 6, seed).id).includes(700), 'Eevee can evolve into Sylveon');
+  assert.equal(evolveTo(roster, findSpecies(roster, 'Litleo')!, 12, 0).id, 667, 'Litleo stays while Pyroar has no sprite');
+  assert.ok(['Clefairy', 'Jigglypuff', 'Mr. Mime', 'Togepi', 'Marill', 'Snubbull', 'Ralts', 'Mawile'].every((n) => findSpecies(roster, n)!.types.includes('fairy')), 'older species carry the Fairy type');
+});
+
+test('generation VI night creatures stay up', () => {
+  assert.ok([714, 715].every((id) => nocturnal(sp(id, 1, 0))), 'Noibat, Noivern');
 });
 
 test('generation V night creatures stay up', () => {
