@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 · Generation VII
+
+- 809 species. Ultra Beasts are as rare as legendaries. A few Generation VII species have no sprite yet: they are skipped until they get one.
+- Alolan forms: pick the regional form of a species in the picker.
+- The interface follows the editor language: English or French.
+
 ## 0.7.0 · Generation VI
 
 - 721 species. Sylveon joins the Eevee family.
