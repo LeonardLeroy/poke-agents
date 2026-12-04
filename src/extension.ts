@@ -70,6 +70,7 @@ function viewConfig(overrides: Record<string, Override>): ViewConfig {
     weather: config.get<boolean>('weather', true),
     language: names === 'french' || (names === 'auto' && vscode.env.language.startsWith('fr')) ? 'fr' : 'en',
     evolution: config.get<boolean>('evolution', true),
+    frameRate: config.get<number>('frameRate', 30) === 60 ? 60 : 30,
     overrides,
   };
 }

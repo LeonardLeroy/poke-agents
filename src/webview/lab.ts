@@ -14,7 +14,6 @@ import { darkness, H, type Piece, Scene, W } from './scene.ts';
 import { unlockSound } from './sound.ts';
 import type { SpriteBank } from './sprites.ts';
 
-const FPS = 30;
 const MAX_SCALE = 12;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -74,7 +73,7 @@ export class Lab {
   private hover?: Piece;
   /** A pan of the view, or a gesture the editor took. */
   private drag?: { x: number; y: number; ox: number; oy: number; moved: boolean; edit: boolean };
-  private readonly pace = new FrameClock(FPS);
+  private readonly pace = new FrameClock(30);
   /** The pending animation frame, none while the view is hidden. */
   private raf = 0;
   /** Forces the weather, for previews. */
@@ -134,6 +133,7 @@ export class Lab {
     this.soundButton.setAttribute('aria-pressed', String(config.sound));
     this.actors.configure(config, performance.now());
     this.timeOfDay = config.timeOfDay;
+    this.pace.rate(config.frameRate);
   }
 
   /** Rebuilds the lab from a layout; the Pokémon find their way in it. */

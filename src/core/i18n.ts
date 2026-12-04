@@ -279,4 +279,5 @@ export const FR: Record<string, string> = {
   Mat: 'Tapis',
   Carpet: 'Moquette',
   Tatami: 'Tatami',
+  'Frames per second': 'Images par seconde',
 };

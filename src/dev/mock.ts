@@ -4,7 +4,7 @@
  * Sprites come straight from Sprite Collab; overrides and the lab layout live in localStorage. Settings start from the URL,
  * then the ⚙ panel changes them in memory:
  * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`, `sound=1`,
- * `reduced`, `time=day|night`, `weather=0`, `lang=fr` (French interface and species names), `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
+ * `reduced`, `time=day|night`, `weather=0`, `fps=60`, `lang=fr` (French interface and species names), `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
  * seconds in, with every Pokémon already at its spot. `sky=rain|sun|sand|clear` forces the weather.
  * The + button logs the terminal it would open; a new session appears in it a few seconds later (until the loop restarts).
@@ -197,6 +197,7 @@ const settings: Record<string, unknown> = {
   timeOfDay: pick('time', ['clock', 'day', 'night'], 'clock'),
   weather: flag('weather'),
   speciesNames: params.get('lang') === 'fr' ? 'french' : 'auto',
+  frameRate: params.get('fps') === '60' ? 60 : 30,
 };
 
 function config(): ViewConfig {
@@ -218,6 +219,7 @@ function config(): ViewConfig {
     weather: s.weather,
     language: settings.speciesNames === 'french' ? 'fr' : 'en',
     evolution: s.evolution,
+    frameRate: s.frameRate,
     overrides: overrides(),
   };
 }

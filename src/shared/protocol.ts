@@ -132,6 +132,8 @@ export interface ViewConfig {
   language: 'en' | 'fr';
   /** Levels are shown and automatic picks start at the first stage, then evolve. */
   evolution: boolean;
+  /** Frames per second of the lab while it is on screen. */
+  frameRate: 30 | 60;
   /** Keyed by agent id. */
   overrides: Record<string, Override>;
 }
@@ -152,6 +154,7 @@ export const DEFAULT_CONFIG: ViewConfig = {
   weather: true,
   language: 'en',
   evolution: true,
+  frameRate: 30,
   overrides: {},
 };
 

@@ -1,9 +1,14 @@
 /** Paces a render loop and hands out the time step, so a pause never turns into a jump. */
 export class FrameClock {
   private last?: number;
-  private readonly frame: number;
+  private frame: number;
 
   constructor(fps: number) {
+    this.frame = 1000 / fps;
+  }
+
+  /** Changes the pace from the next frame; the step stays the time since the last one, so nothing jumps. */
+  rate(fps: number): void {
     this.frame = 1000 / fps;
   }
 

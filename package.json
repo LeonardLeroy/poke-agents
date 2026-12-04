@@ -287,6 +287,19 @@
           ],
           "default": "auto",
           "description": "%config.speciesNames.description%"
+        },
+        "pokeAgents.frameRate": {
+          "type": "number",
+          "enum": [
+            30,
+            60
+          ],
+          "enumDescriptions": [
+            "%config.frameRate.enumDescriptions.30%",
+            "%config.frameRate.enumDescriptions.60%"
+          ],
+          "default": 30,
+          "description": "%config.frameRate.description%"
         }
       }
     }
