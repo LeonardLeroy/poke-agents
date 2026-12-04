@@ -7,7 +7,8 @@ import type { AgentView, ViewConfig } from '../shared/protocol.ts';
 import { Actors } from './actors.ts';
 import { Basement, type Machine } from './basement.ts';
 import { label } from './font.ts';
-import { ACTIVITY_LABEL } from './panel.ts';
+import { activityLabel } from './panel.ts';
+import { tr } from '../core/i18n.ts';
 import { C, makeCanvas, Pix } from './pix.ts';
 import { darkness, H, type Piece, Scene, W } from './scene.ts';
 import { unlockSound } from './sound.ts';
@@ -288,7 +289,8 @@ export class Lab {
       p.v(cx, Math.min(cy, cy + dy * 2), 3, C.y3);
     }
     const running = piece.hatch ? this.running() : 0;
-    const text = piece.activity ? `${piece.name} · ${ACTIVITY_LABEL[piece.activity]}` : piece.hatch ? `${piece.name} · ${running ? `${running} running` : 'open the basement'}` : piece.name!;
+    const name = tr(piece.name!);
+    const text = piece.activity ? `${name} · ${activityLabel(piece.activity)}` : piece.hatch ? `${name} · ${running ? tr('{n} running', { n: running }) : tr('open the basement')}` : name;
     const tag = label(text, C.y4);
     const lx = clamp(Math.round(piece.x + piece.w / 2 - tag.width / 2), 2, W - tag.width - 2);
     const ly = piece.y < 14 ? piece.y + piece.h + 2 : piece.y - tag.height - 1;
@@ -338,15 +340,15 @@ export class Lab {
     const bar = document.createElement('div');
     bar.className = 'tools';
     const tools: [string, string, () => void][] = [
-      ['−', 'Zoom out', () => this.zoomBy(-1)],
-      ['+', 'Zoom in', () => this.zoomBy(1)],
-      ['⤢', 'Fit the lab (double-click)', () => this.refit()],
-      ['Dex', 'Pokédex', () => this.onDex?.()],
-      ['Time', 'Timeline of tool calls', () => this.onTimeline?.()],
-      ['Σ', 'Session statistics', () => this.onStats?.()],
-      ['▼', 'Basement: background tasks (click the hatch)', () => this.toggleBasement()],
-      ['✎', 'Edit the lab layout', () => this.onEdit?.()],
-      ['⚙', 'Settings', () => this.onSettings?.()],
+      ['−', tr('Zoom out'), () => this.zoomBy(-1)],
+      ['+', tr('Zoom in'), () => this.zoomBy(1)],
+      ['⤢', tr('Fit the lab (double-click)'), () => this.refit()],
+      [tr('Dex'), 'Pokédex', () => this.onDex?.()],
+      [tr('Time'), tr('Timeline of tool calls'), () => this.onTimeline?.()],
+      ['Σ', tr('Session statistics'), () => this.onStats?.()],
+      ['▼', tr('Basement: background tasks (click the hatch)'), () => this.toggleBasement()],
+      ['✎', tr('Edit the lab layout'), () => this.onEdit?.()],
+      ['⚙', tr('Settings'), () => this.onSettings?.()],
     ];
     for (const [text, title, run] of tools) {
       const button = document.createElement('button');
@@ -363,8 +365,8 @@ export class Lab {
     this.soundButton = document.createElement('button');
     this.soundButton.className = 'sound';
     this.soundButton.textContent = '♪';
-    this.soundButton.title = 'Sound effects';
-    this.soundButton.setAttribute('aria-label', 'Sound effects');
+    this.soundButton.title = tr('Sound effects');
+    this.soundButton.setAttribute('aria-label', tr('Sound effects'));
     this.soundButton.setAttribute('aria-pressed', 'false');
     this.soundButton.addEventListener('click', () => {
       unlockSound();

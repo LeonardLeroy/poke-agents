@@ -25,7 +25,8 @@ import {
 } from '../core/layout.ts';
 import { label } from './font.ts';
 import type { Lab } from './lab.ts';
-import { ACTIVITY_LABEL, el } from './panel.ts';
+import { activityLabel, el } from './panel.ts';
+import { tr } from '../core/i18n.ts';
 import { C, makeCanvas, Pix } from './pix.ts';
 import { drawItem, drawMaterial } from './scene.ts';
 
@@ -62,42 +63,42 @@ export class Editor {
   private note?: { text: string; until: number };
   private readonly status = el('p', 'editor-status');
   private readonly tools = new Map<string, HTMLButtonElement>();
-  private readonly flip = button('Flip', 'Turn the selected piece around (F)', () => this.turn());
-  private readonly remove = button('Remove', 'Remove the selected piece (Delete)', () => this.drop());
-  private readonly done = button('Done', 'Save the layout', () => this.finish(), 'btn primary');
+  private readonly flip = button(tr('Flip'), tr('Turn the selected piece around (F)'), () => this.turn());
+  private readonly remove = button(tr('Remove'), tr('Remove the selected piece (Delete)'), () => this.drop());
+  private readonly done = button(tr('Done'), tr('Save the layout'), () => this.finish(), 'btn primary');
 
   constructor(lab: Lab) {
     this.lab = lab;
     this.el.hidden = true;
     this.el.setAttribute('role', 'dialog');
-    this.el.setAttribute('aria-label', 'Lab layout');
+    this.el.setAttribute('aria-label', tr('Lab layout'));
     const pieces = el('div', 'palette');
     for (const [id, kind] of Object.entries(KINDS) as [KindId, (typeof KINDS)[KindId]][]) {
       const box = kind.box;
       const [canvas, ctx] = makeCanvas(box.w, box.h);
       drawItem(new Pix(ctx), { kind: id, x: -box.x, y: -box.y });
-      pieces.append(this.paletteButton(id, kind.activity ? `${kind.name} · ${ACTIVITY_LABEL[kind.activity]}` : kind.name, canvas, { kind: id }));
+      pieces.append(this.paletteButton(id, kind.activity ? `${tr(kind.name)} · ${activityLabel(kind.activity)}` : tr(kind.name), canvas, { kind: id }));
     }
     const floors = el('div', 'palette');
     for (const [m, name] of Object.entries(MATERIALS) as [Material, string][]) {
       const [canvas, ctx] = makeCanvas(TILE, TILE);
       drawMaterial(new Pix(ctx), m, 0, 0);
-      floors.append(this.paletteButton(m, name, canvas, { material: m }));
+      floors.append(this.paletteButton(m, tr(name), canvas, { material: m }));
     }
     const head = el('div', 'picker-head');
-    head.append(el('h2', undefined, 'Lab layout'));
-    const help = 'Drag a piece to move it, or click it, then F turns it around and Delete removes it. Pick a piece or a floor below, then click or drag on the lab. Escape drops what you picked.';
+    head.append(el('h2', undefined, tr('Lab layout')));
+    const help = tr('Drag a piece to move it, or click it, then F turns it around and Delete removes it. Pick a piece or a floor below, then click or drag on the lab. Escape drops what you picked.');
     const selection = el('div', 'actions');
     selection.append(this.flip, this.remove);
     const foot = el('div', 'editor-foot');
     foot.append(
-      button('Reset', 'Back to the lab as it ships', () => this.change(DEFAULT_LAYOUT)),
-      button('Export', 'Save this layout to a JSON file', () => this.draft && this.onExport?.(this.draft)),
-      button('Import', 'Load a layout from a JSON file', () => this.onImport?.()),
-      button('Cancel', 'Drop the changes', () => this.close()),
+      button(tr('Reset'), tr('Back to the lab as it ships'), () => this.change(DEFAULT_LAYOUT)),
+      button(tr('Export'), tr('Save this layout to a JSON file'), () => this.draft && this.onExport?.(this.draft)),
+      button(tr('Import'), tr('Load a layout from a JSON file'), () => this.onImport?.()),
+      button(tr('Cancel'), tr('Drop the changes'), () => this.close()),
       this.done,
     );
-    this.el.append(head, el('p', 'dim', help), el('h3', undefined, 'Furniture'), pieces, el('h3', undefined, 'Floor'), floors, selection, this.status, foot);
+    this.el.append(head, el('p', 'dim', help), el('h3', undefined, tr('Furniture')), pieces, el('h3', undefined, tr('Floor')), floors, selection, this.status, foot);
     addEventListener('keydown', (e) => this.key(e));
   }
 
@@ -141,7 +142,7 @@ export class Editor {
       const at = this.placed(this.tool.kind, x, y);
       const next = [...items, at];
       if (fits(next, items.length)) this.change({ ...this.draft!, items: next }, items.length);
-      else this.say('No room there.');
+      else this.say(tr('No room there.'));
       return true;
     }
     const i = this.itemAt(x, y);
@@ -173,7 +174,7 @@ export class Editor {
     this.drag = undefined;
     if (!drag?.moved) return;
     if (drag.ok) this.change({ ...this.draft!, items: this.draft!.items.map((it, i) => (i === drag.i ? drag.at : it)) }, drag.i);
-    else this.say('No room there: it would stand on other furniture or in the doorway.');
+    else this.say(tr('No room there: it would stand on other furniture or in the doorway.'));
   }
 
   /** The tile grid, blocked tiles and those out of reach, workstation spots, the selection and what the pointer would do. */
@@ -273,7 +274,7 @@ export class Editor {
     const at = clampItem(flip ? item : { ...item, flip: true });
     const items = this.draft.items.map((it, j) => (j === i ? at : it));
     if (fits(items, i)) this.change({ ...this.draft, items }, i);
-    else this.say('No room to turn it around here.');
+    else this.say(tr('No room to turn it around here.'));
   }
 
   private drop(): void {
@@ -302,7 +303,7 @@ export class Editor {
   private finish(): void {
     const draft = this.draft;
     if (!draft) return;
-    if (this.facts.missing.length) return this.say('Give every activity a workstation in reach of the door first.');
+    if (this.facts.missing.length) return this.say(tr('Give every activity a workstation in reach of the door first.'));
     this.saved = draft;
     this.onSave?.(JSON.stringify(draft) === JSON.stringify(DEFAULT_LAYOUT) ? undefined : draft);
     this.close();
@@ -332,8 +333,8 @@ export class Editor {
     const { missing } = this.facts;
     this.done.disabled = missing.length > 0;
     const note = this.note && performance.now() < this.note.until ? this.note.text : undefined;
-    const gap = missing.length ? `No workstation in reach of the door for: ${missing.map((a) => ACTIVITY_LABEL[a]).join(', ')}.` : undefined;
-    this.status.textContent = note ?? gap ?? 'Every activity has a workstation in reach.';
+    const gap = missing.length ? tr('No workstation in reach of the door for: {list}.', { list: missing.map(activityLabel).join(', ') }) : undefined;
+    this.status.textContent = note ?? gap ?? tr('Every activity has a workstation in reach.');
     this.status.classList.toggle('warn', Boolean(note ?? gap));
     if (this.draft) this.lab.canvas.style.cursor = this.tool ? 'crosshair' : '';
   }

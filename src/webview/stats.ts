@@ -1,6 +1,8 @@
 /** Σ panel: statistics of every session, the selected agent's first, exportable as JSON through the host. */
 import type { SessionStats } from '../core/stats.ts';
-import { ago, count, el } from './panel.ts';
+import type { Activity } from '../shared/protocol.ts';
+import { activityLabel, ago, count, el } from './panel.ts';
+import { tr, trn } from '../core/i18n.ts';
 
 /** The statistics are asked again this often while the panel is open. */
 const REFRESH_MS = 2000;
@@ -10,7 +12,7 @@ export class StatsPanel {
   /** Asks the host for fresh statistics; they come back through `update`. */
   onRequest?: () => void;
   onExport?: () => void;
-  private readonly closer = Object.assign(el('button', 'btn', '×'), { title: 'Close', type: 'button' });
+  private readonly closer = Object.assign(el('button', 'btn', '×'), { title: tr('Close'), type: 'button' });
   private readonly body = el('div', 'settings-body');
   private timer?: ReturnType<typeof setInterval>;
   /** Session shown first. */
@@ -21,11 +23,11 @@ export class StatsPanel {
     const box = el('div', 'picker-box');
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
-    box.setAttribute('aria-label', 'Session statistics');
+    box.setAttribute('aria-label', tr('Session statistics'));
     const head = el('div', 'picker-head');
-    head.append(el('h2', undefined, 'Session statistics'), this.closer);
+    head.append(el('h2', undefined, tr('Session statistics')), this.closer);
     const foot = el('div', 'picker-foot');
-    const save = Object.assign(el('button', 'btn', 'Export JSON'), { type: 'button', title: 'Save the statistics of every session as JSON' });
+    const save = Object.assign(el('button', 'btn', tr('Export JSON')), { type: 'button', title: tr('Save the statistics of every session as JSON') });
     save.addEventListener('click', () => this.onExport?.());
     foot.append(save);
     box.append(head, this.body, foot);
@@ -53,7 +55,7 @@ export class StatsPanel {
     if (this.el.hidden) return;
     const top = this.body.scrollTop;
     const ordered = [...sessions].sort((a, b) => Number(b.sessionId === this.first) - Number(a.sessionId === this.first));
-    this.body.replaceChildren(...(ordered.length ? ordered.map(section) : [el('div', 'empty', 'No session yet.')]));
+    this.body.replaceChildren(...(ordered.length ? ordered.map(section) : [el('div', 'empty', tr('No session yet.'))]));
     this.body.scrollTop = top;
   }
 }
@@ -64,14 +66,14 @@ function section(s: SessionStats): HTMLElement {
   const facts = [
     s.model,
     ago(s.durationMs),
-    `${s.toolCalls} tool call${s.toolCalls === 1 ? '' : 's'}`,
-    `${count(s.tokens.output)} out · ${count(s.tokens.context)} context`,
-    `${s.errors} error${s.errors === 1 ? '' : 's'}`,
-    subs ? `${subs} sub-agent${subs === 1 ? '' : 's'}: ${s.subagents.finished} finished, ${s.subagents.running} running` : 'no sub-agent',
+    trn(s.toolCalls, '{n} tool call', '{n} tool calls'),
+    tr('{out} out · {context} context', { out: count(s.tokens.output), context: count(s.tokens.context) }),
+    trn(s.errors, '{n} error', '{n} errors'),
+    subs ? `${trn(subs, '{n} sub-agent', '{n} sub-agents')}: ${tr('{finished} finished, {running} running', { finished: s.subagents.finished, running: s.subagents.running })}` : tr('no sub-agent'),
   ];
   box.append(el('h3', undefined, s.title), el('div', 'dim', facts.filter(Boolean).join(' · ')));
-  if (s.tools.length) box.append(el('h4', undefined, 'Tools'), ...bars(s.tools.map((t) => [t.tool, t.count, String(t.count)])));
-  if (s.activities.length) box.append(el('h4', undefined, 'Time'), ...bars(s.activities.map((a) => [a.activity, a.ms, ago(a.ms)]), true));
+  if (s.tools.length) box.append(el('h4', undefined, tr('Tools')), ...bars(s.tools.map((t) => [t.tool, t.count, String(t.count)])));
+  if (s.activities.length) box.append(el('h4', undefined, tr('Time')), ...bars(s.activities.map((a) => [a.activity, a.ms, ago(a.ms)]), true));
   return box;
 }
 
@@ -83,7 +85,7 @@ function bars(rows: [name: string, n: number, text: string][], activity = false)
     const bar = el('div', 'stats-bar');
     bar.append(el('span', 'badge'));
     bar.style.setProperty('--w', `${(100 * n) / max}%`);
-    row.append(el('span', 'nm', name), bar, el('span', 'dim', text));
+    row.append(el('span', 'nm', activity ? activityLabel(name as Activity) : name), bar, el('span', 'dim', text));
     return row;
   });
 }

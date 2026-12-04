@@ -1,5 +1,22 @@
 import type { Activity } from '../shared/protocol.ts';
 
+/** English names of the activities; the webview translates them. */
+export const ACTIVITY_LABEL: Record<Activity, string> = {
+  idle: 'Idle',
+  sleeping: 'Sleeping',
+  thinking: 'Thinking',
+  reading: 'Reading',
+  writing: 'Writing',
+  running: 'Running',
+  searching: 'Searching',
+  browsing: 'Browsing',
+  planning: 'Planning',
+  delegating: 'Delegating',
+  waiting: 'Waiting for you',
+  tooling: 'Using a tool',
+  done: 'Done',
+};
+
 const TOOLS: Record<string, Activity> = {
   Read: 'reading',
   NotebookRead: 'reading',

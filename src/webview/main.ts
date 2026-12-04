@@ -1,6 +1,7 @@
 import './style.css';
 import pokedex from '../../data/pokedex.json';
 import { announcements, summary } from '../core/announce.ts';
+import { tr } from '../core/i18n.ts';
 import type { Dex } from '../core/pokedex.ts';
 import type { Species } from '../core/species.ts';
 import { type AgentView, DEFAULT_CONFIG, type Override, type ViewConfig } from '../shared/protocol.ts';
@@ -48,7 +49,7 @@ const panel = new TeamPanel({
     const choices = roster.filter((s) => s.sprite);
     const current = choices[Math.floor(Math.random() * choices.length)]!;
     // Automatic launches without a species: the lab picks one as for any session
-    picker.open({ title: 'the new agent', current, shiny: false, apply: (species, shiny, form) => host.post({ type: 'launch', species, shiny, form }) });
+    picker.open({ title: tr('the new agent'), current, shiny: false, apply: (species, shiny, form) => host.post({ type: 'launch', species, shiny, form }) });
   },
   focus: (agent) => host.post({ type: 'focusTerminal', id: agent.id }),
   describe: (id) => lab.actors.info(id),

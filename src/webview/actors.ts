@@ -9,7 +9,8 @@ import { type Cue, isWaiting, startedWaiting } from '../core/sound.ts';
 import { findSpecies, type Fx, nocturnal, ofGenerations, ofTypes, pickSpecies, type Species, spriteKey, TYPE_FX, withForm } from '../core/species.ts';
 import { type Activity, type AgentView, DEFAULT_CONFIG, type SpawnEffect, type ViewConfig } from '../shared/protocol.ts';
 import { drawBubble, drawIcon, type IconName, label } from './font.ts';
-import { ACTIVITY_LABEL } from './panel.ts';
+import { activityLabel } from './panel.ts';
+import { tr } from '../core/i18n.ts';
 import { C, hash, makeCanvas, type Pix } from './pix.ts';
 import { COLS, DIR, type Dir, H, type Piece, ROWS, type Scene, TILE, W } from './scene.ts';
 import type { Sheet, SpriteBank, SpriteSet } from './sprites.ts';
@@ -464,7 +465,7 @@ export class Actors {
       const named = a.agent.sessionId === focus?.agent.sessionId || (a.agent.kind === 'orchestrator' && this.config.names);
       if (!named) continue;
       const tag = label(clip(this.config.overrides[a.id]?.nickname ?? a.agent.title, a.agent.kind === 'orchestrator' ? 24 : 18), a.team);
-      const lv = this.config.evolution ? label(`Lv${a.agent.level}`, C.pa3) : undefined;
+      const lv = this.config.evolution ? label(tr('Lv{level}', { level: a.agent.level }), C.pa3) : undefined;
       const w = tag.width + (lv ? lv.width + 2 : 0);
       const x = Math.round(Math.min(W - w - 1, Math.max(1, a.look.x - w / 2)));
       let y = Math.round(a.look.y) + 3;
@@ -969,11 +970,11 @@ export class Actors {
     const { agent, species } = actor;
     const nickname = this.config.overrides[actor.id]?.nickname;
     const detail = agent.detail ? `: ${clip(agent.detail, 26)}` : '';
-    const lv = this.config.evolution ? ` Lv${agent.level}` : '';
+    const lv = this.config.evolution ? ` ${tr('Lv{level}', { level: agent.level })}` : '';
     const lines: [string, string][] = [
-      [`${this.speciesName(species)}${actor.shiny ? ' (shiny)' : ''}${nickname ? ` "${nickname}"` : ''}${lv} · ${agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? 'sub-agent')}`, actor.team],
+      [`${this.speciesName(species)}${actor.shiny ? ` (${tr('shiny')})` : ''}${nickname ? ` "${nickname}"` : ''}${lv} · ${agent.kind === 'orchestrator' ? tr('orchestrator') : (agent.agentType ?? tr('sub-agent'))}`, actor.team],
       [clip(agent.title, 34), C.pa3],
-      [`${agent.maybeWaiting ? 'Waiting for approval?' : ACTIVITY_LABEL[agent.activity]}${detail}`, C.y4],
+      [`${agent.maybeWaiting ? tr('Waiting for approval?') : activityLabel(agent.activity)}${detail}`, C.y4],
     ];
     const tags = lines.map(([text, color]) => label(text, color));
     const w = Math.max(...tags.map((t) => t.width)) + 6;

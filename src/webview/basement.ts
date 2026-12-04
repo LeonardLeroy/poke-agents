@@ -3,6 +3,7 @@ import { TASK_LINGER_MS } from '../core/agents.ts';
 import type { BgTask } from '../shared/protocol.ts';
 import * as art from './art.ts';
 import { label } from './font.ts';
+import { tr } from '../core/i18n.ts';
 import { C, hash, type Pix } from './pix.ts';
 import { SCREEN, WARM } from '../core/layout.ts';
 import { H, poolOf, W } from './scene.ts';
@@ -68,11 +69,11 @@ export class Basement {
       g.globalAlpha = 1;
     }
     if (!machines.length) {
-      const empty = label('No background tasks', C.m4);
+      const empty = label(tr('No background tasks'), C.m4);
       g.drawImage(empty, Math.round(W / 2 - empty.width / 2), 150);
     }
     if (sorted.length > MAX) {
-      const more = label(`+${sorted.length - MAX} more`, C.m5);
+      const more = label(tr('+{n} more', { n: sorted.length - MAX }), C.m5);
       g.drawImage(more, W - more.width - 6, H - more.height - 5);
     }
     // underground: the same dim light day and night, the bulb and the screens light it
@@ -107,11 +108,11 @@ export class Basement {
   card(m: Machine, now: number): [string, string][] {
     const { task } = m;
     const mins = Math.max(0, Math.round(((task.endedAt ?? now) - task.startedAt) / 60_000));
-    const state = task.endedAt === undefined ? `running for ${mins} min` : task.failed ? 'failed' : 'ended';
+    const state = task.endedAt === undefined ? tr('running for {time}', { time: `${mins} min` }) : task.failed ? tr('failed') : tr('ended');
     return [
       [clip(task.label, 48), C.pa3],
-      [`${task.kind === 'monitor' ? 'Monitor' : 'Background command'} · ${state}`, task.failed ? C.r4 : C.y4],
-      [`Started by ${clip(m.owner, 30)}`, m.team],
+      [`${task.kind === 'monitor' ? tr('Monitor') : tr('Background command')} · ${state}`, task.failed ? C.r4 : C.y4],
+      [tr('Started by {name}', { name: clip(m.owner, 30) }), m.team],
     ];
   }
 }

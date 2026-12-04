@@ -1,6 +1,7 @@
 /** Species picker: search by name or number, generation and type filters, animated preview, shiny toggle, regional form. */
 import { matchSpecies, type Species, spriteKey, withForm } from '../core/species.ts';
 import { el, typeChips } from './panel.ts';
+import { tr } from '../core/i18n.ts';
 import { drawFrame, type SpriteBank } from './sprites.ts';
 
 export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -42,25 +43,25 @@ export class SpeciesPicker {
     this.el.hidden = true;
 
     this.search.type = 'search';
-    this.search.placeholder = 'Name or Pokédex number';
-    this.search.setAttribute('aria-label', 'Search species');
+    this.search.placeholder = tr('Name or Pokédex number');
+    this.search.setAttribute('aria-label', tr('Search species'));
     const option = (value: string, text: string) => Object.assign(el('option', undefined, text), { value });
-    this.gen.append(option('', 'All generations'), ...[...new Set(this.roster.map((s) => s.gen))].sort((a, b) => a - b).map((g) => option(String(g), `Generation ${ROMAN[g - 1] ?? g}`)));
-    this.type.append(option('', 'All types'), ...[...new Set(this.roster.flatMap((s) => s.types))].sort().map((t) => option(t, t)));
-    this.gen.setAttribute('aria-label', 'Generation');
-    this.type.setAttribute('aria-label', 'Type');
+    this.gen.append(option('', tr('All generations')), ...[...new Set(this.roster.map((s) => s.gen))].sort((a, b) => a - b).map((g) => option(String(g), tr('Generation {n}', { n: ROMAN[g - 1] ?? g }))));
+    this.type.append(option('', tr('All types')), ...[...new Set(this.roster.flatMap((s) => s.types))].sort().map((t) => option(t, tr(t))));
+    this.gen.setAttribute('aria-label', tr('Generation'));
+    this.type.setAttribute('aria-label', tr('Type'));
     this.preview.width = 96;
     this.preview.height = 96;
     this.shiny.type = 'checkbox';
     const shinyLabel = el('label', 'shiny');
-    shinyLabel.append(this.shiny, el('span', undefined, ' Shiny'));
-    this.form.setAttribute('aria-label', 'Form');
+    shinyLabel.append(this.shiny, el('span', undefined, ` ${tr('Shiny')}`));
+    this.form.setAttribute('aria-label', tr('Form'));
 
     const box = el('div', 'picker-box');
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     const head = el('div', 'picker-head');
-    head.append(this.heading, Object.assign(el('button', 'btn', '×'), { title: 'Close' }));
+    head.append(this.heading, Object.assign(el('button', 'btn', '×'), { title: tr('Close') }));
     (head.lastChild as HTMLElement).dataset.action = 'cancel';
     const filters = el('div', 'picker-filters');
     filters.append(this.search, this.gen, this.type);
@@ -70,7 +71,11 @@ export class SpeciesPicker {
     body.append(this.list, side);
     const foot = el('div', 'picker-foot');
     const action = (text: string, name: string, title: string) => Object.assign(el('button', `btn${name === 'apply' ? ' primary' : ''}`, text), { title, type: 'button' });
-    foot.append(action('Automatic', 'auto', 'Let the lab choose again'), action('Cancel', 'cancel', 'Keep the current Pokémon'), action('Apply', 'apply', 'Use this Pokémon (Enter)'));
+    foot.append(
+      action(tr('Automatic'), 'auto', tr('Let the lab choose again')),
+      action(tr('Cancel'), 'cancel', tr('Keep the current Pokémon')),
+      action(tr('Apply'), 'apply', tr('Use this Pokémon (Enter)')),
+    );
     for (const [i, name] of ['auto', 'cancel', 'apply'].entries()) (foot.children[i] as HTMLElement).dataset.action = name;
     box.append(head, filters, body, foot);
     this.el.append(box);
@@ -112,7 +117,7 @@ export class SpeciesPicker {
 
   open(request: PickRequest): void {
     this.request = request;
-    this.heading.textContent = `Choose a Pokémon for ${request.title}`;
+    this.heading.textContent = tr('Choose a Pokémon for {name}', { name: request.title });
     this.search.value = '';
     this.gen.value = '';
     this.type.value = '';
@@ -157,7 +162,7 @@ export class SpeciesPicker {
         return item;
       }),
     );
-    if (!this.shown.length) this.list.append(el('li', 'dim', 'No Pokémon matches.'));
+    if (!this.shown.length) this.list.append(el('li', 'dim', tr('No Pokémon matches.')));
     const keep = this.current && this.shown.includes(this.current) ? this.current : this.shown[0];
     if (keep) this.choose(keep);
   }
@@ -168,7 +173,7 @@ export class SpeciesPicker {
     for (const item of this.list.children) item.classList.toggle('selected', (item as HTMLElement).dataset.id === String(s.id));
     this.list.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
     const option = (value: string, text: string) => Object.assign(el('option', undefined, text), { value });
-    this.form.replaceChildren(option('', 'Usual form'), ...(s.forms ?? []).map((f) => option(f.key, `${f.name} form`)));
+    this.form.replaceChildren(option('', tr('Usual form')), ...(s.forms ?? []).map((f) => option(f.key, tr('{name} form', { name: f.name }))));
     this.form.value = form;
     this.form.hidden = !s.forms?.length;
     this.describe(s);
@@ -182,9 +187,9 @@ export class SpeciesPicker {
   private describe(base: Species): void {
     const s = this.shownForm(base);
     this.shiny.disabled = !s.shiny;
-    const rare = s.legendary ? ' · legendary' : s.mythical ? ' · mythical' : '';
+    const rare = s.legendary ? ` · ${tr('legendary')}` : s.mythical ? ` · ${tr('mythical')}` : '';
     const title = el('div', 'title', `#${String(s.id).padStart(3, '0')} ${this.name(s)}`);
-    this.about.replaceChildren(title, typeChips(s), el('div', 'dim', `Generation ${ROMAN[s.gen - 1] ?? s.gen}${rare}`));
+    this.about.replaceChildren(title, typeChips(s), el('div', 'dim', `${tr('Generation {n}', { n: ROMAN[s.gen - 1] ?? s.gen })}${rare}`));
   }
 
   private readonly animate = (t: number): void => {
@@ -204,6 +209,6 @@ export class SpeciesPicker {
     g.fillStyle = '#9c9ab8';
     g.font = '10px monospace';
     g.textAlign = 'center';
-    g.fillText(set.state === 'failed' ? 'no sprite' : 'loading…', 48, 52);
+    g.fillText(set.state === 'failed' ? tr('no sprite') : tr('loading…'), 48, 52);
   };
 }

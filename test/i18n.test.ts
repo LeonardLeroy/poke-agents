@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { ACTIVITY_LABEL } from '../src/core/activity.ts';
+import { FR, setLanguage, tr, trn } from '../src/core/i18n.ts';
+import { KINDS, MATERIALS } from '../src/core/layout.ts';
+import { SETTINGS } from '../src/core/settings.ts';
+
+const source = (dir: string) => readdirSync(new URL(`../src/${dir}/`, import.meta.url)).filter((f) => f.endsWith('.ts')).map((f) => readFileSync(new URL(`../src/${dir}/${f}`, import.meta.url), 'utf8'));
+const literal = String.raw`'((?:[^'\\]|\\.)*)'`;
+/** The texts passed as literals to `tr` and `trn`. */
+function used(code: string, fn = 'tr'): string[] {
+  const out: string[] = [];
+  for (const m of code.matchAll(new RegExp(String.raw`\b${fn}\(\s*${literal}`, 'g'))) out.push(m[1]!);
+  for (const m of code.matchAll(new RegExp(String.raw`\btrn\([^,]+,\s*${literal},\s*${literal}`, 'g'))) out.push(m[1]!, m[2]!);
+  return out.map((s) => s.replace(/\\(.)/g, '$1'));
+}
+const holes = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
+
+test('every interface text of the webview has a French entry with the same placeholders', () => {
+  const keys = new Set([
+    ...[...source('core'), ...source('webview')].flatMap((code) => used(code)),
+    // texts translated where they are shown
+    ...Object.values(ACTIVITY_LABEL),
+    ...SETTINGS.flatMap((s) => [s.label, s.group, ...(s.hint ? [s.hint] : []), ...('values' in s ? s.values.filter((v) => typeof v === 'string') : [])]),
+    ...Object.values(KINDS).map((k) => k.name),
+    ...Object.values(MATERIALS),
+  ]);
+  assert.ok(keys.size > 150, `${keys.size} texts found`);
+  const missing = [...keys].filter((k) => !(k in FR));
+  assert.deepEqual(missing, []);
+  for (const [en, fr] of Object.entries(FR)) assert.deepEqual(holes(fr), holes(en), en);
+});
+
+test('every host text has a French entry with the same placeholders', () => {
+  const bundle: Record<string, string> = JSON.parse(readFileSync(new URL('../l10n/bundle.l10n.fr.json', import.meta.url), 'utf8'));
+  const keys = new Set(used(readFileSync(new URL('../src/extension.ts', import.meta.url), 'utf8')));
+  assert.ok(keys.size > 20, `${keys.size} texts found`);
+  assert.deepEqual([...keys].filter((k) => !(k in bundle)), []);
+  assert.deepEqual(Object.keys(bundle).filter((k) => !keys.has(k)), [], 'unused entries');
+  for (const [en, fr] of Object.entries(bundle)) assert.deepEqual(holes(fr), holes(en), en);
+});
+
+test('texts follow the language, English for anything missing', () => {
+  try {
+    setLanguage('fr-ca');
+    assert.equal(tr('Settings'), 'Paramètres');
+    assert.equal(tr('{name} is done', { name: 'Pikachu' }), 'Pikachu a terminé');
+    assert.equal(tr('not a known text'), 'not a known text');
+    assert.equal(trn(0, '{n} error', '{n} errors'), '0 erreur');
+    setLanguage('de');
+    assert.equal(tr('Settings'), 'Settings');
+    assert.equal(trn(0, '{n} error', '{n} errors'), '0 errors');
+  } finally {
+    setLanguage('en');
+  }
+});

@@ -1,16 +1,17 @@
 /** The ⚙ panel: every setting of the extension, written to the configuration as soon as it changes. */
 import { type Setting, SETTINGS } from '../core/settings.ts';
 import { el } from './panel.ts';
+import { tr } from '../core/i18n.ts';
 import { ROMAN } from './picker.ts';
 
-const label = (v: string | number) => (typeof v === 'number' ? `Gen ${ROMAN[v - 1] ?? v}` : v);
+const label = (v: string | number) => (typeof v === 'number' ? tr('Gen {n}', { n: ROMAN[v - 1] ?? v }) : tr(v));
 
 export class SettingsPanel {
   readonly el = el('div', 'picker');
   onChange?: (key: string, value: unknown) => void;
   /** Opens the settings editor, on one setting when given. */
   onOpenEditor?: (key?: string) => void;
-  private readonly closer = Object.assign(el('button', 'btn', '×'), { title: 'Close', type: 'button' });
+  private readonly closer = Object.assign(el('button', 'btn', '×'), { title: tr('Close'), type: 'button' });
   /** Shows a value in the control of its setting. */
   private readonly show = new Map<string, (value: unknown) => void>();
 
@@ -19,16 +20,16 @@ export class SettingsPanel {
     const box = el('div', 'picker-box settings');
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
-    box.setAttribute('aria-label', 'Settings');
+    box.setAttribute('aria-label', tr('Settings'));
     const head = el('div', 'picker-head');
-    head.append(el('h2', undefined, 'Settings'), this.closer);
+    head.append(el('h2', undefined, tr('Settings')), this.closer);
     const body = el('div', 'settings-body');
     for (const group of new Set(SETTINGS.map((s) => s.group))) {
-      body.append(el('h3', undefined, group));
+      body.append(el('h3', undefined, tr(group)));
       for (const s of SETTINGS.filter((s) => s.group === group)) body.append(this.row(s));
     }
     const foot = el('div', 'picker-foot');
-    const all = Object.assign(el('button', 'btn', 'All settings'), { type: 'button', title: 'Open the settings editor' });
+    const all = Object.assign(el('button', 'btn', tr('All settings')), { type: 'button', title: tr('Open the settings editor') });
     all.addEventListener('click', () => this.onOpenEditor?.());
     foot.append(all);
     box.append(head, body, foot);
@@ -55,7 +56,7 @@ export class SettingsPanel {
   private row(s: Setting): HTMLElement {
     const row = el('div', 'setting');
     const id = `setting-${s.key}`;
-    const name = Object.assign(el('label', undefined, s.label), { htmlFor: id });
+    const name = Object.assign(el('label', undefined, tr(s.label)), { htmlFor: id });
     const set = (value: unknown) => this.onChange?.(s.key, value);
     if (s.type === 'boolean') {
       const box = Object.assign(el('input'), { type: 'checkbox', id });
@@ -64,7 +65,7 @@ export class SettingsPanel {
       row.append(box, name);
     } else if (s.type === 'enum') {
       const select = Object.assign(el('select'), { id });
-      for (const v of s.values) select.append(Object.assign(el('option', undefined, v), { value: v }));
+      for (const v of s.values) select.append(Object.assign(el('option', undefined, tr(v)), { value: v }));
       select.addEventListener('change', () => set(select.value));
       this.show.set(s.key, (v) => (select.value = String(v)));
       row.append(name, select);
@@ -92,20 +93,20 @@ export class SettingsPanel {
         picked = Array.isArray(value) ? value : [];
         for (const [i, chip] of [...chips.children].entries()) chip.setAttribute('aria-pressed', String(picked.includes(s.values[i])));
       });
-      row.append(el('span', 'setting-name', s.label), chips);
+      row.append(el('span', 'setting-name', tr(s.label)), chips);
     } else if (s.type === 'text') {
       row.classList.add('wide');
       const value = el('code', 'setting-text');
-      const open = Object.assign(el('button', 'btn', 'Edit…'), { type: 'button', id, title: 'Open the settings editor on this setting' });
+      const open = Object.assign(el('button', 'btn', tr('Edit…')), { type: 'button', id, title: tr('Open the settings editor on this setting') });
       open.addEventListener('click', () => this.onOpenEditor?.(s.key));
-      this.show.set(s.key, (v) => (value.textContent = typeof v === 'string' && v.trim() ? v : 'not set'));
+      this.show.set(s.key, (v) => (value.textContent = typeof v === 'string' && v.trim() ? v : tr('not set')));
       row.append(name, open, value);
     } else {
-      const open = Object.assign(el('button', 'btn', 'Edit…'), { type: 'button', id, title: 'Open the settings editor' });
+      const open = Object.assign(el('button', 'btn', tr('Edit…')), { type: 'button', id, title: tr('Open the settings editor') });
       open.addEventListener('click', () => this.onOpenEditor?.());
       row.append(name, open);
     }
-    if (s.hint) row.append(el('p', 'dim', s.hint));
+    if (s.hint) row.append(el('p', 'dim', tr(s.hint)));
     return row;
   }
 }
