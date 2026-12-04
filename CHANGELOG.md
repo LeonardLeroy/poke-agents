@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 · Generation V
+
+- 649 species. A few Generation V species have no sprite yet: they are skipped until they get one.
+- A timeline of tool calls per agent, sub-agents nested under their parent (`Time` button).
+- Session statistics: tool calls, time per activity, tokens, errors and sub-agents, exportable as JSON (`Σ` button).
+
 ## 0.5.1
 
 - A notification when an agent waits for you, with buttons to show it in the lab or open its terminal (setting `notifyWaiting`).
