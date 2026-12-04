@@ -101,6 +101,19 @@ if (sky === 'clear' || sky === 'rain' || sky === 'sun' || sky === 'sand') lab.sk
 if (new URLSearchParams(location.search).has('basement')) lab.toggleBasement(true);
 if (new URLSearchParams(location.search).has('timeline')) timeline.open();
 reducedMotion.addEventListener('change', () => configure(config));
+// a closing overlay gives the focus back to the control that opened it
+const overlays: HTMLElement[] = [picker.el, dexView.el, settings.el, timeline.el, stats.el];
+let opener: HTMLElement | undefined;
+addEventListener('focusin', (e) => {
+  if (e.target instanceof HTMLElement && !overlays.some((o) => o.contains(e.target as Node))) opener = e.target;
+});
+new MutationObserver((records) => {
+  // only a change from shown to hidden: close() also runs on overlays already hidden
+  if (!records.some((r) => r.oldValue === null && overlays.includes(r.target as HTMLElement) && (r.target as HTMLElement).hidden) ||!overlays.every((o) => o.hidden) || !opener) return;
+  // the team panel rebuilds its buttons: find the same action again
+  const action = opener.dataset.action;
+  (opener.isConnected ? opener : action ? document.querySelector<HTMLElement>(`[data-action="${CSS.escape(action)}"]`) : null)?.focus();
+}).observe(app, { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!timeline.el.hidden) timeline.close();

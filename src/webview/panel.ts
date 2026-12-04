@@ -98,6 +98,8 @@ export class TeamPanel {
   private drawn = 0;
   /** Last press on a row, to tell a double press. */
   private last?: { id: string; t: number };
+  /** The row in the Tab order, the others are reached with the arrow keys. */
+  private cursor?: string;
 
   constructor(hooks: PanelHooks) {
     this.hooks = hooks;
@@ -116,6 +118,20 @@ export class TeamPanel {
         e.preventDefault();
         this.press(e);
       }
+      // Up and Down walk the agent rows
+      const row = (e.target as HTMLElement).closest<HTMLElement>('.row');
+      if (row && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        e.preventDefault();
+        const rows = [...this.el.querySelectorAll<HTMLElement>('.row')];
+        rows[rows.indexOf(row) + (e.key === 'ArrowUp' ? -1 : 1)]?.focus();
+      }
+    });
+    // the last focused row is the one Tab comes back to
+    this.el.addEventListener('focusin', (e) => {
+      const id = (e.target as HTMLElement).closest<HTMLElement>('.row')?.dataset.id;
+      if (id === undefined || id === this.cursor) return;
+      this.cursor = id;
+      for (const r of this.el.querySelectorAll<HTMLElement>('.row')) r.tabIndex = r.dataset.id === id ? 0 : -1;
     });
     setInterval(() => {
       if (this.selected) this.render();
@@ -166,7 +182,9 @@ export class TeamPanel {
   }
 
   private render(): void {
-    const rows = tree(this.agents).map(({ agent, level }) => this.row(agent, level));
+    const items = tree(this.agents);
+    const stop = [this.cursor, this.selected].find((id) => items.some((i) => i.agent.id === id)) ?? items[0]?.agent.id;
+    const rows = items.map(({ agent, level }) => this.row(agent, level, agent.id === stop));
     if (!rows.length) rows.push(el('div', 'empty', 'No active agent session. Start an agent in this workspace and it will show up here.'));
     const scroll = this.el.scrollTop;
     const focus = this.focusKey();
@@ -185,11 +203,11 @@ export class TeamPanel {
     return name && value !== undefined ? `[data-${name}="${CSS.escape(value)}"]` : undefined;
   }
 
-  private row(agent: AgentView, level: number): HTMLElement {
+  private row(agent: AgentView, level: number, tabbable: boolean): HTMLElement {
     const mon = this.hooks.describe(agent.id);
     const row = el('div', `row act-${agent.activity}${agent.id === this.selected ? ' selected' : ''}`);
     row.dataset.id = agent.id;
-    row.tabIndex = 0;
+    row.tabIndex = tabbable ? 0 : -1;
     row.setAttribute('role', 'button');
     row.setAttribute('aria-pressed', String(agent.id === this.selected));
     row.style.paddingLeft = `${8 + level * 14}px`;
