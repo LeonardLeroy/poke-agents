@@ -1,6 +1,7 @@
 /** Pokémon actors: one per agent, walking to workstations and animating what their agent does. */
 import { type Item, itemOf } from '../core/activity.ts';
 import { animMs, frameAt } from '../core/animdata.ts';
+import { type Boost, nextBoost, runningTeam } from '../core/boost.ts';
 import { DOOR } from '../core/layout.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
 import { evolveTo } from '../core/progress.ts';
@@ -27,6 +28,11 @@ const EVOLVE_MS = 1600;
 const VISIT_MS = 4000;
 /** A visit that cannot reach the hatch by then is dropped. */
 const VISIT_GIVE_UP_MS = 20_000;
+/** The mega boost aura pulses this fast and fades out this long after the team shrinks. */
+const AURA_PULSE_MS = 900;
+const AURA_FADE_MS = 700;
+/** Corners of the faceted crystal the boost shards burst in: pointed crown, flat shoulders, long tip (unit radius). */
+const CRYSTAL = [[0, -1], [0.55, -0.55], [0.7, 0.05], [0, 1], [-0.7, 0.05], [-0.55, -0.55]] as const;
 const TEAM = [C.y3, C.b4, C.pk, C.g5, C.r4, C.p3, C.s4, C.w6];
 const SHADOW = [[4, 2], [7, 3], [10, 4]] as const;
 const OVERFLOW = [[-15, 9], [15, 9], [0, 15], [-20, -2], [20, -2], [-12, 20], [12, 20]] as const;
@@ -138,6 +144,11 @@ interface Actor {
   bgSeen: number;
   /** A trip to the basement: asked at `since`, down the ladder from `at`. */
   visit?: { since: number; at?: number };
+  /** Orchestrators: sub-agents of the session running at the last update, and the mega boost they give. */
+  crew: number;
+  boost?: Boost;
+  /** When the last boost ended, for the aura fade. */
+  boostEnd?: number;
   look: Look;
 }
 
@@ -236,6 +247,7 @@ export class Actors {
       if (startedWaiting(actor.waiting, agent)) this.onCue?.('waiting');
       actor.waiting = isWaiting(agent);
       actor.agent = agent;
+      if (agent.kind === 'orchestrator') actor.crew = runningTeam(agents, agent.sessionId);
       if ((agent.bgAt ?? 0) > actor.bgSeen) {
         actor.bgSeen = agent.bgAt!;
         this.visitBasement(actor, now);
@@ -326,6 +338,7 @@ export class Actors {
         this.burst(actor.x, actor.y - 12, 18, [C.white, C.b4, C.y4], now);
       }
       if (evo && now >= evo.start + EVOLVE_MS) actor.evolution = undefined;
+      this.boostStep(actor, now);
       // one place catches every change: spawn, evolution, settings and picks in the lab
       const shown = `${actor.species.id}:${actor.shiny}`;
       if (actor.shown !== shown) {
@@ -405,6 +418,7 @@ export class Actors {
     const dx = Math.round(look.x - fw / 2);
     const dy = Math.round(look.y - fh / 2 - 4);
     const ctx = p.ctx;
+    this.drawAura(p, actor, now);
     ctx.globalAlpha = look.alpha * this.dim;
     if (look.white > 0.01) {
       const [canvas, g] = this.scratch;
@@ -493,6 +507,7 @@ export class Actors {
       hurtUntil: 0,
       waiting: isWaiting(agent),
       bgSeen: agent.bgAt ?? 0,
+      crew: 0,
       look: { x: at.x, y: at.y, alpha: 0, white: 0, tint: C.white, hidden: true },
     };
     if (parent && (entry === 'split' || entry === 'ball')) parent.flashAt = now;
@@ -813,6 +828,66 @@ export class Actors {
       const v = 18 + Math.random() * 26;
       this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, born: now, life: 450 + Math.random() * 350, color: colors[i % colors.length]! });
     }
+  }
+
+  /** Starts or ends the mega boost from the team size; starting it bursts crystal shards and plays the level up blip. */
+  private boostStep(actor: Actor, now: number): void {
+    const next = nextBoost(actor.boost, actor.crew, now);
+    if (next && !actor.boost) {
+      this.shards(actor, now);
+      // no blip for a team already running when the lab loads
+      if (actor.entry !== 'instant' || now > actor.born + SPAWN_MS) this.onCue?.('levelUp');
+    }
+    if (!next && actor.boost) actor.boostEnd = now;
+    actor.boost = next;
+  }
+
+  /** The type color of a Pokémon, for its aura and shards. */
+  private typeColor(actor: Actor): string {
+    return TYPE_FX[actor.species.types[0] ?? '']?.colors[0] ?? C.y3;
+  }
+
+  /** Pixel shards along a faceted crystal outline around the Pokémon, flying outward so the shape grows and scatters. */
+  private shards(actor: Actor, now: number): void {
+    if (this.config.reducedMotion) return;
+    const colors = [C.white, this.typeColor(actor), C.y4];
+    const cy = actor.y - this.setOf(actor).headroom / 2 - 2;
+    for (let i = 0; i < CRYSTAL.length; i++) {
+      const [ax, ay] = CRYSTAL[i]!;
+      const [bx, by] = CRYSTAL[(i + 1) % CRYSTAL.length]!;
+      for (let j = 0; j < 5; j++) {
+        const k = j / 5;
+        const [ux, uy] = [lerp(ax, bx, k), lerp(ay, by, k)];
+        this.sparks.push({ x: actor.x + ux * 9, y: cy + uy * 13, vx: ux * 34, vy: uy * 34, g: 0, born: now, life: 650, color: colors[(i + j) % colors.length]! });
+      }
+    }
+  }
+
+  /** A glow behind a boosted Pokémon in its type color: a pulsing fill and a turning dotted rim; still and faint with reduced motion. */
+  private drawAura(p: Pix, actor: Actor, now: number): void {
+    const fade = actor.boost ? 1 : actor.boostEnd === undefined ? 0 : 1 - (now - actor.boostEnd) / AURA_FADE_MS;
+    if (fade <= 0 || actor.leaving) return;
+    const still = this.config.reducedMotion;
+    const pulse = still ? 0 : (1 + Math.sin((now / AURA_PULSE_MS) * Math.PI * 2)) / 2;
+    const head = this.setOf(actor).headroom;
+    const cx = Math.round(actor.look.x);
+    const cy = Math.round(actor.look.y - head / 2 - 2);
+    const rx = 10 + Math.round(pulse * 2);
+    const ry = Math.round(head / 2) + 5 + Math.round(pulse * 2);
+    const color = this.typeColor(actor);
+    const a = actor.look.alpha * this.dim * fade;
+    const ctx = p.ctx;
+    ctx.globalAlpha = a * (still ? 0.15 : 0.18 + pulse * 0.14);
+    p.ellipse(cx, cy, rx, ry, color);
+    ctx.globalAlpha = a * (still ? 0.4 : 0.8);
+    const n = Math.round((rx + ry) * 3);
+    const phase = still ? 0 : Math.floor(now / 80);
+    for (let i = 0; i < n; i++) {
+      if ((i + phase) % 4 === 0) continue;
+      const t = (i / n) * Math.PI * 2;
+      p.px(Math.round(cx + Math.cos(t) * (rx + 1)), Math.round(cy + Math.sin(t) * (ry + 1)), i % 3 ? color : C.white);
+    }
+    ctx.globalAlpha = 1;
   }
 
   /** Now and then a particle of the Pokémon's first type, around its body, or at its feet for dust. */
