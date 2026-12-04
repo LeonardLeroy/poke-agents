@@ -1,4 +1,5 @@
 /** World renderer: integer-scaled pixel canvas with zoom, pan, layers and lighting. */
+import { FrameClock } from '../core/frame.ts';
 import type { Layout } from '../core/layout.ts';
 import type { Species } from '../core/species.ts';
 import { SUN_MS, type Weather, weatherOf } from '../core/weather.ts';
@@ -68,7 +69,9 @@ export class Lab {
   private hover?: Piece;
   /** A pan of the view, or a gesture the editor took. */
   private drag?: { x: number; y: number; ox: number; oy: number; moved: boolean; edit: boolean };
-  private last = 0;
+  private readonly pace = new FrameClock(FPS);
+  /** The pending animation frame, none while the view is hidden. */
+  private raf = 0;
   /** Forces the weather, for previews. */
   sky?: Weather['kind'];
   /** Agents seen lately, gone ones included: their errors and test runs still count. */
@@ -89,7 +92,9 @@ export class Lab {
     stage.append(this.canvas, this.toolbar());
     new ResizeObserver(() => this.resize()).observe(this.canvas);
     this.bindInput();
-    requestAnimationFrame(this.frame);
+    // a hidden view draws nothing; messages still update the state meanwhile
+    document.addEventListener('visibilitychange', () => this.pause(document.hidden));
+    this.pause(document.hidden);
   }
 
   /** `now` is the host clock, which the transcript times follow. */
@@ -149,12 +154,22 @@ export class Lab {
   }
 
   private readonly frame = (now: number): void => {
-    requestAnimationFrame(this.frame);
-    if (document.hidden || now - this.last < 1000 / FPS - 2) return;
-    this.actors.step(now, Math.min(0.1, (now - this.last) / 1000));
-    this.last = now;
+    this.raf = requestAnimationFrame(this.frame);
+    const dt = this.pace.tick(now);
+    if (dt === undefined) return;
+    this.actors.step(now, dt);
     this.render(now);
   };
+
+  /** Stops the loop, or starts it again with no catch-up: one frame's step for the actors and the weather. */
+  private pause(paused: boolean): void {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    if (paused) return;
+    this.pace.reset();
+    this.easedAt = performance.now();
+    this.raf = requestAnimationFrame(this.frame);
+  }
 
   private render(t: number): void {
     const p = this.pix;
