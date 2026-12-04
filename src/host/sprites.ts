@@ -39,6 +39,18 @@ export class SpriteCache {
     await fs.rm(this.dir, { recursive: true, force: true });
   }
 
+  /** Bytes on disk, 0 when nothing was downloaded yet. */
+  async size(): Promise<number> {
+    let entries;
+    try {
+      entries = await fs.readdir(this.dir, { recursive: true, withFileTypes: true });
+    } catch {
+      return 0;
+    }
+    const sizes = await Promise.all(entries.filter((e) => e.isFile()).map((e) => fs.stat(path.join(e.parentPath, e.name)).then((s) => s.size, () => 0)));
+    return sizes.reduce((a, b) => a + b, 0);
+  }
+
   private async load(key: string): Promise<SpriteInfo> {
     const info = pickWanted(parseAnimData((await this.file(key, 'AnimData.xml')).toString('utf8')));
     const sheets = sheetNames(info);
