@@ -19,6 +19,7 @@ the open workspace appear on their own.
 | Change species, shiny, nickname | Buttons of the details card |
 | Open a touched file | Click it in the details card |
 | Open the Pokédex | The `Dex` button |
+| See tool calls over time | The `Time` button: a lane per agent, sub-agents under their parent; click a name to select it |
 | Go down to the basement | Click the hatch in the floor, or the `▼` button (it shows how many tasks run) |
 | Back up to the lab | Click the ladder, or the `▼` button again |
 | Turn sound on or off | The ♪ button |
