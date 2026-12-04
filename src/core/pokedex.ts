@@ -44,7 +44,8 @@ export function recordSeen(dex: Dex, counted: readonly string[], s: Sighting, no
 export function perGen(dex: Dex, roster: readonly Species[]): { gen: number; seen: number; total: number }[] {
   const gens = [...new Set(roster.map((s) => s.gen))].sort((a, b) => a - b);
   return gens.map((gen) => {
-    const all = roster.filter((s) => s.gen === gen);
+    // a species without a sprite never shows up, so it cannot be met
+    const all = roster.filter((s) => s.gen === gen && s.sprite);
     return { gen, seen: all.filter((s) => dex[s.id]).length, total: all.length };
   });
 }
