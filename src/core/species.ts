@@ -3,7 +3,7 @@
 /** A regional form with its own sprite folder (`sprite/<id>/<key>` in Sprite Collab). */
 export interface Form {
   key: string;
-  /** Region: `Alola`, `Galar` or `Hisui`. */
+  /** Region: `Alola`, `Galar`, `Hisui`, `Paldea`, or a Tauros breed `Paldea Blaze` and `Paldea Aqua`. */
   name: string;
   types: string[];
   shiny: boolean;

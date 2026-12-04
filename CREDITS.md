@@ -164,6 +164,9 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 126 | Magmar | CHUNSOFT | Lovi |
 | 127 | Pinsir | CHUNSOFT | El_Pangoro_Parse |
 | 128 | Tauros | CHUNSOFT | El_Pangoro_Parse |
+| 128 | Tauros (Paldea) | Limomon | Emmuffin |
+| 128 | Tauros (Paldea Blaze) | Limomon | Emmuffin |
+| 128 | Tauros (Paldea Aqua) | JFain | Emmuffin |
 | 129 | Magikarp | CHUNSOFT | Scizivire, Noo |
 | 130 | Gyarados | CHUNSOFT | Noo, Emmuffin |
 | 131 | Lapras | CHUNSOFT | RaoKurai |
@@ -234,6 +237,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 192 | Sunflora | CHUNSOFT | Tacocoa |
 | 193 | Yanma | CHUNSOFT | Moo |
 | 194 | Wooper | CHUNSOFT, Anon, Uni | Prismatic, Caitemis, Uni |
+| 194 | Wooper (Paldea) | Uni | Uni |
 | 195 | Quagsire | CHUNSOFT | Anonymous |
 | 196 | Espeon | CHUNSOFT | Lovi, Noo, baronessfaron |
 | 197 | Umbreon | CHUNSOFT, Emmuffin | Emmuffin |
@@ -963,6 +967,126 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 903 | Sneasler | Soulja | Emmuffin |
 | 904 | Overqwil | JFain | ShyStarryRain |
 | 905 | Enamorus | baronessfaron | G〜 |
+| 906 | Sprigatito | Emmuffin, baronessfaron | Emmuffin, baronessfaron |
+| 907 | Floragato | ◥θ┴θ◤, Soulja | Emmuffin |
+| 908 | Meowscarada | LazerBlitz | LazerBlitz |
+| 909 | Fuecoco | JFain, G〜, Caitemis | none |
+| 910 | Crocalor | Soulja, pi3.14 | Emmuffin |
+| 911 | Skeledirge | Soulja, pi3.14 | Emmuffin |
+| 912 | Quaxly | JFain, NickOnimura | none |
+| 913 | Quaxwell | Emmuffin | Emmuffin |
+| 914 | Quaquaval | Top_Kec | Top_Kec |
+| 915 | Lechonk | Emboarger | ShyStarryRain |
+| 916 | Oinkologne | DavKriz | none |
+| 917 | Tarountula | G〜 | G〜 |
+| 918 | Spidops | baronessfaron | Emmuffin |
+| 919 | Nymble | JFain | ShyStarryRain |
+| 920 | Lokix | Soulja | lokatts |
+| 921 | Pawmi | ShyStarryRain, JFain | ShyStarryRain, JFain |
+| 922 | Pawmo | ShyStarryRain | ShyStarryRain |
+| 923 | Pawmot | baronessfaron | ShyStarryRain |
+| 924 | Tandemaus | baronessfaron | G〜 |
+| 925 | Maushold | baronessfaron | ShyStarryRain, Emmuffin |
+| 926 | Fidough | Emmuffin | Emmuffin |
+| 927 | Dachsbun | baronessfaron | baronessfaron |
+| 928 | Smoliv | Emmuffin | Emmuffin |
+| 929 | Dolliv | G〜 | none |
+| 930 | Arboliva | pi3.14, JFain | Emmuffin |
+| 931 | Squawkabilly | unknown | none |
+| 932 | Nacli | DavKriz, baronessfaron | Emmuffin |
+| 933 | Naclstack | Soulja, baronessfaron | baronessfaron |
+| 934 | Garganacl | baronessfaron | Emmuffin |
+| 935 | Charcadet | Emmuffin | Emmuffin |
+| 936 | Armarouge | Soulja | Emmuffin |
+| 937 | Ceruledge | baronessfaron | baronessfaron |
+| 938 | Tadbulb | Inv3rse, Soulja | Emmuffin |
+| 939 | Bellibolt | G〜 | G〜 |
+| 940 | Wattrel | Soulja, DavKriz | G〜 |
+| 941 | Kilowattrel | Soulja, DavKriz | G〜 |
+| 942 | Maschiff | unknown | none |
+| 943 | Mabosstiff | unknown | none |
+| 944 | Shroodle | unknown | none |
+| 945 | Grafaiai | G〜 | none |
+| 946 | Bramblin | Johanne2 | Emmuffin |
+| 947 | Brambleghast | unknown | none |
+| 948 | Toedscool | pi3.14, Gelius | none |
+| 949 | Toedscruel | unknown | none |
+| 950 | Klawf | unknown | none |
+| 951 | Capsakid | pi3.14, Soulja | Emmuffin |
+| 952 | Scovillain | pi3.14, Soulja, baronessfaron | baronessfaron |
+| 953 | Rellor | Johanne2 | Emmuffin |
+| 954 | Rabsca | unknown | none |
+| 955 | Flittle | Emmuffin | Emmuffin |
+| 956 | Espathra | unknown | none |
+| 957 | Tinkatink | JFain | ShyStarryRain |
+| 958 | Tinkatuff | JFain | ShyStarryRain |
+| 959 | Tinkaton | Emmuffin | Emmuffin |
+| 960 | Wiglett | Limomon | Emmuffin |
+| 961 | Wugtrio | baronessfaron | baronessfaron |
+| 962 | Bombirdier | JFain | none |
+| 963 | Finizen | baronessfaron | ShyStarryRain |
+| 964 | Palafin | baronessfaron | ShyStarryRain |
+| 965 | Varoom | Soulja | Emmuffin |
+| 966 | Revavroom | Soulja | Emmuffin |
+| 967 | Cyclizar | baronessfaron | lokatts |
+| 968 | Orthworm | Soulja, DavKriz, baronessfaron | none |
+| 969 | Glimmet | G〜 | G〜 |
+| 970 | Glimmora | G〜 | G〜 |
+| 971 | Greavard | pi3.14, baronessfaron | baronessfaron |
+| 972 | Houndstone | baronessfaron | Emmuffin |
+| 973 | Flamigo | unknown | none |
+| 974 | Cetoddle | pi3.14, DeltaL | DeltaL |
+| 975 | Cetitan | pi3.14, DeltaL, Soulja | Pokejavi. |
+| 976 | Veluza | FlowerSnek | FlowerSnek |
+| 977 | Dondozo | Soulja | Emmuffin |
+| 978 | Tatsugiri | Emmuffin | Emmuffin |
+| 979 | Annihilape | Top_Kec | Top_Kec |
+| 980 | Clodsire | Katach314 | Shitpost_Sunkern, Katach314 |
+| 981 | Farigiraf | Top_Kec | Top_Kec |
+| 982 | Dudunsparce | pi3.14, baronessfaron | Emmuffin |
+| 983 | Kingambit | Top_Kec | Top_Kec |
+| 984 | Great Tusk | G〜, Soulja | G〜 |
+| 985 | Scream Tail | baronessfaron | Emmuffin |
+| 986 | Brute Bonnet | unknown | none |
+| 987 | Flutter Mane | baronessfaron | JuanmaSG |
+| 988 | Slither Wing | Soulja, baronessfaron | Emmuffin, baronessfaron |
+| 989 | Sandy Shocks | Soulja, G〜 | Emmuffin |
+| 990 | Iron Treads | G〜 | none |
+| 991 | Iron Bundle | JFain | ◥θ┴θ◤, ShyStarryRain |
+| 992 | Iron Hands | pi3.14, Soulja | G〜 |
+| 993 | Iron Jugulis | unknown | none |
+| 994 | Iron Moth | pi3.14, Soulja | Emmuffin |
+| 995 | Iron Thorns | Soulja | G〜 |
+| 996 | Frigibax | Soulja, pi3.14, Inv3rse | Emmuffin |
+| 997 | Arctibax | Soulja, pi3.14 | Emmuffin |
+| 998 | Baxcalibur | Soulja, pi3.14 | G〜 |
+| 999 | Gimmighoul | unknown | none |
+| 1000 | Gholdengo | baronessfaron, G〜 | Deeshura |
+| 1001 | Wo-Chien | unknown | none |
+| 1002 | Chien-Pao | unknown | none |
+| 1003 | Ting-Lu | G〜 | none |
+| 1004 | Chi-Yu | pi3.14, DeltaL | baronessfaron |
+| 1005 | Roaring Moon | FerMrack, Soulja, pi3.14 | Emmuffin |
+| 1006 | Iron Valiant | Emmuffin | Emmuffin |
+| 1007 | Koraidon | baronessfaron | none |
+| 1008 | Miraidon | unknown | none |
+| 1009 | Walking Wake | G〜, baronessfaron, Soulja | G〜 |
+| 1010 | Iron Leaves | pi3.14, Emmuffin | Emmuffin |
+| 1011 | Dipplin | Soulja | Gust |
+| 1012 | Poltchageist | Shadowcrafts, Emmuffin | Emmuffin |
+| 1013 | Sinistcha | Shadowcrafts, Emmuffin | Emmuffin |
+| 1014 | Okidogi | unknown | none |
+| 1015 | Munkidori | JFain | Pokejavi. |
+| 1016 | Fezandipiti | Emmuffin | Emmuffin |
+| 1017 | Ogerpon | baronessfaron | ShyStarryRain |
+| 1018 | Archaludon | Soulja | Emmuffin |
+| 1019 | Hydrapple | Soulja, Emmuffin | Emmuffin |
+| 1020 | Gouging Fire | G〜 | none |
+| 1021 | Raging Bolt | Michael12, pi3.14, Caitemis | none |
+| 1022 | Iron Boulder | unknown | none |
+| 1023 | Iron Crown | unknown | none |
+| 1024 | Terapagos | G〜 | G〜 |
+| 1025 | Pecharunt | G〜 | none |
 
 ## Lab scenery
 

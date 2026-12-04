@@ -251,7 +251,7 @@ test('the roster lists alolan forms with a sprite, automatic picks keep the usua
   const vulpix = findSpecies(roster, 'Vulpix')!;
   assert.deepEqual(vulpix.forms?.map((f) => [f.key, f.name, f.types]), [['0001', 'Alola', ['ice']]]);
   assert.deepEqual(withForm(findSpecies(roster, 'Ninetales')!, '0001').types, ['ice', 'fairy']);
-  assert.ok(roster.every((s) => (s.forms ?? []).every((f) => ['Alola', 'Galar', 'Hisui'].includes(f.name) && /^\d{4}$/.test(f.key))), 'regional forms only');
+  assert.ok(roster.every((s) => (s.forms ?? []).every((f) => ['Alola', 'Galar', 'Hisui', 'Paldea', 'Paldea Blaze', 'Paldea Aqua'].includes(f.name) && /^\d{4}$/.test(f.key))), 'regional forms only');
   assert.equal(findSpecies(roster, 'Pikachu')!.forms, undefined, 'no cap or cosplay forms');
   for (let seed = 0; seed < 500; seed++) assert.equal(pickSpecies(roster, seed)!.form, undefined);
 });
@@ -259,7 +259,6 @@ test('the roster lists alolan forms with a sprite, automatic picks keep the usua
 test('the roster holds generation VIII with the galarian and hisuian forms', () => {
   const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
   assert.equal(roster.filter((s) => s.gen === 8).length, 96);
-  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 905 }, (_, i) => i + 1));
   assert.ok([888, 889, 890, 898].every((id) => roster[id - 1].legendary), 'Zacian, Zamazenta, Eternatus, Calyrex');
   assert.ok(roster[892].mythical, 'Zarude');
   assert.equal(findSpecies(roster, 'Ouistempo')?.id, 810);
@@ -268,6 +267,32 @@ test('the roster holds generation VIII with the galarian and hisuian forms', () 
   assert.deepEqual(withForm(meowth, '0002').types, ['steel']);
   assert.deepEqual(withForm(findSpecies(roster, 'Darmanitan')!, '0002').types, ['ice'], 'Galarian Darmanitan');
   assert.deepEqual(withForm(findSpecies(roster, 'Growlithe')!, '0001').types, ['fire', 'rock'], 'Hisuian Growlithe');
+});
+
+test('the roster holds generation IX with the paldean forms and leaves out the species with no sprite', () => {
+  const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
+  assert.equal(roster.filter((s) => s.gen === 9).length, 120);
+  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 1025 }, (_, i) => i + 1));
+  assert.ok([1001, 1002, 1003, 1004, 1007, 1008, 1014, 1015, 1016, 1017, 1024].every((id) => roster[id - 1].legendary), 'Treasures of Ruin, Koraidon, Miraidon, Loyal Three, Ogerpon, Terapagos');
+  assert.ok(roster[1024].mythical, 'Pecharunt');
+  assert.equal(findSpecies(roster, 'Poussacha')?.id, 906);
+  assert.deepEqual(roster[982].chain, roster[624].chain, 'Kingambit joins the Pawniard family');
+  const gen9 = ofGenerations(roster, [9]);
+  const missing = new Set(gen9.filter((s) => !s.sprite).map((s) => s.id));
+  assert.ok(missing.has(917) && missing.has(1008), 'Tarountula and Miraidon have no sprite yet');
+  for (let seed = 0; seed < 2000; seed++) assert.ok(!missing.has(pickSpecies(gen9, seed)!.id), 'species with no sprite are never picked');
+  assert.deepEqual(withForm(findSpecies(roster, 'Wooper')!, '0002').types, ['poison', 'ground'], 'Paldean Wooper');
+  const tauros = findSpecies(roster, 'Tauros')!;
+  assert.deepEqual(tauros.forms?.map((f) => [f.key, f.name, f.types]), [
+    ['0001', 'Paldea', ['fighting']],
+    ['0002', 'Paldea Blaze', ['fighting', 'fire']],
+    ['0003', 'Paldea Aqua', ['fighting', 'water']],
+  ]);
+});
+
+test('paradox pokemon are as rare as legendary pokemon', () => {
+  const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
+  for (const id of [984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 1005, 1006, 1009, 1010, 1020, 1021, 1022, 1023]) assert.ok(roster.find((s) => s.id === id)?.legendary, String(id));
 });
 
 test('ultra beasts are as rare as legendary pokemon', () => {

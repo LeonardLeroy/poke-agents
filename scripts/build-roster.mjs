@@ -12,8 +12,9 @@ const POKEAPI = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v
 const COLLAB = 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/';
 const LANG = { fr: '5', en: '9' };
 const ULTRA_BEASTS = new Set([793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]);
-/** Sprite Collab form names kept as selectable forms: regional forms only (no cosmetic forms, megas or gigantamax). */
-const REGIONS = ['Alola', 'Galar', 'Hisui'];
+const PARADOX = new Set([984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 1005, 1006, 1009, 1010, 1020, 1021, 1022, 1023]);
+/** Sprite Collab form names kept as selectable forms: regional forms only (no cosmetic forms, megas or gigantamax). Tauros' breeds are `Paldea` (Combat), `Paldea_Blaze` and `Paldea_Aqua`. */
+const REGIONS = ['Alola', 'Galar', 'Hisui', 'Paldea', 'Paldea_Blaze', 'Paldea_Aqua'];
 
 const gens = process.argv.slice(2).map(Number);
 if (!gens.length || gens.some((g) => !Number.isInteger(g) || g < 1 || g > 9)) {
@@ -96,12 +97,13 @@ const formsOf = (s, node) =>
       const shiny = f.subgroups?.['0001'];
       const credit = credits(f.sprite_credit);
       const shinyCredit = credits(shiny?.sprite_credit);
-      const form = `${s.identifier}-${f.name.toLowerCase()}`;
-      // Galarian Darmanitan is `darmanitan-galar-standard` in PokeAPI
-      const own = (typesOf.get(pokemonId.get(form) ?? pokemonId.get(`${form}-standard`)) ?? []).filter(Boolean);
+      const form = `${s.identifier}-${f.name.toLowerCase().replace('_', '-')}`;
+      // Galarian Darmanitan is `darmanitan-galar-standard`, Paldean Tauros `tauros-paldea-combat-breed` and `tauros-paldea-blaze-breed` in PokeAPI
+      const id = [form, `${form}-standard`, `${form}-combat-breed`, `${form}-breed`].map((p) => pokemonId.get(p)).find(Boolean);
+      const own = (typesOf.get(id) ?? []).filter(Boolean);
       return {
         key,
-        name: f.name,
+        name: f.name.replace('_', ' '),
         types: own.length ? own : (typesOf.get(s.id) ?? []).filter(Boolean),
         shiny: (shiny?.sprite_complete ?? 0) > 0,
         credit,
@@ -126,8 +128,8 @@ const entries = species
       gen: Number(s.generation_id),
       chain: Number(s.evolution_chain_id),
       stage: stageOf(s),
-      // PokeAPI does not flag Ultra Beasts as legendary; they are as rare in the games
-      ...((s.is_legendary === '1' || ULTRA_BEASTS.has(Number(s.id))) && { legendary: true }),
+      // PokeAPI does not flag Ultra Beasts and Paradox Pokémon as legendary; they are as rare in the games
+      ...((s.is_legendary === '1' || ULTRA_BEASTS.has(Number(s.id)) || PARADOX.has(Number(s.id))) && { legendary: true }),
       ...(s.is_mythical === '1' && { mythical: true }),
       ...(s.is_baby === '1' && { baby: true }),
       sprite: (node?.sprite_complete ?? 0) > 0,
