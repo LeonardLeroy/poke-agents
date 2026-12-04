@@ -204,6 +204,8 @@ export type ViewMessage =
   | ({ type: 'seen' } & Sighting)
   /** Saves the layout of the biome shown; none goes back to its default one. */
   | { type: 'layout'; layout?: Layout }
+  /** Shows another scene, with its own saved layout. */
+  | { type: 'biome'; biome: Biome }
   /** Asks where to write the layout as JSON. */
   | { type: 'exportLayout'; layout: Layout }
   /** Asks for a JSON file, then saves the layout in it when it is usable. */

@@ -429,7 +429,8 @@ canvas.dragging {
 
 .picker-filters input,
 .picker-filters select,
-.picker-side select {
+.picker-side select,
+.editor-scene select {
   font: inherit;
   color: var(--text);
   background: var(--ink);
@@ -636,6 +637,13 @@ canvas.dragging {
 .palette canvas {
   object-fit: contain;
   cursor: inherit;
+}
+
+.editor-scene {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
 }
 
 .editor-status.warn {

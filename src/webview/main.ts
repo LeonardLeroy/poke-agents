@@ -94,6 +94,7 @@ lab.onEdit = () => editor.toggle();
 editor.onSave = (layout) => host.post({ type: 'layout', layout });
 editor.onExport = (layout) => host.post({ type: 'exportLayout', layout });
 editor.onImport = () => host.post({ type: 'importLayout' });
+editor.onBiome = (biome) => host.post({ type: 'biome', biome });
 stage.append(editor.el);
 app.append(stage, panel.el, picker.el, dexView.el, settings.el, timeline.el, stats.el);
 const hour = new URLSearchParams(location.search).get('hour');

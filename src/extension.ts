@@ -23,6 +23,8 @@ const MAX_OVERRIDES = 500;
 const DEX = 'dex';
 /** Agent and species pairs already counted in the Pokédex. */
 const DEX_COUNTED = 'dexCounted';
+/** The scene shown, picked in the layout editor. */
+const BIOME = 'biome';
 /** Layout files bigger than this are not read. */
 const MAX_LAYOUT_BYTES = 256 * 1024;
 const roster = pokedex.species as Species[];
@@ -131,8 +133,8 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     if (nickname !== undefined) await saveOverride(id, { ...overrides()[id], nickname });
   };
 
-  /** The biome picked in the settings; each one keeps its own layout. */
-  const biome = (): Biome => cleanBiome(vscode.workspace.getConfiguration('pokeAgents').get('biome'));
+  /** The scene picked in the layout editor; each one keeps its own layout. */
+  const biome = (): Biome => cleanBiome(context.globalState.get(BIOME));
   /** The saved layout of the biome, sanitized again as it may come from an older version; none is the default one. */
   const postLayout = () => view.post({ type: 'layout', layout: cleanLayout(context.globalState.get(layoutKey(biome()))), biome: biome() });
   /** A layout where every activity keeps a workstation in reach, or undefined. */
@@ -298,6 +300,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
         void vscode.window.showWarningMessage(tr('Poke Agents: cannot open {0}.', path.basename(file)));
       });
     } else if (m.type === 'layout') void saveLayout(m.layout);
+    else if (m.type === 'biome') void context.globalState.update(BIOME, cleanBiome(m.biome)).then(postLayout);
     else if (m.type === 'exportLayout') void exportLayout(m.layout);
     else if (m.type === 'importLayout') void importLayout();
     else if (m.type === 'launch') void launch(m.species, m.shiny, m.form);
@@ -443,7 +446,6 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
       watcher.refresh();
       postConfig();
       postSettings();
-      if (e.affectsConfiguration('pokeAgents.biome')) postLayout();
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(() => watcher.refresh()),
     { dispose: () => watcher.dispose() },

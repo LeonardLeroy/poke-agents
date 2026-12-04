@@ -2,7 +2,7 @@
  * The layout editor: a palette over the lab, and the pointer and keys on its floor while it is open. Changes go to a
  * draft the lab shows live; Done saves it once every activity keeps a workstation in reach of the door.
  */
-import { type Biome, defaultLayout } from '../core/biome.ts';
+import { type Biome, BIOMES, defaultLayout } from '../core/biome.ts';
 import {
   boxOf,
   clampItem,
@@ -48,6 +48,8 @@ export class Editor {
   onSave?: (layout?: Layout) => void;
   onExport?: (layout: Layout) => void;
   onImport?: () => void;
+  /** Another scene picked; the host answers with its saved layout. */
+  onBiome?: (biome: Biome) => void;
   private readonly lab: Lab;
   /** Each biome has its own layout: the saved one is the biome's. */
   private biome: Biome = 'lab';
@@ -66,6 +68,7 @@ export class Editor {
   private painting = false;
   private note?: { text: string; until: number };
   private readonly status = el('p', 'editor-status');
+  private readonly scene = Object.assign(el('select'), { id: 'editor-scene' });
   private readonly tools = new Map<string, HTMLButtonElement>();
   private readonly flip = button(tr('Flip'), tr('Turn the selected piece around (F)'), () => this.turn());
   private readonly remove = button(tr('Remove'), tr('Remove the selected piece (Delete)'), () => this.drop());
@@ -92,6 +95,10 @@ export class Editor {
     }
     const head = el('div', 'picker-head');
     head.append(el('h2', undefined, tr('Lab layout')));
+    for (const b of BIOMES) this.scene.append(Object.assign(el('option', undefined, tr(b)), { value: b }));
+    this.scene.addEventListener('change', () => this.onBiome?.(this.scene.value as Biome));
+    const scene = el('div', 'editor-scene');
+    scene.append(Object.assign(el('label', undefined, tr('Scene')), { htmlFor: this.scene.id }), this.scene, el('span', 'dim', tr('Each scene keeps its own layout.')));
     const help = tr('Drag a piece to move it, or click it, then F turns it around and Delete removes it. Pick a piece or a floor below, then click or drag on the lab. Escape drops what you picked.');
     const selection = el('div', 'actions');
     selection.append(this.flip, this.remove);
@@ -103,12 +110,13 @@ export class Editor {
       button(tr('Cancel'), tr('Drop the changes'), () => this.close()),
       this.done,
     );
-    this.el.append(head, el('p', 'dim', help), el('h3', undefined, tr('Furniture')), pieces, el('h3', undefined, tr('Floor')), floors, selection, this.status, foot);
+    this.el.append(head, scene, el('p', 'dim', help), el('h3', undefined, tr('Furniture')), pieces, el('h3', undefined, tr('Floor')), floors, selection, this.status, foot);
     addEventListener('keydown', (e) => this.key(e));
   }
 
   /** The biome and its saved layout from the host; an import, a reset or another biome while editing replaces the draft. */
   load(layout: Layout | undefined, biome: Biome): void {
+    this.scene.value = biome;
     const next = layout ?? defaultLayout(biome);
     if (biome === this.biome && JSON.stringify(next) === JSON.stringify(this.saved)) return;
     if (biome !== this.biome) {
