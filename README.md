@@ -20,10 +20,9 @@ does what, and who waits for you, at a glance.
 
 ## Install
 
-1. Install **Poke Agents** from the Extensions view (search `poke agents`), or from a
-   [release](https://github.com/LeonardLeroy/poke-agents/releases) `.vsix`:
+1. Install **Poke Agents** from the Extensions view (search `poke agents`), or:
    ```sh
-   code --install-extension poke-agents-0.5.0.vsix
+   code --install-extension leonardleroy.poke-agents
    ```
 2. Open the **Poke Agents** panel (`Poke Agents: Show Lab` in the command palette).
 3. Start an agent in this workspace. It walks in.

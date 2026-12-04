@@ -7,7 +7,7 @@ Back to the [README](../README.md). Needs VS Code 1.100 or later, or an editor b
 Pick one.
 
 **From the Extensions view** (VS Code): `Ctrl+Shift+X` (`Cmd+Shift+X` on macOS), search
-`poke agents`, click **Install**.
+`poke agents`, click **Install**. Or in a terminal: `code --install-extension leonardleroy.poke-agents`.
 
 **Cursor, VSCodium, Windsurf**: they use Open VSX, where the extension is not published yet. Install the `.vsix` as below.
 
@@ -18,9 +18,9 @@ terminal:
 
 | Editor | Command |
 | --- | --- |
-| VS Code | `code --install-extension poke-agents-0.5.0.vsix` |
-| Cursor | `cursor --install-extension poke-agents-0.5.0.vsix` |
-| VSCodium | `codium --install-extension poke-agents-0.5.0.vsix` |
+| VS Code | `code --install-extension poke-agents-<version>.vsix` |
+| Cursor | `cursor --install-extension poke-agents-<version>.vsix` |
+| VSCodium | `codium --install-extension poke-agents-<version>.vsix` |
 
 On macOS, if `code` is not found, run **Shell Command: Install 'code' command in PATH** from the
 command palette once. On Windows and Linux the installer adds it.

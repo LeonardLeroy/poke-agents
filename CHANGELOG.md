@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- A notification when an agent waits for you, with buttons to show it in the lab or open its terminal (setting `notifyWaiting`).
+- The lab stops animating while its view is hidden.
+
 ## 0.5.0 · Generation IV
 
 - 493 species.
