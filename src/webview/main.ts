@@ -109,6 +109,7 @@ host.listen((m) => {
     dexView.update(dex);
   } else if (m.type === 'layout') editor.load(m.layout);
   else if (m.type === 'settings') settings.update(m.values);
+  else if (m.type === 'select') select(m.id);
 });
 panel.update([]);
 host.post({ type: 'ready' });

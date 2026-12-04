@@ -54,6 +54,7 @@ without letting the lab change it. Edit it in the settings editor.
 | `pokeAgents.scope` | `workspace` | Sessions of the open workspace, or every session on this machine |
 | `pokeAgents.sessionRoots` | `[]` | Extra transcript folders, laid out as `<root>/<project>/<session>.jsonl` |
 | `pokeAgents.activeMinutes` | `20` | Hide sessions idle for longer |
+| `pokeAgents.notifyWaiting` | `true` | A notification with the agent and its question when it waits for you, unless the lab is in view; `Show` selects it in the lab, `Terminal` brings back the terminal of agents started with `+`. Guessed waits (no hooks) are notified after about 20 s |
 | `pokeAgents.launchCommand` | `""` | Command the `+` button runs in a new terminal to start an agent; user settings only |
 | `pokeAgents.spawnEffect` | `split` | `split`, `ball` or `none` |
 | `pokeAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |

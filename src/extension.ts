@@ -8,6 +8,7 @@ import { hasHooksIn, hookPaths, installHooks, settingsFiles, uninstallHooks } fr
 import { discoverRoots, SessionWatcher, type WatchOptions } from './host/watcher.ts';
 import { HOOK_EVENTS } from './core/hooks.ts';
 import { cleanLayout, survey } from './core/layout.ts';
+import { WaitNotifier } from './core/notify.ts';
 import { cleanSetting, SETTINGS } from './core/settings.ts';
 import { type Dex, recordSeen, type Sighting } from './core/pokedex.ts';
 import type { Species, SpeciesMode } from './core/species.ts';
@@ -196,6 +197,31 @@ export function activate(context: vscode.ExtensionContext): void {
     if (sessionId) launches.terminalOf(sessionId)?.show();
   };
 
+  /** Agent to select once a lab opened from a notification has loaded. */
+  let selectOnReady: string | undefined;
+  const showAgent = async (id: string) => {
+    const loaded = view.webview !== undefined;
+    if (!loaded) selectOnReady = id;
+    await vscode.commands.executeCommand(`${LabViewProvider.id}.focus`);
+    if (loaded) view.post({ type: 'select', id });
+  };
+  const notifier = new WaitNotifier();
+  /** Tells the user about agents that started waiting, unless the lab is already in front of them; the view plays its own chime. */
+  const notifyWaiting = (now: number) => {
+    const due = notifier.due(agents, now);
+    if (!due.length || !vscode.workspace.getConfiguration('pokeAgents').get<boolean>('notifyWaiting', true)) return;
+    if (vscode.window.state.focused && view.visible) return;
+    for (const agent of due) {
+      const name = overrides()[agent.id]?.nickname ?? agent.title;
+      const text = agent.question ? `${name} waits for you: ${agent.question}` : agent.maybeWaiting ? `${name} may be waiting for your approval.` : `${name} waits for you.`;
+      const actions = launches.terminalOf(agent.sessionId) ? ['Show', 'Terminal'] : ['Show'];
+      void vscode.window.showInformationMessage(`Poke Agents: ${text}`, ...actions).then((pick) => {
+        if (pick === 'Show') void showAgent(agent.id);
+        else if (pick === 'Terminal') focusTerminal(agent.id);
+      });
+    }
+  };
+
   let agents: AgentView[] = [];
   let sent = '';
   const publish = (force = false) => {
@@ -222,6 +248,8 @@ export function activate(context: vscode.ExtensionContext): void {
       publish(true);
       postDex();
       postLayout();
+      if (selectOnReady) view.post({ type: 'select', id: selectOnReady });
+      selectOnReady = undefined;
     } else if (m.type === 'sprite' && typeof m.key === 'string') void sendSprite(m.key);
     else if (m.type === 'seen') void see(m);
     else if (m.type === 'override' && typeof m.id === 'string') void saveOverride(m.id, m.override);
@@ -301,6 +329,7 @@ export function activate(context: vscode.ExtensionContext): void {
       if (launch.species) void saveOverride(sessionId, { ...overrides()[sessionId], species: launch.species, shiny: launch.shiny });
     }
     publish();
+    notifyWaiting(Date.now());
   });
   watcher.start();
 

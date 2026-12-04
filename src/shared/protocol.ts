@@ -66,6 +66,8 @@ export interface AgentView {
   detail?: string;
   /** A permission-prone tool has been pending long enough to suspect a prompt. */
   maybeWaiting: boolean;
+  /** What the agent asks, while a hook says it waits for the user. */
+  question?: string;
   lastErrorAt?: number;
   turnEndedAt?: number;
   todos: Todo[];
@@ -168,7 +170,9 @@ export type HostMessage =
   /** The saved lab layout; none is the default one. */
   | { type: 'layout'; layout?: Layout }
   /** Current values of the settings the ⚙ panel shows, by key under `pokeAgents.`. */
-  | { type: 'settings'; values: Record<string, unknown> };
+  | { type: 'settings'; values: Record<string, unknown> }
+  /** Selects an agent, as clicking it would; sent from the waiting notification. */
+  | { type: 'select'; id: string };
 
 export type ViewMessage =
   | { type: 'ready' }
