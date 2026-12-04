@@ -1,6 +1,7 @@
 {
   "view.lab.name": "Labo",
   "command.show.title": "Afficher le labo",
+  "command.prefetchSprites.title": "Télécharger les sprites pour un usage hors ligne",
   "command.clearSpriteCache.title": "Vider le cache des sprites",
   "command.resetCustomizations.title": "Réinitialiser les personnalisations",
   "command.resetPokedex.title": "Réinitialiser le Pokédex",

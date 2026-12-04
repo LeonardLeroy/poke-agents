@@ -52,6 +52,11 @@
         "category": "Poke Agents"
       },
       {
+        "command": "pokeAgents.prefetchSprites",
+        "title": "%command.prefetchSprites.title%",
+        "category": "Poke Agents"
+      },
+      {
         "command": "pokeAgents.clearSpriteCache",
         "title": "%command.clearSpriteCache.title%",
         "category": "Poke Agents"

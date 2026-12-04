@@ -1,6 +1,7 @@
 {
   "view.lab.name": "Lab",
   "command.show.title": "Show Lab",
+  "command.prefetchSprites.title": "Download Sprites for Offline Use",
   "command.clearSpriteCache.title": "Clear Sprite Cache",
   "command.resetCustomizations.title": "Reset Customizations",
   "command.resetPokedex.title": "Reset Pokédex",
