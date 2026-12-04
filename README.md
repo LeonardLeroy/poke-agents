@@ -56,7 +56,8 @@ the **workbench** for other tools, the **help desk** when an agent waits for you
 | <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/editor.png" alt="The layout editor"> | **Rearrange the lab.** Move, turn, add or remove furniture, paint the floor, share layouts as JSON. |
 | <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/settings.png" alt="The settings panel"> | **Every setting one click away.** The ⚙ panel changes spawn effects, generations, types, lighting, weather, sounds and more, live. |
 
-Also: a **+** button to launch a new agent in a terminal, activity bubbles and held items,
+Also: a **timeline** of tool calls and **session statistics** you can export, a **+** button to
+launch a new agent in a terminal, activity bubbles and held items,
 chiptune sounds (off by default) and opt-in CLI hooks for exact "waiting for you" alerts.
 Everything is in the [usage guide](docs/USAGE.md).
 
