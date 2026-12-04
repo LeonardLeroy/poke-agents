@@ -1,24 +1,12 @@
+import { ACTIVITY_LABEL } from '../core/activity.ts';
+import { tr, trn } from '../core/i18n.ts';
 import { xpFor } from '../core/progress.ts';
 import type { Species } from '../core/species.ts';
 import { tree } from '../core/timeline.ts';
 import type { Activity, AgentView } from '../shared/protocol.ts';
 import { drawFrame, type SpriteSet } from './sprites.ts';
 
-export const ACTIVITY_LABEL: Record<Activity, string> = {
-  idle: 'Idle',
-  sleeping: 'Sleeping',
-  thinking: 'Thinking',
-  reading: 'Reading',
-  writing: 'Writing',
-  running: 'Running',
-  searching: 'Searching',
-  browsing: 'Browsing',
-  planning: 'Planning',
-  delegating: 'Delegating',
-  waiting: 'Waiting for you',
-  tooling: 'Using a tool',
-  done: 'Done',
-};
+export const activityLabel = (a: Activity): string => tr(ACTIVITY_LABEL[a]);
 
 export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
@@ -29,7 +17,7 @@ export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, 
 
 export function typeChips(species: Species): HTMLElement {
   const box = el('span', 'types');
-  for (const t of species.types) box.append(el('span', `type t-${t}`, t));
+  for (const t of species.types) box.append(el('span', `type t-${t}`, tr(t)));
   return box;
 }
 
@@ -185,11 +173,11 @@ export class TeamPanel {
     const items = tree(this.agents);
     const stop = [this.cursor, this.selected].find((id) => items.some((i) => i.agent.id === id)) ?? items[0]?.agent.id;
     const rows = items.map(({ agent, level }) => this.row(agent, level, agent.id === stop));
-    if (!rows.length) rows.push(el('div', 'empty', 'No active agent session. Start an agent in this workspace and it will show up here.'));
+    if (!rows.length) rows.push(el('div', 'empty', tr('No active agent session. Start an agent in this workspace and it will show up here.')));
     const scroll = this.el.scrollTop;
     const focus = this.focusKey();
     const head = el('div', 'team-head');
-    head.append(el('h2', undefined, 'Team'), button('+', 'launch', 'Start a new agent in a terminal'));
+    head.append(el('h2', undefined, tr('Team')), button('+', 'launch', tr('Start a new agent in a terminal')));
     this.el.replaceChildren(head, ...rows, ...this.details());
     this.el.scrollTop = scroll;
     if (focus) this.el.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
@@ -212,9 +200,9 @@ export class TeamPanel {
     row.setAttribute('aria-pressed', String(agent.id === this.selected));
     row.style.paddingLeft = `${8 + level * 14}px`;
     const top = el('div', 'row-top');
-    top.append(el('span', 'name', mon?.nickname ?? agent.title), el('span', 'badge', agent.maybeWaiting ? 'Waiting?' : ACTIVITY_LABEL[agent.activity]));
+    top.append(el('span', 'name', mon?.nickname ?? agent.title), el('span', 'badge', agent.maybeWaiting ? tr('Waiting?') : activityLabel(agent.activity)));
     row.append(top);
-    const lv = mon?.level === undefined ? '' : ` Lv${mon.level}`;
+    const lv = mon?.level === undefined ? '' : ` ${tr('Lv{level}', { level: mon.level })}`;
     const line = [mon && `${this.hooks.speciesName(mon.species)}${mon.shiny ? ' ★' : ''}${lv}`, agent.detail && `${agent.tool}: ${agent.detail}`].filter(Boolean).join(' · ');
     if (line) row.append(el('div', 'detail', line));
     return row;
@@ -240,29 +228,29 @@ export class TeamPanel {
       const fill = el('div');
       fill.style.width = `${mon.level >= 100 ? 100 : Math.min(100, Math.round(((agent.xp - from) / (next - from)) * 100))}%`;
       bar.append(fill);
-      bar.title = mon.level >= 100 ? 'Top level' : `Level ${mon.level + 1} at ${next} XP`;
-      who.append(el('div', 'sub', `Lv ${mon.level} · ${agent.xp} XP`), bar);
+      bar.title = mon.level >= 100 ? tr('Top level') : tr('Level {level} at {xp} XP', { level: mon.level + 1, xp: next });
+      who.append(el('div', 'sub', tr('Lv {level} · {xp} XP', { level: mon.level, xp: agent.xp })), bar);
     }
-    const kind = agent.kind === 'orchestrator' ? 'Orchestrator' : (agent.agentType ?? 'Sub-agent');
-    who.append(el('div', 'sub', [kind, agent.model, agent.branch && `branch ${agent.branch}`].filter(Boolean).join(' · ')));
+    const kind = agent.kind === 'orchestrator' ? tr('Orchestrator') : (agent.agentType ?? tr('Sub-agent'));
+    who.append(el('div', 'sub', [kind, agent.model, agent.branch && tr('branch {name}', { name: agent.branch })].filter(Boolean).join(' · ')));
     const head = el('div', 'card-head');
-    head.append(this.portrait, who, button('×', 'close', 'Close the details'));
+    head.append(this.portrait, who, button('×', 'close', tr('Close the details')));
     card.append(head);
 
     if (mon) {
       const actions = el('div', 'actions');
       actions.append(
-        button('Change Pokémon…', 'pick', 'Pick any species for this agent'),
-        button(mon.shiny ? '★ Shiny' : '☆ Shiny', 'shiny', mon.species.shiny ? 'Toggle the shiny colors' : 'This species has no shiny sprite yet', !mon.species.shiny),
-        button('Nickname…', 'rename'),
-        button('Reset', 'reset', 'Back to the automatic Pokémon'),
+        button(tr('Change Pokémon…'), 'pick', tr('Pick any species for this agent')),
+        button(`${mon.shiny ? '★' : '☆'} ${tr('Shiny')}`, 'shiny', mon.species.shiny ? tr('Toggle the shiny colors') : tr('This species has no shiny sprite yet'), !mon.species.shiny),
+        button(tr('Nickname…'), 'rename'),
+        button(tr('Reset'), 'reset', tr('Back to the automatic Pokémon')),
       );
       card.append(actions);
     }
 
-    const status = agent.maybeWaiting ? 'Waiting for approval?' : ACTIVITY_LABEL[agent.activity];
-    card.append(section('Now', el('div', 'now', agent.detail ? `${status} · ${agent.tool}: ${agent.detail}` : status)));
-    if (agent.task) card.append(section('Task', el('p', 'task', clip(agent.task, 400))));
+    const status = agent.maybeWaiting ? tr('Waiting for approval?') : activityLabel(agent.activity);
+    card.append(section(tr('Now'), el('div', 'now', agent.detail ? `${status} · ${agent.tool}: ${agent.detail}` : status)));
+    if (agent.task) card.append(section(tr('Task'), el('p', 'task', clip(agent.task, 400))));
 
     if (agent.todos.length) {
       const list = el('ul', 'todos');
@@ -271,18 +259,18 @@ export class TeamPanel {
         list.append(item);
       }
       const done = agent.todos.filter((t) => t.status === 'completed').length;
-      card.append(section(`Todos ${done}/${agent.todos.length}`, list));
+      card.append(section(tr('Todos {done}/{total}', { done, total: agent.todos.length }), list));
     }
 
     if (agent.tasks.length) {
       const list = el('ul', 'history');
       for (const task of agent.tasks) {
-        const state = task.endedAt === undefined ? 'running' : task.failed ? 'failed' : 'ended';
+        const state = task.endedAt === undefined ? tr('running') : task.failed ? tr('failed') : tr('ended');
         const item = el('li', task.failed ? 'error' : undefined);
         item.append(el('span', undefined, clip(task.label, 34)), el('span', 'dim', state));
         list.append(item);
       }
-      card.append(section('Basement', list));
+      card.append(section(tr('Basement'), list));
     }
 
     if (agent.files.length) {
@@ -291,13 +279,13 @@ export class TeamPanel {
         const name = file.path.split(/[\\/]/).pop() ?? file.path;
         const item = el('li', 'file');
         item.dataset.path = file.path;
-        item.title = `Open ${file.path}`;
+        item.title = tr('Open {path}', { path: file.path });
         item.tabIndex = 0;
         item.setAttribute('role', 'button');
         item.append(el('span', file.write ? 'mark write' : 'mark', file.write ? '✎' : '◦'), el('span', undefined, name), el('span', 'dim', ` ${clip(file.path.slice(0, -name.length), 40)}`));
         list.append(item);
       }
-      card.append(section('Files', list));
+      card.append(section(tr('Files'), list));
     }
 
     if (agent.history.length) {
@@ -307,18 +295,18 @@ export class TeamPanel {
         item.append(el('span', undefined, clip(`${action.tool} ${action.detail}`.trim(), 34)), el('span', 'dim', action.ms === undefined ? '…' : `${(action.ms / 1000).toFixed(1)} s`));
         list.append(item);
       }
-      card.append(section('Recent', list));
+      card.append(section(tr('Recent'), list));
     }
 
     const now = this.now + Date.now() - this.at;
     const stats = el('dl', 'stats');
     const stat = (k: string, v: string) => stats.append(el('dt', undefined, k), el('dd', undefined, v));
-    stat('Tokens', `${count(agent.tokens.output)} out · ${count(agent.tokens.context)} context`);
-    stat('Tools', `${agent.toolCount} calls · ${agent.errorCount} errors`);
-    stat('Started', `${ago(now - agent.startedAt)} ago`);
-    stat('Last event', `${ago(now - agent.lastEventAt)} ago`);
-    if (agent.cwd) stat('Folder', agent.cwd);
-    card.append(section('Stats', stats));
+    stat(tr('Tokens'), tr('{out} out · {context} context', { out: count(agent.tokens.output), context: count(agent.tokens.context) }));
+    stat(tr('Tools'), `${trn(agent.toolCount, '{n} call', '{n} calls')} · ${trn(agent.errorCount, '{n} error', '{n} errors')}`);
+    stat(tr('Started'), tr('{time} ago', { time: ago(now - agent.startedAt) }));
+    stat(tr('Last event'), tr('{time} ago', { time: ago(now - agent.lastEventAt) }));
+    if (agent.cwd) stat(tr('Folder'), agent.cwd);
+    card.append(section(tr('Stats'), stats));
     return [card];
   }
 

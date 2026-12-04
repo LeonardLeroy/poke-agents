@@ -25,6 +25,7 @@ const LAYOUT = 'layout';
 /** Layout files bigger than this are not read. */
 const MAX_LAYOUT_BYTES = 256 * 1024;
 const roster = pokedex.species as Species[];
+const tr = vscode.l10n.t;
 
 /** The launch command from the user settings only: it runs in a shell, so a workspace must not set it. */
 const launchCommand = (): string => {
@@ -114,10 +115,10 @@ export function activate(context: vscode.ExtensionContext): void {
   const rename = async (id: string, title: string) => {
     const current = overrides()[id];
     const nickname = await vscode.window.showInputBox({
-      title: 'Pokémon nickname',
-      prompt: `Nickname for "${title}". Leave empty to remove it.`,
+      title: tr('Pokémon nickname'),
+      prompt: tr('Nickname for "{0}". Leave empty to remove it.', title),
       value: current?.nickname ?? '',
-      validateInput: (v) => (v.trim().length > NICKNAME_MAX ? `Up to ${NICKNAME_MAX} characters.` : undefined),
+      validateInput: (v) => (v.trim().length > NICKNAME_MAX ? tr('Up to {0} characters.', NICKNAME_MAX) : undefined),
     });
     // read again: the species or shiny state may have changed while the box was open
     if (nickname !== undefined) await saveOverride(id, { ...overrides()[id], nickname });
@@ -140,16 +141,16 @@ export function activate(context: vscode.ExtensionContext): void {
     const clean = cleanLayout(value);
     const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
     const target =
-      clean && (await vscode.window.showSaveDialog({ defaultUri: folder && vscode.Uri.joinPath(folder, 'lab-layout.json'), filters: { 'Lab layout': ['json'] }, saveLabel: 'Export' }));
+      clean && (await vscode.window.showSaveDialog({ defaultUri: folder && vscode.Uri.joinPath(folder, 'lab-layout.json'), filters: { [tr('Lab layout')]: ['json'] }, saveLabel: tr('Export') }));
     if (!target) return;
     try {
       await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(`${JSON.stringify(clean, null, 2)}\n`));
     } catch {
-      void vscode.window.showWarningMessage(`Poke Agents: cannot write ${path.basename(target.fsPath)}.`);
+      void vscode.window.showWarningMessage(tr('Poke Agents: cannot write {0}.', path.basename(target.fsPath)));
     }
   };
   const importLayout = async () => {
-    const [file] = (await vscode.window.showOpenDialog({ canSelectMany: false, filters: { 'Lab layout': ['json'] }, openLabel: 'Import' })) ?? [];
+    const [file] = (await vscode.window.showOpenDialog({ canSelectMany: false, filters: { [tr('Lab layout')]: ['json'] }, openLabel: tr('Import') })) ?? [];
     if (!file) return;
     const name = path.basename(file.fsPath);
     let raw: unknown;
@@ -161,12 +162,12 @@ export function activate(context: vscode.ExtensionContext): void {
     const clean = cleanLayout(raw);
     const missing = clean ? survey(clean).missing : [];
     if (!clean || missing.length) {
-      const why = clean ? `leaves no workstation in reach for ${missing.join(', ')}` : 'is not a lab layout';
-      void vscode.window.showWarningMessage(`Poke Agents: ${name} ${why}.`);
+      const why = clean ? tr('Poke Agents: {0} leaves no workstation in reach for {1}.', name, missing.join(', ')) : tr('Poke Agents: {0} is not a lab layout.', name);
+      void vscode.window.showWarningMessage(why);
       return;
     }
     const items = (raw as { items: unknown[] }).items.length;
-    if (items > clean.items.length) void vscode.window.showInformationMessage(`Poke Agents: ${items - clean.items.length} of the ${items} pieces in ${name} did not fit and were left out.`);
+    if (items > clean.items.length) void vscode.window.showInformationMessage(tr('Poke Agents: {0} of the {1} pieces in {2} did not fit and were left out.', items - clean.items.length, items, name));
     await context.globalState.update(LAYOUT, clean);
     postLayout();
   };
@@ -174,12 +175,12 @@ export function activate(context: vscode.ExtensionContext): void {
   /** Writes the statistics of every session, finished sub-agents included, where the user picks. */
   const exportStats = async () => {
     const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
-    const target = await vscode.window.showSaveDialog({ defaultUri: folder && vscode.Uri.joinPath(folder, 'agent-stats.json'), filters: { 'Session statistics': ['json'] }, saveLabel: 'Export' });
+    const target = await vscode.window.showSaveDialog({ defaultUri: folder && vscode.Uri.joinPath(folder, 'agent-stats.json'), filters: { [tr('Session statistics')]: ['json'] }, saveLabel: tr('Export') });
     if (!target) return;
     try {
       await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(statsJson(sessionStats(watcher.store.all()), Date.now())));
     } catch {
-      void vscode.window.showWarningMessage(`Poke Agents: cannot write ${path.basename(target.fsPath)}.`);
+      void vscode.window.showWarningMessage(tr('Poke Agents: cannot write {0}.', path.basename(target.fsPath)));
     }
   };
 
@@ -190,8 +191,8 @@ export function activate(context: vscode.ExtensionContext): void {
     let command = launchCommand();
     if (!command) {
       const typed = await vscode.window.showInputBox({
-        title: 'Agent command',
-        prompt: 'Command that starts an agent in a terminal. Saved in your user settings as Poke Agents: Launch Command.',
+        title: tr('Agent command'),
+        prompt: tr('Command that starts an agent in a terminal. Saved in your user settings as Poke Agents: Launch Command.'),
         ignoreFocusOut: true,
       });
       command = typed?.trim() ?? '';
@@ -199,7 +200,7 @@ export function activate(context: vscode.ExtensionContext): void {
       await vscode.workspace.getConfiguration('pokeAgents').update('launchCommand', command, vscode.ConfigurationTarget.Global);
     }
     const cwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-    const terminal = vscode.window.createTerminal({ name: `Poke Agents: ${species?.name ?? 'new agent'}`, cwd });
+    const terminal = vscode.window.createTerminal({ name: `Poke Agents: ${species?.name ?? tr('new agent')}`, cwd });
     launches.add({ terminal, cwd, at: Date.now(), species: species?.id, shiny: shiny === true, form: species?.forms?.find((f) => f.key === form)?.key });
     terminal.show();
     terminal.sendText(command);
@@ -226,11 +227,16 @@ export function activate(context: vscode.ExtensionContext): void {
     if (vscode.window.state.focused && view.visible) return;
     for (const agent of due) {
       const name = overrides()[agent.id]?.nickname ?? agent.title;
-      const text = agent.question ? `${name} waits for you: ${agent.question}` : agent.maybeWaiting ? `${name} may be waiting for your approval.` : `${name} waits for you.`;
-      const actions = launches.terminalOf(agent.sessionId) ? ['Show', 'Terminal'] : ['Show'];
-      void vscode.window.showInformationMessage(`Poke Agents: ${text}`, ...actions).then((pick) => {
-        if (pick === 'Show') void showAgent(agent.id);
-        else if (pick === 'Terminal') focusTerminal(agent.id);
+      const text = agent.question
+        ? tr('Poke Agents: {0} waits for you: {1}', name, agent.question)
+        : agent.maybeWaiting
+          ? tr('Poke Agents: {0} may be waiting for your approval.', name)
+          : tr('Poke Agents: {0} waits for you.', name);
+      const [show, terminal] = [tr('Show'), tr('Terminal')];
+      const actions = launches.terminalOf(agent.sessionId) ? [show, terminal] : [show];
+      void vscode.window.showInformationMessage(text, ...actions).then((pick) => {
+        if (pick === show) void showAgent(agent.id);
+        else if (pick === terminal) focusTerminal(agent.id);
       });
     }
   };
@@ -275,7 +281,7 @@ export function activate(context: vscode.ExtensionContext): void {
     else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
       const file = m.path;
       vscode.window.showTextDocument(vscode.Uri.file(file), { preview: true }).then(undefined, () => {
-        void vscode.window.showWarningMessage(`Poke Agents: cannot open ${path.basename(file)}.`);
+        void vscode.window.showWarningMessage(tr('Poke Agents: cannot open {0}.', path.basename(file)));
       });
     } else if (m.type === 'layout') void saveLayout(m.layout);
     else if (m.type === 'exportLayout') void exportLayout(m.layout);
@@ -292,46 +298,49 @@ export function activate(context: vscode.ExtensionContext): void {
   const pickSettings = async (keep: (file: string) => Promise<boolean>, none: string): Promise<string | undefined> => {
     const files: string[] = [];
     for (const file of settingsFiles(await discoverRoots(watchOptions().roots))) if (await keep(file)) files.push(file);
-    if (!files.length) void vscode.window.showInformationMessage(`Poke Agents: ${none}`);
-    return files.length > 1 ? vscode.window.showQuickPick(files, { placeHolder: 'Settings file of the agent CLI' }) : files[0];
+    if (!files.length) void vscode.window.showInformationMessage(none);
+    return files.length > 1 ? vscode.window.showQuickPick(files, { placeHolder: tr('Settings file of the agent CLI') }) : files[0];
   };
   const fail = (e: unknown) => void vscode.window.showWarningMessage(`Poke Agents: ${e instanceof Error ? e.message : String(e)}`);
 
   const installCommand = async () => {
-    const file = await pickSettings(async () => true, 'no agent CLI folder with a projects folder was found.');
+    const install = tr('Install');
+    const file = await pickSettings(async () => true, tr('Poke Agents: no agent CLI folder with a projects folder was found.'));
     if (!file) return;
     const answer = await vscode.window.showWarningMessage(
-      `Add Poke Agents hooks to ${file}?`,
+      tr('Add Poke Agents hooks to {0}?', file),
       {
         modal: true,
-        detail:
-          `The agent CLI will run "node ${script}" on these events: ${HOOK_EVENTS.join(', ')}. ` +
-          `The script only appends small JSON lines (session id, event name, notification text) under ${spool}. ` +
-          'Your other settings and hooks are kept, and the file is backed up next to itself first. ' +
-          'Undo it with "Poke Agents: Remove Agent CLI Hooks".',
+        detail: tr(
+          'The agent CLI will run "node {0}" on these events: {1}. The script only appends small JSON lines (session id, event name, notification text) under {2}. Your other settings and hooks are kept, and the file is backed up next to itself first. Undo it with "Poke Agents: Remove Agent CLI Hooks".',
+          script,
+          HOOK_EVENTS.join(', '),
+          spool,
+        ),
       },
-      'Install',
+      install,
     );
-    if (answer !== 'Install') return;
+    if (answer !== install) return;
     try {
       const copy = await installHooks(file, vscode.Uri.joinPath(context.extensionUri, 'dist', 'hook.cjs').fsPath, storage);
-      void vscode.window.showInformationMessage(`Poke Agents: hooks installed${copy ? `, backup at ${copy}` : ''}. Agent sessions started from now on report their events.`);
+      void vscode.window.showInformationMessage(copy ? tr('Poke Agents: hooks installed, backup at {0}. Agent sessions started from now on report their events.', copy) : tr('Poke Agents: hooks installed. Agent sessions started from now on report their events.'));
     } catch (e) {
       fail(e);
     }
   };
   const removeCommand = async () => {
-    const file = await pickSettings(hasHooksIn, 'no Poke Agents hooks were found.');
+    const remove = tr('Remove');
+    const file = await pickSettings(hasHooksIn, tr('Poke Agents: no Poke Agents hooks were found.'));
     if (!file) return;
     const answer = await vscode.window.showWarningMessage(
-      `Remove the Poke Agents hooks from ${file}?`,
-      { modal: true, detail: 'Only the entries running the Poke Agents hook script are removed; the file is backed up next to itself first.' },
-      'Remove',
+      tr('Remove the Poke Agents hooks from {0}?', file),
+      { modal: true, detail: tr('Only the entries running the Poke Agents hook script are removed; the file is backed up next to itself first.') },
+      remove,
     );
-    if (answer !== 'Remove') return;
+    if (answer !== remove) return;
     try {
       const copy = await uninstallHooks(file);
-      void vscode.window.showInformationMessage(`Poke Agents: hooks removed${copy ? `, backup at ${copy}` : ''}.`);
+      void vscode.window.showInformationMessage(copy ? tr('Poke Agents: hooks removed, backup at {0}.', copy) : tr('Poke Agents: hooks removed.'));
     } catch (e) {
       fail(e);
     }
@@ -357,21 +366,21 @@ export function activate(context: vscode.ExtensionContext): void {
     ),
     vscode.commands.registerCommand('pokeAgents.clearSpriteCache', async () => {
       await sprites.clear();
-      void vscode.window.showInformationMessage('Pokémon sprite cache cleared. Sprites will download again when needed.');
+      void vscode.window.showInformationMessage(tr('Pokémon sprite cache cleared. Sprites will download again when needed.'));
     }),
     vscode.commands.registerCommand('pokeAgents.resetCustomizations', async () => {
       const answer = await vscode.window.showWarningMessage(
-        'Reset every Pokémon choice, shiny toggle and nickname you made for your agents?',
+        tr('Reset every Pokémon choice, shiny toggle and nickname you made for your agents?'),
         { modal: true },
-        'Reset',
+        tr('Reset'),
       );
-      if (answer !== 'Reset') return;
+      if (answer !== tr('Reset')) return;
       await context.globalState.update(OVERRIDES, undefined);
       postConfig();
     }),
     vscode.commands.registerCommand('pokeAgents.resetPokedex', async () => {
-      const answer = await vscode.window.showWarningMessage('Forget every Pokémon your agents met in the lab?', { modal: true }, 'Reset');
-      if (answer !== 'Reset') return;
+      const answer = await vscode.window.showWarningMessage(tr('Forget every Pokémon your agents met in the lab?'), { modal: true }, tr('Reset'));
+      if (answer !== tr('Reset')) return;
       await Promise.all([context.globalState.update(DEX, undefined), context.globalState.update(DEX_COUNTED, undefined)]);
       postDex();
     }),
@@ -387,8 +396,8 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('pokeAgents.installHooks', installCommand),
     vscode.commands.registerCommand('pokeAgents.removeHooks', removeCommand),
     vscode.commands.registerCommand('pokeAgents.resetLayout', async () => {
-      const answer = await vscode.window.showWarningMessage('Put the lab furniture and floors back the way they came?', { modal: true }, 'Reset');
-      if (answer !== 'Reset') return;
+      const answer = await vscode.window.showWarningMessage(tr('Put the lab furniture and floors back the way they came?'), { modal: true }, tr('Reset'));
+      if (answer !== tr('Reset')) return;
       await context.globalState.update(LAYOUT, undefined);
       postLayout();
     }),

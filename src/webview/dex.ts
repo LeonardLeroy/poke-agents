@@ -2,11 +2,11 @@
 import { type Dex, perGen } from '../core/pokedex.ts';
 import { type Species, spriteKey } from '../core/species.ts';
 import { el } from './panel.ts';
+import { tr, trn } from '../core/i18n.ts';
 import { ROMAN } from './picker.ts';
 import { drawFrame, type SpriteBank } from './sprites.ts';
 
 const CELL = 64;
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export class Pokedex {
   readonly el = el('div', 'picker');
@@ -15,7 +15,7 @@ export class Pokedex {
   private readonly name: (s: Species) => string;
   private readonly counts = el('div', 'dex-counts');
   private readonly grid = el('ul', 'dex-grid');
-  private readonly closer = Object.assign(el('button', 'btn', '×'), { title: 'Close', type: 'button' });
+  private readonly closer = Object.assign(el('button', 'btn', '×'), { title: tr('Close'), type: 'button' });
   private dex: Dex = {};
   private readonly species = new WeakMap<Element, Species>();
   /** Cells scrolled into view, drawn once their sprite is ready. */
@@ -75,7 +75,7 @@ export class Pokedex {
     const top = this.grid.scrollTop;
     this.inView.disconnect();
     this.pending.clear();
-    this.counts.replaceChildren(...perGen(this.dex, this.roster).map(({ gen, seen, total }) => el('span', 'badge', `Gen ${ROMAN[gen - 1] ?? gen} · ${seen}/${total}`)));
+    this.counts.replaceChildren(...perGen(this.dex, this.roster).map(({ gen, seen, total }) => el('span', 'badge', `${tr('Gen {n}', { n: ROMAN[gen - 1] ?? gen })} · ${seen}/${total}`)));
     this.grid.replaceChildren(...this.roster.map((s) => this.cell(s)));
     this.grid.scrollTop = top;
   }
@@ -89,7 +89,7 @@ export class Pokedex {
     item.append(canvas, el('div', 'num', `#${String(s.id).padStart(3, '0')}`), el('div', 'nm', entry ? `${this.name(s)}${entry.shiny ? ' ★' : ''}` : '???'));
     if (entry) {
       item.append(el('div', 'dim', `×${entry.sessions + entry.agents}`));
-      item.title = `${this.name(s)}: ${plural(entry.sessions, 'session')}, ${plural(entry.agents, 'sub-agent')}, first met ${new Date(entry.first).toLocaleDateString()}`;
+      item.title = `${this.name(s)}: ${trn(entry.sessions, '{n} session', '{n} sessions')}, ${trn(entry.agents, '{n} sub-agent', '{n} sub-agents')}, ${tr('first met {date}', { date: new Date(entry.first).toLocaleDateString() })}`;
     }
     if (s.sprite) {
       this.species.set(canvas, s);

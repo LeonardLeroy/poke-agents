@@ -41,44 +41,44 @@
         {
           "type": "webview",
           "id": "pokeAgents.lab",
-          "name": "Lab"
+          "name": "%view.lab.name%"
         }
       ]
     },
     "commands": [
       {
         "command": "pokeAgents.show",
-        "title": "Show Lab",
+        "title": "%command.show.title%",
         "category": "Poke Agents"
       },
       {
         "command": "pokeAgents.clearSpriteCache",
-        "title": "Clear Sprite Cache",
+        "title": "%command.clearSpriteCache.title%",
         "category": "Poke Agents"
       },
       {
         "command": "pokeAgents.resetCustomizations",
-        "title": "Reset Customizations",
+        "title": "%command.resetCustomizations.title%",
         "category": "Poke Agents"
       },
       {
         "command": "pokeAgents.resetPokedex",
-        "title": "Reset Pokédex",
+        "title": "%command.resetPokedex.title%",
         "category": "Poke Agents"
       },
       {
         "command": "pokeAgents.resetLayout",
-        "title": "Reset Lab Layout",
+        "title": "%command.resetLayout.title%",
         "category": "Poke Agents"
       },
       {
         "command": "pokeAgents.installHooks",
-        "title": "Install Agent CLI Hooks",
+        "title": "%command.installHooks.title%",
         "category": "Poke Agents"
       },
       {
         "command": "pokeAgents.removeHooks",
-        "title": "Remove Agent CLI Hooks",
+        "title": "%command.removeHooks.title%",
         "category": "Poke Agents"
       }
     ],
@@ -91,7 +91,7 @@
             "type": "string"
           },
           "default": [],
-          "markdownDescription": "Extra folders holding agent session transcripts laid out as `<root>/<project>/<session>.jsonl`. Hidden folders of your home directory with that layout (`~/.<agent>/projects`) are detected automatically."
+          "markdownDescription": "%config.sessionRoots.markdownDescription%"
         },
         "pokeAgents.scope": {
           "type": "string",
@@ -100,28 +100,28 @@
             "all"
           ],
           "enumDescriptions": [
-            "Only sessions started in the open workspace folders.",
-            "Every session found on this machine."
+            "%config.scope.enumDescriptions.workspace%",
+            "%config.scope.enumDescriptions.all%"
           ],
           "default": "workspace",
-          "description": "Which agent sessions to show."
+          "description": "%config.scope.description%"
         },
         "pokeAgents.activeMinutes": {
           "type": "number",
           "default": 20,
           "minimum": 1,
-          "description": "Hide sessions whose transcript has not changed for this many minutes."
+          "description": "%config.activeMinutes.description%"
         },
         "pokeAgents.notifyWaiting": {
           "type": "boolean",
           "default": true,
-          "description": "Show a notification with the agent and its question when an agent waits for you, unless the lab is already in view. Guessed waits (without the agent CLI hooks) are notified after about 20 seconds."
+          "description": "%config.notifyWaiting.description%"
         },
         "pokeAgents.launchCommand": {
           "type": "string",
           "default": "",
           "scope": "machine",
-          "markdownDescription": "Command the **+** button of the team panel runs in a new terminal to start an agent. It runs in a shell, so it is only read from your user settings: a workspace cannot set it. Asked for on the first launch when empty."
+          "markdownDescription": "%config.launchCommand.markdownDescription%"
         },
         "pokeAgents.spawnEffect": {
           "type": "string",
@@ -131,12 +131,12 @@
             "none"
           ],
           "enumDescriptions": [
-            "The orchestrator splits off a glowing copy that turns into the sub-agent.",
-            "The orchestrator throws a ball that opens on the new sub-agent.",
-            "Sub-agents simply appear."
+            "%config.spawnEffect.enumDescriptions.split%",
+            "%config.spawnEffect.enumDescriptions.ball%",
+            "%config.spawnEffect.enumDescriptions.none%"
           ],
           "default": "split",
-          "description": "How sub-agents appear when an agent delegates work."
+          "description": "%config.spawnEffect.description%"
         },
         "pokeAgents.speciesMode": {
           "type": "string",
@@ -146,12 +146,12 @@
             "parent"
           ],
           "enumDescriptions": [
-            "Sub-agents are a younger stage of their orchestrator's evolution family, and their own sub-agents its first stage, a baby when it has one.",
-            "Every sub-agent gets its own species.",
-            "Sub-agents share their orchestrator's species."
+            "%config.speciesMode.enumDescriptions.family%",
+            "%config.speciesMode.enumDescriptions.random%",
+            "%config.speciesMode.enumDescriptions.parent%"
           ],
           "default": "family",
-          "description": "How sub-agents get their species."
+          "description": "%config.speciesMode.description%"
         },
         "pokeAgents.speciesByAgentType": {
           "type": "object",
@@ -162,7 +162,7 @@
             ]
           },
           "default": {},
-          "markdownDescription": "Species per agent type, by English or French name or Pokédex number. Use `orchestrator` for top-level agents, for example `{ \"orchestrator\": \"Pikachu\", \"Explore\": \"Abra\", \"Plan\": 65 }`. Agents you customized in the lab keep their own choice."
+          "markdownDescription": "%config.speciesByAgentType.markdownDescription%"
         },
         "pokeAgents.generations": {
           "type": "array",
@@ -180,7 +180,7 @@
           },
           "uniqueItems": true,
           "default": [],
-          "markdownDescription": "Generations the Pokémon of your agents come from, for example `[1]` for the original 151 only. Empty for every generation. Species picked in the lab or set by agent type are not limited."
+          "markdownDescription": "%config.generations.markdownDescription%"
         },
         "pokeAgents.types": {
           "type": "array",
@@ -209,43 +209,43 @@
           },
           "uniqueItems": true,
           "default": [],
-          "markdownDescription": "Types the Pokémon of your agents come from: one with any of them can show up, for example `[\"fire\", \"dragon\"]` for fire or dragon Pokémon. Empty for every type. Works with `#pokeAgents.generations#`. Species picked in the lab or set by agent type are not limited."
+          "markdownDescription": "%config.types.markdownDescription%"
         },
         "pokeAgents.shinyRate": {
           "type": "number",
           "default": 32,
           "minimum": 0,
-          "markdownDescription": "One agent in this many is shiny. `0` turns automatic shinies off."
+          "markdownDescription": "%config.shinyRate.markdownDescription%"
         },
         "pokeAgents.evolution": {
           "type": "boolean",
           "default": true,
-          "description": "Pokémon gain levels from their agent's work (tool calls, finished todos and finished sub-agents) and evolve at levels 6 and 12. When off, orchestrators appear fully evolved and no level is shown. Species picked in the lab or set by agent type never evolve."
+          "description": "%config.evolution.description%"
         },
         "pokeAgents.showNames": {
           "type": "boolean",
           "default": true,
-          "description": "Show the name of each orchestrator under its Pokémon. Sub-agent names appear when you hover or select their team."
+          "description": "%config.showNames.description%"
         },
         "pokeAgents.showBubbles": {
           "type": "boolean",
           "default": true,
-          "description": "Show activity bubbles above the Pokémon."
+          "description": "%config.showBubbles.description%"
         },
         "pokeAgents.showTeamLinks": {
           "type": "boolean",
           "default": true,
-          "description": "Draw dotted links between an agent and its sub-agents when it is hovered or selected."
+          "description": "%config.showTeamLinks.description%"
         },
         "pokeAgents.sound": {
           "type": "boolean",
           "default": false,
-          "description": "Play short original chiptune sound effects when a sub-agent appears or returns, an agent waits for you, or a Pokémon levels up. Also toggled by the sound button in the lab."
+          "description": "%config.sound.description%"
         },
         "pokeAgents.reducedMotion": {
           "type": "boolean",
           "default": false,
-          "description": "Turn off spawn effects, sparks, wandering and bobbing. The reduced motion preference of the system is also followed."
+          "description": "%config.reducedMotion.description%"
         },
         "pokeAgents.timeOfDay": {
           "type": "string",
@@ -255,17 +255,17 @@
             "night"
           ],
           "enumDescriptions": [
-            "Follow the local clock.",
-            "Always daylight.",
-            "Always night."
+            "%config.timeOfDay.enumDescriptions.clock%",
+            "%config.timeOfDay.enumDescriptions.day%",
+            "%config.timeOfDay.enumDescriptions.night%"
           ],
           "default": "clock",
-          "description": "Lighting of the lab."
+          "description": "%config.timeOfDay.description%"
         },
         "pokeAgents.weather": {
           "type": "boolean",
           "default": true,
-          "description": "Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches."
+          "description": "%config.weather.description%"
         },
         "pokeAgents.speciesNames": {
           "type": "string",
@@ -275,12 +275,12 @@
             "french"
           ],
           "enumDescriptions": [
-            "French when VS Code runs in French, English otherwise.",
-            "English names.",
-            "French names."
+            "%config.speciesNames.enumDescriptions.auto%",
+            "%config.speciesNames.enumDescriptions.english%",
+            "%config.speciesNames.enumDescriptions.french%"
           ],
           "default": "auto",
-          "description": "Language of Pokémon species names."
+          "description": "%config.speciesNames.description%"
         }
       }
     }
@@ -308,5 +308,6 @@
   "homepage": "https://github.com/LeonardLeroy/poke-agents#readme",
   "bugs": {
     "url": "https://github.com/LeonardLeroy/poke-agents/issues"
-  }
+  },
+  "l10n": "./l10n"
 }

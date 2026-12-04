@@ -52,7 +52,7 @@ export class LabViewProvider implements vscode.WebviewViewProvider {
       `script-src 'nonce-${nonce}'`,
     ].join('; ');
     return `<!doctype html>
-<html lang="en">
+<html lang="${vscode.env.language.replace(/[^\w-]/g, '')}">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
