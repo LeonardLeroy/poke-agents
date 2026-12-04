@@ -301,6 +301,25 @@
           ],
           "default": 30,
           "description": "%config.frameRate.description%"
+        },
+        "pokeAgents.biome": {
+          "type": "string",
+          "enum": [
+            "lab",
+            "forest",
+            "beach",
+            "cave",
+            "snow"
+          ],
+          "enumDescriptions": [
+            "%config.biome.enumDescriptions.lab%",
+            "%config.biome.enumDescriptions.forest%",
+            "%config.biome.enumDescriptions.beach%",
+            "%config.biome.enumDescriptions.cave%",
+            "%config.biome.enumDescriptions.snow%"
+          ],
+          "default": "lab",
+          "description": "%config.biome.description%"
         }
       }
     }

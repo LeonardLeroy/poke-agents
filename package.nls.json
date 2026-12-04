@@ -44,5 +44,11 @@
   "config.speciesNames.enumDescriptions.french": "French names.",
   "config.frameRate.description": "Frames per second of the lab animation while it is on screen. 30 is easier on the battery.",
   "config.frameRate.enumDescriptions.30": "30 frames per second.",
-  "config.frameRate.enumDescriptions.60": "60 frames per second, smoother."
+  "config.frameRate.enumDescriptions.60": "60 frames per second, smoother.",
+  "config.biome.description": "Scene of the lab. Each scene has its own workstations and keeps its own custom layout.",
+  "config.biome.enumDescriptions.lab": "The lab.",
+  "config.biome.enumDescriptions.forest": "A forest camp.",
+  "config.biome.enumDescriptions.beach": "A beach.",
+  "config.biome.enumDescriptions.cave": "A cave lit by lanterns and crystals.",
+  "config.biome.enumDescriptions.snow": "A snowy lodge."
 }

@@ -134,7 +134,7 @@ export type KindId = keyof typeof kinds;
 export const KINDS: Record<KindId, Kind> = kinds;
 
 /** Floor materials by their letter in `Layout.floor`. */
-export const MATERIALS = { w: 'Wood', l: 'Lab tiles', m: 'Mat', c: 'Carpet', t: 'Tatami' } as const;
+export const MATERIALS = { w: 'Wood', l: 'Lab tiles', m: 'Mat', c: 'Carpet', t: 'Tatami', g: 'Grass', s: 'Sand', r: 'Rock' } as const;
 export type Material = keyof typeof MATERIALS;
 
 export interface Placed {

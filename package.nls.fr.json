@@ -44,5 +44,11 @@
   "config.speciesNames.enumDescriptions.french": "Noms français.",
   "config.frameRate.description": "Images par seconde de l'animation du labo quand il est affiché. 30 ménage la batterie.",
   "config.frameRate.enumDescriptions.30": "30 images par seconde.",
-  "config.frameRate.enumDescriptions.60": "60 images par seconde, plus fluide."
+  "config.frameRate.enumDescriptions.60": "60 images par seconde, plus fluide.",
+  "config.biome.description": "Décor du labo. Chaque décor a ses propres postes de travail et garde son propre aménagement.",
+  "config.biome.enumDescriptions.lab": "Le labo.",
+  "config.biome.enumDescriptions.forest": "Un camp en forêt.",
+  "config.biome.enumDescriptions.beach": "Une plage.",
+  "config.biome.enumDescriptions.cave": "Une grotte éclairée de lanternes et de cristaux.",
+  "config.biome.enumDescriptions.snow": "Un chalet sous la neige."
 }
