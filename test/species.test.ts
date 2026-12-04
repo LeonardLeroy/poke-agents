@@ -133,7 +133,7 @@ test('the roster holds generations I to III with their baby families', () => {
 test('the roster holds generation IV with its baby families and cross generation evolutions', () => {
   const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
   assert.equal(roster.filter((s) => s.gen === 4).length, 107);
-  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 493 }, (_, i) => i + 1));
+  assert.deepEqual(roster.filter((s) => s.gen <= 4).map((s) => s.id), Array.from({ length: 493 }, (_, i) => i + 1));
   assert.ok(roster.filter((s) => s.gen === 4).every((s) => s.sprite), 'every generation IV species has a sprite');
   const family = (id: number) => roster.filter((s) => s.chain === findSpecies(roster, id)!.chain).map((s) => s.id);
   assert.deepEqual(family(143), [143, 446], 'Munchlax opens the Snorlax line');
@@ -147,6 +147,22 @@ test('the roster holds generation IV with its baby families and cross generation
   assert.equal(pickSpecies(gen1.filter((s) => s.chain === magnezone.chain), 1, undefined, 'family')?.id, 82, 'the Magnet line stops at Magneton');
   assert.equal(pickSpecies(ofGenerations(roster, [1, 2, 3, 4]).filter((s) => s.chain === magnezone.chain), 1, undefined, 'family')?.id, 462);
   assert.ok(ofGenerations(roster, [4]).every((s) => s.gen === 4));
+});
+
+test('the roster holds generation V and leaves out the species with no sprite', () => {
+  const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
+  assert.equal(roster.filter((s) => s.gen === 5).length, 156);
+  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 649 }, (_, i) => i + 1));
+  const gen5 = ofGenerations(roster, [5]);
+  assert.ok(gen5.every((s) => s.gen === 5));
+  const missing = new Set(gen5.filter((s) => !s.sprite).map((s) => s.id));
+  assert.ok(missing.has(520), 'Tranquill has no sprite yet');
+  for (let seed = 0; seed < 2000; seed++) assert.ok(!missing.has(pickSpecies(gen5, seed)!.id), 'species with no sprite are never picked');
+  assert.equal(pickSpecies(roster, 0, findSpecies(roster, 'Unfezant'))?.id, 519, 'Unfezant steps down to Pidove past Tranquill');
+});
+
+test('generation V night creatures stay up', () => {
+  assert.ok([517, 518, 527, 528, 595, 596].every((id) => nocturnal(sp(id, 1, 0))), 'Munna, Musharna, Woobat, Swoobat, Joltik, Galvantula');
 });
 
 test('generation IV night creatures stay up', () => {

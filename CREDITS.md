@@ -499,6 +499,162 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 491 | Darkrai | CHUNSOFT, baronessfaron | Chi, baronessfaron |
 | 492 | Shaymin | CHUNSOFT, JFain | Audino, Emmuffin |
 | 493 | Arceus | baronessfaron, JFain | baronessfaron |
+| 494 | Victini | baronessfaron | baronessfaron |
+| 495 | Snivy | NeroIntruder, G〜 | Emmuffin, G〜 |
+| 496 | Servine | NeroIntruder | Emboarger, ShyStarryRain |
+| 497 | Serperior | NeroIntruder | Caitemis |
+| 498 | Tepig | NeroIntruder, NikolaP, 3P1C | Emboarger, NikolaP, 3P1C |
+| 499 | Pignite | NeroIntruder, Emboarger | Emboarger, Morei |
+| 500 | Emboar | NeroIntruder, Emboarger | Emboarger, G〜 |
+| 501 | Oshawott | Emmuffin, ◥θ┴θ◤ | Emmuffin |
+| 502 | Dewott | JFain | none |
+| 503 | Samurott | Top_Kec | Top_Kec |
+| 504 | Patrat | Pink_no_tori, baronessfaron | ◥θ┴θ◤ |
+| 505 | Watchog | baronessfaron | ◥θ┴θ◤ |
+| 506 | Lillipup | baronessfaron | Morei |
+| 507 | Herdier | LightBlueBlaze | baronessfaron |
+| 508 | Stoutland | JFain | Caitemis |
+| 509 | Purrloin | baronessfaron | Morei, ShyStarryRain |
+| 510 | Liepard | LightBlueBlaze | ShyStarryRain |
+| 511 | Pansage | Pokejavi. | baronessfaron |
+| 512 | Simisage | baronessfaron | Emmuffin |
+| 513 | Pansear | AllPatchedUp | baronessfaron |
+| 514 | Simisear | unknown | none |
+| 515 | Panpour | Pokejavi. | baronessfaron |
+| 516 | Simipour | unknown | none |
+| 517 | Munna | baronessfaron, ShyStarryRain | Caitemis |
+| 518 | Musharna | baronessfaron | Caitemis |
+| 519 | Pidove | powercristal, Caitemis | Caitemis |
+| 520 | Tranquill | unknown | none |
+| 521 | Unfezant | Top_Kec | Top_Kec |
+| 522 | Blitzle | unknown | none |
+| 523 | Zebstrika | unknown | none |
+| 524 | Roggenrola | powercristal | Caitemis |
+| 525 | Boldore | Soulja | Emmuffin |
+| 526 | Gigalith | Soulja | Emmuffin |
+| 527 | Woobat | NeroIntruder, ShyStarryRain | Caitemis |
+| 528 | Swoobat | NeroIntruder | Caitemis |
+| 529 | Drilbur | baronessfaron | baronessfaron |
+| 530 | Excadrill | Soulja, Skycloud383 | Emmuffin |
+| 531 | Audino | baronessfaron, Emmuffin | Caitemis, Emmuffin |
+| 532 | Timburr | Katach314 | G〜 |
+| 533 | Gurdurr | Soulja, Inv3rse, Katach314 | Emmuffin |
+| 534 | Conkeldurr | Inv3rse, Soulja | Emmuffin |
+| 535 | Tympole | JFain | Morei, JFain |
+| 536 | Palpitoad | JFain | electronvolt |
+| 537 | Seismitoad | Soulja | G〜 |
+| 538 | Throh | unknown | none |
+| 539 | Sawk | Emmuffin | Emmuffin |
+| 540 | Sewaddle | Emboarger | Caitemis |
+| 541 | Swadloon | baronessfaron | ShyStarryRain |
+| 542 | Leavanny | baronessfaron, G〜 | Caitemis |
+| 543 | Venipede | Soulja, pi3.14, JFain | none |
+| 544 | Whirlipede | G〜, Soulja | G〜 |
+| 545 | Scolipede | baronessfaron | G〜 |
+| 546 | Cottonee | Emmuffin | Emmuffin |
+| 547 | Whimsicott | JFain | Caitemis |
+| 548 | Petilil | Emmuffin | Emmuffin |
+| 549 | Lilligant | powercristal, baronessfaron, G〜 | G〜 |
+| 550 | Basculin | Pink_no_tori | Emmuffin |
+| 551 | Sandile | Noivern, baronessfaron | Emmuffin, Morei |
+| 552 | Krokorok | Soulja | Emmuffin |
+| 553 | Krookodile | Soulja | G〜 |
+| 554 | Darumaka | Pink_no_tori, baronessfaron | ShyStarryRain |
+| 555 | Darmanitan | Soulja, Michael12 | G〜 |
+| 556 | Maractus | JFain | Caitemis |
+| 557 | Dwebble | Pink_no_tori, Leif | Leif |
+| 558 | Crustle | unknown | none |
+| 559 | Scraggy | Soulja | ShyStarryRain, G〜 |
+| 560 | Scrafty | baronessfaron | Morei |
+| 561 | Sigilyph | Soulja | baronessfaron |
+| 562 | Yamask | Michael12, baronessfaron | ShyStarryRain |
+| 563 | Cofagrigus | Pink_no_tori, baronessfaron | baronessfaron |
+| 564 | Tirtouga | unknown | none |
+| 565 | Carracosta | unknown | none |
+| 566 | Archen | Soulja | ◥θ┴θ◤, Caitemis |
+| 567 | Archeops | Top_Kec | ShyStarryRain |
+| 568 | Trubbish | powercristal, cyboy_bit | Caitemis |
+| 569 | Garbodor | baronessfaron | G〜 |
+| 570 | Zorua | Emmuffin, baronessfaron | none |
+| 571 | Zoroark | baronessfaron | G〜 |
+| 572 | Minccino | powercristal, baronessfaron | Noo, NeonCityRain |
+| 573 | Cinccino | baronessfaron, Emmuffin | Emmuffin |
+| 574 | Gothita | baronessfaron | ShyStarryRain |
+| 575 | Gothorita | baronessfaron | Morei, ShyStarryRain |
+| 576 | Gothitelle | baronessfaron | ShyStarryRain |
+| 577 | Solosis | ◥θ┴θ◤, Uni | ◥θ┴θ◤, Emmuffin, Uni |
+| 578 | Duosion | powercristal, baronessfaron, Emmuffin | Caitemis, Emmuffin |
+| 579 | Reuniclus | Emmuffin | Emmuffin |
+| 580 | Ducklett | baronessfaron | Emmuffin |
+| 581 | Swanna | Katach314 | baronessfaron |
+| 582 | Vanillite | baronessfaron | Emmuffin |
+| 583 | Vanillish | JFain | ShyStarryRain |
+| 584 | Vanilluxe | baronessfaron | Keldaan |
+| 585 | Deerling | baronessfaron | baronessfaron |
+| 586 | Sawsbuck | baronessfaron | Morei, baronessfaron |
+| 587 | Emolga | baronessfaron | Noo |
+| 588 | Karrablast | Pink_no_tori, Pokejavi. | none |
+| 589 | Escavalier | JFain | JFain |
+| 590 | Foongus | JFain | ShyStarryRain |
+| 591 | Amoonguss | unknown | none |
+| 592 | Frillish | unknown | none |
+| 593 | Jellicent | G〜 | none |
+| 594 | Alomomola | Inv3rse, baronessfaron | Emmuffin |
+| 595 | Joltik | baronessfaron | JFain, ◥θ┴θ◤ |
+| 596 | Galvantula | JFain | Caitemis |
+| 597 | Ferroseed | G〜, Emmuffin | G〜, Emmuffin |
+| 598 | Ferrothorn | Top_Kec | Shitpost_Sunkern |
+| 599 | Klink | stressparticles, baronessfaron | Emmuffin |
+| 600 | Klang | baronessfaron | Emmuffin |
+| 601 | Klinklang | baronessfaron | Emmuffin |
+| 602 | Tynamo | mosscoated | baronessfaron |
+| 603 | Eelektrik | powercristal, Soulja, Emmuffin | Emmuffin |
+| 604 | Eelektross | Soulja | Emmuffin |
+| 605 | Elgyem | Limomon, Soulja | Limomon, baronessfaron |
+| 606 | Beheeyem | Soulja | Shitpost_Sunkern |
+| 607 | Litwick | Emmuffin | Emmuffin |
+| 608 | Lampent | baronessfaron | ShyStarryRain |
+| 609 | Chandelure | baronessfaron | Caitemis |
+| 610 | Axew | FrivolousAqua, baronessfaron, G〜 | G〜 |
+| 611 | Fraxure | Top_Kec | Top_Kec |
+| 612 | Haxorus | Pink_no_tori, baronessfaron, Deeshura | baronessfaron, Deeshura |
+| 613 | Cubchoo | Emboarger | Morei, ShyStarryRain |
+| 614 | Beartic | baronessfaron | Emmuffin |
+| 615 | Cryogonal | baronessfaron | baronessfaron |
+| 616 | Shelmet | unknown | none |
+| 617 | Accelgor | Johanne2 | Emmuffin |
+| 618 | Stunfisk | Emmuffin | none |
+| 619 | Mienfoo | JFain | Noo |
+| 620 | Mienshao | baronessfaron | Caitemis |
+| 621 | Druddigon | baronessfaron | Deeshura |
+| 622 | Golett | Soulja | G〜 |
+| 623 | Golurk | Soulja, baronessfaron | JuanmaSG, baronessfaron |
+| 624 | Pawniard | baronessfaron | Caitemis |
+| 625 | Bisharp | Emmuffin | Emmuffin |
+| 626 | Bouffalant | unknown | none |
+| 627 | Rufflet | ◥θ┴θ◤, baronessfaron | baronessfaron, Emmuffin |
+| 628 | Braviary | Caitemis | Caitemis |
+| 629 | Vullaby | baronessfaron | Emmuffin |
+| 630 | Mandibuzz | powercristal | Caitemis |
+| 631 | Heatmor | baronessfaron | G〜 |
+| 632 | Durant | baronessfaron | Gust |
+| 633 | Deino | Jhony-Rex, Emboarger, Uni | Caitemis, Uni |
+| 634 | Zweilous | Pink_no_tori, baronessfaron | Hemlock |
+| 635 | Hydreigon | Top_Kec | Top_Kec, Deeshura |
+| 636 | Larvesta | baronessfaron | baronessfaron |
+| 637 | Volcarona | pi3.14, powercristal, Soulja | G〜 |
+| 638 | Cobalion | powercristal, Noo, Deeshura | Caitemis |
+| 639 | Terrakion | Emmuffin | Emmuffin |
+| 640 | Virizion | baronessfaron | Deeshura |
+| 641 | Tornadus | Top_Kec | Top_Kec |
+| 642 | Thundurus | Top_Kec | Top_Kec |
+| 643 | Reshiram | Top_Kec | none |
+| 644 | Zekrom | Top_Kec | Top_Kec |
+| 645 | Landorus | Top_Kec | Top_Kec |
+| 646 | Kyurem | Emmuffin | Emmuffin |
+| 647 | Keldeo | baronessfaron | Morei |
+| 648 | Meloetta | baronessfaron, Ariakyu | Morei, baronessfaron, Ariakyu |
+| 649 | Genesect | Emboarger | Emboarger |
 
 ## Lab scenery
 

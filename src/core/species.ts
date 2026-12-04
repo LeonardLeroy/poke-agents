@@ -54,7 +54,7 @@ export const TYPE_FX: Record<string, { fx: Fx; colors: readonly string[]; near?:
 const RARE_ONE_IN = 48;
 
 /** Night creatures on top of the ghost and dark types: moon fairies, bats, moths, cats, dream eaters, owls, spiders, fireflies, desert cacti, the moon rock, crickets and the moon swan. */
-const NIGHT_OWLS = new Set([35, 36, 41, 42, 48, 49, 52, 53, 96, 97, 163, 164, 167, 168, 169, 173, 313, 314, 331, 337, 401, 402, 431, 432, 488]);
+const NIGHT_OWLS = new Set([35, 36, 41, 42, 48, 49, 52, 53, 96, 97, 163, 164, 167, 168, 169, 173, 313, 314, 331, 337, 401, 402, 431, 432, 488, 517, 518, 527, 528, 595, 596]);
 
 /** Species awake at night: they leave the cushions while the others doze. */
 export const nocturnal = (s: Species): boolean => NIGHT_OWLS.has(s.id) || s.types.includes('ghost') || s.types.includes('dark');
