@@ -28,7 +28,9 @@ export class SpriteCache {
     let job = this.loading.get(key);
     if (!job) {
       job = this.load(key);
-      job.catch(() => this.loading.delete(key));
+      // a folder left without any sheet is tried again next time
+      const forget = () => this.loading.delete(key);
+      job.then((info) => Object.keys(info.anims).length || forget(), forget);
       this.loading.set(key, job);
     }
     return job;
