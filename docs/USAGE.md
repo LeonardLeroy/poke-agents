@@ -48,6 +48,18 @@ gets the Pokémon you picked, and double-clicking it brings its terminal back.
 While editing, blocked tiles show in red and tiles out of reach of the door are darkened;
 `Done` stays disabled until every activity has a workstation in reach.
 
+### Scenes
+
+`pokeAgents.biome` (also in the ⚙ panel) turns the lab into a forest camp, a beach, a cave
+or a snowy lodge, live. Every scene has the same workstations, drawn its own way: a
+campfire, a tent and sleeping bags in the forest, a tiki torch, a palm and a parasol on
+the beach, lanterns and crystals in the cave, a fireplace and snowy firs in the lodge.
+Weather and night work everywhere; the cave has no sky and stays dim, lit by its lanterns.
+
+Each scene keeps its own layout: what you save in the editor belongs to the scene shown,
+and `Reset Lab Layout` and `Import` act on that scene only. Layouts saved before scenes
+existed stay with the lab. Grass, sand and rock join the floors you can paint anywhere.
+
 ### Accessibility
 
 In the team panel, Tab reaches the agent list, Up and Down move between agents, Enter or
@@ -90,6 +102,7 @@ without letting the lab change it. Edit it in the settings editor.
 | `pokeAgents.weather` | `true` | Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches |
 | `pokeAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
 | `pokeAgents.frameRate` | `30` | Frames per second of the lab animation, `30` or `60`; the lab draws nothing while hidden |
+| `pokeAgents.biome` | `lab` | Scene: `lab`, `forest`, `beach`, `cave` or `snow`, each with its own layout |
 
 Commands: `Show Lab`, `Download Sprites for Offline Use`, `Clear Sprite Cache`, `Reset Customizations`,
 `Reset Pokédex`, `Reset Lab Layout`, `Install Agent CLI Hooks`, `Remove Agent CLI Hooks`.
