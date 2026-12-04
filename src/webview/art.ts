@@ -169,12 +169,12 @@ export function wall(p: Pix, w: number): void {
 }
 
 /** Dark room border: side walls and the front lip. */
-export function roomEdges(p: Pix, w: number, h: number): void {
-  p.rect(0, 0, 3, h, C.wa0);
+export function roomEdges(p: Pix, w: number, h: number, c: string = C.wa0): void {
+  p.rect(0, 0, 3, h, c);
   p.v(3, 0, h, C.ink);
-  p.rect(w - 3, 0, 3, h, C.wa0);
+  p.rect(w - 3, 0, 3, h, c);
   p.v(w - 4, 0, h, C.ink);
-  p.rect(0, h - 3, w, 3, C.wa0);
+  p.rect(0, h - 3, w, 3, c);
   p.h(0, h - 4, w, C.ink);
 }
 
@@ -1314,4 +1314,298 @@ export function machineFace(p: Pix, x: number, y: number, kind: 'shell' | 'monit
 function mark(p: Pix, x: number, y: number, state: 'ok' | 'fail'): void {
   const rows = state === 'ok' ? ['......k', '.....k.', 'k...k..', '.k.k...', '..k....', '.......'] : ['k....k.', '.k..k..', '..kk...', '..kk...', '.k..k..', 'k....k.'];
   p.map(x, y, rows, { k: state === 'ok' ? C.g4 : C.r3 });
+}
+
+// ---------------------------------------------------------------- biomes
+
+/** A copy of a sprite with some palette colors swapped, `#rrggbb` to `#rrggbb`: one piece drawn in another biome's materials. */
+export function recolor(src: HTMLCanvasElement, tones: Readonly<Record<string, string>>): HTMLCanvasElement {
+  const rgb = (hex: string) => parseInt(hex.slice(1), 16);
+  const swap = new Map(Object.entries(tones).map(([a, b]) => [rgb(a), rgb(b)]));
+  return sprite(src.width, src.height, (p) => {
+    if (!src.width || !src.height) return;
+    const img = src.getContext('2d')!.getImageData(0, 0, src.width, src.height);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const to = swap.get((d[i]! << 16) | (d[i + 1]! << 8) | d[i + 2]!);
+      if (to !== undefined) [d[i], d[i + 1], d[i + 2]] = [to >> 16, (to >> 8) & 255, to & 255];
+    }
+    p.ctx.putImageData(img, 0, 0);
+  });
+}
+
+/** Grass, sand or rock: three dithered tones over value noise, with specks. */
+function ground(tones: readonly [string, string, string], specks: readonly string[], density: number) {
+  return (p: Pix, x0: number, y0: number, w: number, h: number, seed: number): void => {
+    const r = rng(seed);
+    const n = noise(seed + 1, 8);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const v = n(x / w, y / h) * 16 + BAYER[(y % 4) * 4 + (x % 4)]!;
+        p.px(x0 + x, y0 + y, v < 11 ? tones[0] : v < 21 ? tones[1] : tones[2]);
+      }
+    }
+    for (let i = 0; i < w * h * density; i++) {
+      const [x, y] = [x0 + Math.floor(r() * w), y0 + Math.floor(r() * h)];
+      const c = pick(r, specks);
+      p.px(x, y, c);
+      // grass blades and pebbles get a second pixel
+      if (r() < 0.5) p.px(x, y - 1, c);
+    }
+  };
+}
+export const grassFloor = ground([C.g2, C.g3, '#529e47'], [C.g4, C.g5, C.g1, C.y3], 0.02);
+export const sandFloor = ground(['#d2ad6c', '#dfbe82', '#ead096'], ['#c29a58', C.pa3, '#b98f4e'], 0.012);
+export const rockFloor = ground([C.m1, '#3a4152', C.m2], [C.m0, C.m3, C.shade], 0.015);
+
+/** A forest edge: canopy above, trunks and undergrowth below. */
+export function forestWall(p: Pix, w: number): void {
+  const r = rng(71);
+  const n = noise(72, 24);
+  for (let y = 0; y < 32; y++) {
+    for (let x = 0; x < w; x++) {
+      const v = n(x / w, y / 64) * 16 + BAYER[(y % 4) * 4 + (x % 4)]! - y / 3;
+      p.px(x, y, v < 4 ? C.g0 : v < 12 ? C.g1 : C.g2);
+    }
+  }
+  for (let x = 4; x < w; x += 18 + Math.floor(r() * 14)) {
+    p.rect(x, 14, 4, 18, C.w1);
+    p.v(x + 1, 14, 18, C.w2);
+  }
+  for (let i = 0; i < w / 3; i++) p.px(Math.floor(r() * w), Math.floor(r() * 14), pick(r, [C.g3, C.g4]));
+  for (let x = 0; x < w; x += 6) p.ellipse(x + 3, 30, 4, 2 + Math.floor(r() * 2), pick(r, [C.g2, C.g3]));
+}
+
+/** Leaves around a gap in the canopy where the sky shows. */
+export function leafFrame(p: Pix, x: number, y: number): void {
+  const r = rng(x);
+  for (let i = 0; i < 70; i++) {
+    const side = r() < 0.5;
+    const lx = side ? x + Math.floor(r() * 32) : x + (r() < 0.5 ? 0 : 31) + Math.floor(r() * 3) - 1;
+    const ly = side ? y + (r() < 0.5 ? 0 : 21) + Math.floor(r() * 3) - 1 : y + Math.floor(r() * 22);
+    p.px(lx, ly, pick(r, [C.g2, C.g3, C.g4]));
+  }
+}
+
+/** The plank wall of a beach shack under a straw fringe. */
+export function shackWall(p: Pix, w: number): void {
+  const r = rng(81);
+  for (let x = 0; x < w; x += 6) {
+    p.rect(x, 0, 6, 32, pick(r, ['#bfb092', '#cfc1a2', '#b3a385']));
+    p.v(x, 0, 32, '#8a7a66');
+    for (let k = 0; k < 2; k++) p.px(x + 2 + Math.floor(r() * 3), 8 + Math.floor(r() * 20), '#a08f76');
+  }
+  p.rect(0, 0, w, 4, C.y1);
+  for (let x = 0; x < w; x += 2) p.v(x, 4, 1 + ((x * 7) % 5 > 1 ? 2 : 1), x % 4 ? C.y2 : C.y1);
+  p.h(0, 30, w, '#8a7a66');
+  p.h(0, 31, w, '#5e5244');
+}
+
+/** A bare rock face with veins of crystal. */
+export function caveWall(p: Pix, w: number): void {
+  const r = rng(91);
+  const n = noise(92, 20);
+  for (let y = 0; y < 32; y++) {
+    for (let x = 0; x < w; x++) {
+      const v = n(x / w, y / 40) * 16 + BAYER[(y % 4) * 4 + (x % 4)]!;
+      p.px(x, y, v < 9 ? C.m0 : v < 20 ? C.m1 : C.shade);
+    }
+  }
+  for (let i = 0; i < 9; i++) {
+    const [x, y] = [Math.floor(r() * w), 8 + Math.floor(r() * 18)];
+    p.v(x, y - 2, 3, C.p3);
+    p.v(x + 1, y - 1, 2, C.b4);
+    p.px(x, y - 2, C.pk2);
+  }
+  p.h(0, 31, w, C.ink);
+}
+
+/** Round logs stacked into a cabin wall. */
+export function logWall(p: Pix, w: number): void {
+  for (let y = 0; y < 30; y += 5) {
+    p.rect(0, y, w, 5, C.w2);
+    p.h(0, y, w, C.w3);
+    p.h(0, y + 1, w, C.w3);
+    p.h(0, y + 4, w, C.w0);
+    for (let x = (y * 13) % 37; x < w; x += 37) p.px(x, y + 2, C.w1);
+  }
+  p.rect(0, 30, w, 2, C.w1);
+}
+
+/** A window frame around a 28 × 16 pane at `x, y`, its sill under snow. */
+export function snowyFrame(p: Pix, x: number, y: number): void {
+  p.box(x - 3, y - 3, 34, 22, C.w3, C.w0);
+  p.rect(x - 4, y + 16, 36, 3, C.pa3);
+  p.h(x - 4, y + 18, 36, C.t3);
+  p.ellipse(x + 6, y + 16, 4, 1, C.white);
+}
+
+/** Flakes falling behind a window, drawn every frame. */
+export function snowfall(p: Pix, x: number, y: number, w: number, h: number, t: number): void {
+  for (let i = 0; i < 9; i++) {
+    const fy = Math.floor(t / (60 + i * 9) + i * 7) % h;
+    const fx = (i * 11 + Math.round(Math.sin(t / 900 + i) * 2) + w) % w;
+    p.px(x + fx, y + fy, i % 3 ? C.white : C.t4);
+  }
+}
+
+/** A way out with no door: a dark passage under rock or between trees. */
+export function archway(p: Pix, x: number, y: number, rim: string): void {
+  p.rect(x, y + 4, 24, 24, rim);
+  p.ellipse(x + 12, y + 6, 12, 5, rim);
+  p.rect(x + 3, y + 8, 18, 20, C.ink);
+  p.ellipse(x + 12, y + 8, 9, 4, C.ink);
+  p.dither(x + 4, y + 22, 16, 6, C.ink2);
+}
+
+/** Flickering flames, `w` wide at the base, drawn every frame. */
+export function flame(p: Pix, x: number, y: number, w: number, t: number): void {
+  for (let i = 0; i < w; i++) {
+    const h = 2 + Math.round((Math.sin(t / 90 + i * 1.9) + 1) * 1.5) + (i > 0 && i < w - 1 ? 2 : 0);
+    p.v(x + i, y - h, h, C.r3);
+    p.v(x + i, y - h + 2, Math.max(0, h - 2), C.y3);
+    if (h > 4) p.px(x + i, y - 1, C.y4);
+  }
+}
+
+/** Crossed logs on a ring of stones, under the fire `flame` draws. */
+export function campfire(): HTMLCanvasElement {
+  return sprite(16, 10, (p) => {
+    for (let i = 0; i < 8; i++) p.ellipse(1 + i * 2, 8, 1, 1, i % 2 ? C.m3 : C.m4);
+    p.line(1, 7, 14, 3, C.w1);
+    p.line(1, 3, 14, 7, C.w2);
+    p.line(2, 7, 14, 4, C.w3);
+    p.rect(5, 4, 6, 3, C.ink2);
+  });
+}
+
+/** A fir in tiers, snow-capped in the snow. */
+export function fir(seed: number, snowy: boolean): HTMLCanvasElement {
+  return sprite(20, 32, (p) => {
+    const r = rng(seed);
+    p.rect(9, 25, 3, 6, C.w1);
+    for (let k = 0; k < 4; k++) {
+      const top = 2 + k * 6;
+      const half = 3 + k * 2 + Math.floor(r() * 2);
+      for (let j = 0; j < 8; j++) {
+        const hw = Math.round((half * j) / 7);
+        p.h(10 - hw, top + j, hw * 2 + 1, j === 7 ? C.g1 : C.g2);
+        p.px(10 - hw, top + j, C.g3);
+      }
+      if (snowy) p.h(10 - Math.round(half * 0.6), top + 4, Math.round(half * 1.2) + 1, C.pa3);
+    }
+    if (snowy) p.px(10, 2, C.white);
+  });
+}
+
+/** An A-frame tent with its flap open, 32 × 36. */
+export function tent(): HTMLCanvasElement {
+  return sprite(32, 36, (p) => {
+    for (let j = 0; j < 28; j++) {
+      const hw = Math.round((j * 15) / 27);
+      p.h(16 - hw, 8 + j, hw * 2 + 1, C.y2);
+      p.px(16 - hw, 8 + j, C.y1);
+      p.px(16 + hw, 8 + j, C.ink);
+    }
+    for (let j = 10; j < 28; j++) p.h(16 - Math.round(((j - 10) * 6) / 17), 8 + j, Math.round(((j - 10) * 6) / 17) + 1, C.ink2);
+    p.line(16, 4, 16, 8, C.w1);
+    p.h(0, 35, 32, C.w1);
+  });
+}
+
+/** A rolled-out sleeping bag, 18 × 12. */
+export function sleepingBag(p: Pix, x: number, y: number, base: string, dark: string): void {
+  p.box(x, y, 18, 12, base, C.ink);
+  p.rect(x + 1, y + 1, 5, 10, C.pa2);
+  p.v(x + 6, y + 1, 10, dark);
+  p.h(x + 7, y + 6, 10, dark);
+}
+
+/** A bamboo torch, its flame drawn by `flame`, 12 × 38. */
+export function torch(): HTMLCanvasElement {
+  return sprite(12, 38, (p) => {
+    p.rect(5, 8, 3, 30, C.y1);
+    for (let y = 12; y < 38; y += 7) p.h(5, y, 3, C.w2);
+    p.rect(3, 5, 7, 4, C.w2);
+    p.h(3, 5, 7, C.w4);
+  });
+}
+
+/** A palm leaning over its trunk, 28 × 44. */
+export function palm(): HTMLCanvasElement {
+  return sprite(28, 44, (p) => {
+    for (let j = 0; j < 32; j++) {
+      const x = 12 + Math.round(Math.sin(j / 12) * 3);
+      p.h(x, 12 + j, 4, j % 4 ? C.w4 : C.w3);
+    }
+    for (const [dx, dy] of [[-12, 4], [12, 4], [-9, -2], [9, -2], [-13, 9], [13, 9]] as const) {
+      p.line(14, 11, 14 + dx, 11 + dy, C.g3);
+      p.line(14, 12, 14 + dx, 12 + dy, C.g2);
+    }
+    p.ellipse(14, 11, 3, 2, C.g4);
+    p.rect(12, 13, 2, 2, C.w2);
+    p.rect(15, 13, 2, 2, C.w2);
+  });
+}
+
+/** A striped parasol over a cool box, 32 × 36. */
+export function parasol(): HTMLCanvasElement {
+  return sprite(32, 36, (p) => {
+    p.v(16, 6, 30, C.m4);
+    for (let j = 0; j < 9; j++) {
+      const hw = 4 + j * 1.4;
+      for (let i = -hw; i <= hw; i++) p.px(16 + i, 1 + j, Math.floor((i + 32) / 4) % 2 ? C.r3 : C.pa3);
+    }
+    p.h(3, 10, 27, C.r2);
+    p.box(20, 26, 11, 10, C.b3, C.ink);
+    p.h(21, 27, 9, C.pa3);
+  });
+}
+
+/** Two striped towels laid on the sand where the lounge's rug would be. */
+export function towels(p: Pix, x: number, y: number): void {
+  for (const [tx, ty, a, b] of [[10, 8, C.b2, C.y3], [56, 28, C.r3, C.pa3]] as const) {
+    p.box(x + tx, y + ty, 34, 40, a, C.ink);
+    for (let j = 4; j < 38; j += 6) p.rect(x + tx + 1, y + ty + j, 32, 2, b);
+  }
+}
+
+/** An iron lantern hanging from a post, 12 × 38. */
+export function lantern(): HTMLCanvasElement {
+  return sprite(12, 38, (p) => {
+    p.rect(2, 34, 8, 4, C.m1);
+    p.rect(5, 2, 2, 33, C.w1);
+    p.h(5, 3, 7, C.w1);
+    p.v(10, 3, 3, C.m3);
+    p.box(7, 6, 5, 7, C.y3, C.m0);
+    p.px(9, 8, C.y4);
+  });
+}
+
+/** A cluster of glowing crystals, 20 × 32. */
+export function crystals(seed: number): HTMLCanvasElement {
+  return sprite(20, 32, (p) => {
+    const r = rng(seed);
+    p.ellipse(10, 29, 9, 2, C.m1);
+    for (const [x, h] of [[4, 10], [9, 20], [14, 13], [7, 7], [12, 9]] as const) {
+      const tall = h + Math.floor(r() * 4);
+      p.rect(x, 29 - tall, 3, tall, C.p2);
+      p.v(x, 29 - tall, tall, C.p3);
+      p.px(x + 1, 28 - tall, C.pk2);
+      p.v(x + 2, 30 - tall, tall - 1, C.p1);
+    }
+  });
+}
+
+/** A stone hearth, its fire drawn by `flame`, 32 × 36. */
+export function fireplace(): HTMLCanvasElement {
+  return sprite(32, 36, (p) => {
+    const r = rng(5);
+    for (let y = 0; y < 36; y += 4) for (let x = (y / 4) % 2 ? -4 : 0; x < 32; x += 8) p.box(x, y, 8, 4, pick(r, [C.m3, C.m4, '#7e8aa4']), C.m1);
+    p.rect(0, 2, 32, 2, C.w2);
+    p.rect(6, 16, 20, 20, C.ink);
+    p.ellipse(16, 16, 10, 4, C.ink);
+    p.rect(9, 31, 14, 3, C.w1);
+    p.rect(2, 34, 28, 2, C.m2);
+  });
 }

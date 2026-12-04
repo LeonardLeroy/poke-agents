@@ -1,5 +1,6 @@
 /** Types shared by the extension host and the webview. */
 import type { SpriteInfo } from '../core/animdata.ts';
+import type { Biome } from '../core/biome.ts';
 import type { Layout } from '../core/layout.ts';
 import type { Dex, Sighting } from '../core/pokedex.ts';
 import type { SpeciesMode } from '../core/species.ts';
@@ -178,8 +179,8 @@ export type HostMessage =
   | { type: 'config'; config: ViewConfig }
   | { type: 'dex'; dex: Dex }
   | SpriteMessage
-  /** The saved lab layout; none is the default one. */
-  | { type: 'layout'; layout?: Layout }
+  /** The biome and its saved layout; none is the biome's default one. */
+  | { type: 'layout'; layout?: Layout; biome: Biome }
   /** Current values of the settings the ⚙ panel shows, by key under `pokeAgents.`. */
   | { type: 'settings'; values: Record<string, unknown> }
   /** Selects an agent, as clicking it would; sent from the waiting notification. */
@@ -201,7 +202,7 @@ export type ViewMessage =
   | { type: 'rename'; id: string; title: string }
   /** A Pokémon shown for an agent, for the Pokédex. */
   | ({ type: 'seen' } & Sighting)
-  /** Saves the lab layout; none goes back to the default one. */
+  /** Saves the layout of the biome shown; none goes back to its default one. */
   | { type: 'layout'; layout?: Layout }
   /** Asks where to write the layout as JSON. */
   | { type: 'exportLayout'; layout: Layout }

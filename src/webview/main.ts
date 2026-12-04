@@ -166,7 +166,7 @@ host.listen((m) => {
   else if (m.type === 'dex') {
     dex = m.dex;
     dexView.update(dex);
-  } else if (m.type === 'layout') editor.load(m.layout);
+  } else if (m.type === 'layout') editor.load(m.layout, m.biome);
   else if (m.type === 'settings') settings.update(m.values);
   else if (m.type === 'select') select(m.id);
   else if (m.type === 'stats') stats.update(m.sessions);

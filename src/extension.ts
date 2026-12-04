@@ -7,6 +7,7 @@ import { Launches } from './core/launch.ts';
 import { hasHooksIn, hookPaths, installHooks, settingsFiles, uninstallHooks } from './host/hooks.ts';
 import { discoverRoots, SessionWatcher, type WatchOptions } from './host/watcher.ts';
 import { HOOK_EVENTS } from './core/hooks.ts';
+import { type Biome, cleanBiome, layoutKey } from './core/biome.ts';
 import { cleanLayout, survey } from './core/layout.ts';
 import { WaitNotifier } from './core/notify.ts';
 import { cleanSetting, SETTINGS } from './core/settings.ts';
@@ -22,7 +23,6 @@ const MAX_OVERRIDES = 500;
 const DEX = 'dex';
 /** Agent and species pairs already counted in the Pokédex. */
 const DEX_COUNTED = 'dexCounted';
-const LAYOUT = 'layout';
 /** Layout files bigger than this are not read. */
 const MAX_LAYOUT_BYTES = 256 * 1024;
 const roster = pokedex.species as Species[];
@@ -131,8 +131,10 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     if (nickname !== undefined) await saveOverride(id, { ...overrides()[id], nickname });
   };
 
-  /** The saved layout, sanitized again as it may come from an older version; none is the default one. */
-  const postLayout = () => view.post({ type: 'layout', layout: cleanLayout(context.globalState.get(LAYOUT)) });
+  /** The biome picked in the settings; each one keeps its own layout. */
+  const biome = (): Biome => cleanBiome(vscode.workspace.getConfiguration('pokeAgents').get('biome'));
+  /** The saved layout of the biome, sanitized again as it may come from an older version; none is the default one. */
+  const postLayout = () => view.post({ type: 'layout', layout: cleanLayout(context.globalState.get(layoutKey(biome()))), biome: biome() });
   /** A layout where every activity keeps a workstation in reach, or undefined. */
   const usable = (value: unknown) => {
     const clean = cleanLayout(value);
@@ -141,7 +143,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
   const saveLayout = async (value: unknown) => {
     const clean = usable(value);
     if (value !== undefined && !clean) return;
-    await context.globalState.update(LAYOUT, clean);
+    await context.globalState.update(layoutKey(biome()), clean);
     postLayout();
   };
   const exportLayout = async (value: unknown) => {
@@ -175,7 +177,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     }
     const items = (raw as { items: unknown[] }).items.length;
     if (items > clean.items.length) void vscode.window.showInformationMessage(tr('Poke Agents: {0} of the {1} pieces in {2} did not fit and were left out.', items - clean.items.length, items, name));
-    await context.globalState.update(LAYOUT, clean);
+    await context.globalState.update(layoutKey(biome()), clean);
     postLayout();
   };
 
@@ -441,6 +443,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
       watcher.refresh();
       postConfig();
       postSettings();
+      if (e.affectsConfiguration('pokeAgents.biome')) postLayout();
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(() => watcher.refresh()),
     { dispose: () => watcher.dispose() },
@@ -450,7 +453,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     vscode.commands.registerCommand('pokeAgents.resetLayout', async () => {
       const answer = await vscode.window.showWarningMessage(tr('Put the lab furniture and floors back the way they came?'), { modal: true }, tr('Reset'));
       if (answer !== tr('Reset')) return;
-      await context.globalState.update(LAYOUT, undefined);
+      await context.globalState.update(layoutKey(biome()), undefined);
       postLayout();
     }),
   );

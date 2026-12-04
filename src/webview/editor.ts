@@ -2,11 +2,11 @@
  * The layout editor: a palette over the lab, and the pointer and keys on its floor while it is open. Changes go to a
  * draft the lab shows live; Done saves it once every activity keeps a workstation in reach of the door.
  */
+import { type Biome, defaultLayout } from '../core/biome.ts';
 import {
   boxOf,
   clampItem,
   COLS,
-  DEFAULT_LAYOUT,
   fits,
   FLOOR_TOP,
   H,
@@ -28,7 +28,7 @@ import type { Lab } from './lab.ts';
 import { activityLabel, el } from './panel.ts';
 import { tr } from '../core/i18n.ts';
 import { C, makeCanvas, Pix } from './pix.ts';
-import { drawItem, drawMaterial } from './scene.ts';
+import { drawItem, drawMaterial, nameOf } from './scene.ts';
 
 type Tool = { kind: KindId } | { material: Material };
 const keyOf = (tool?: Tool) => tool && ('kind' in tool ? tool.kind : tool.material);
@@ -49,10 +49,14 @@ export class Editor {
   onExport?: (layout: Layout) => void;
   onImport?: () => void;
   private readonly lab: Lab;
-  private saved: Layout = DEFAULT_LAYOUT;
+  /** Each biome has its own layout: the saved one is the biome's. */
+  private biome: Biome = 'lab';
+  private saved: Layout = defaultLayout('lab');
   /** The layout being edited, shown in the lab; none while closed. */
   private draft?: Layout;
-  private facts: Survey = survey(DEFAULT_LAYOUT);
+  private facts: Survey = survey(this.saved);
+  /** The furniture previews of the palette, drawn again in each biome. */
+  private readonly previews: [KindId, HTMLCanvasElement, HTMLButtonElement][] = [];
   private selected?: number;
   /** A piece to add or a floor to paint, picked in the palette. */
   private tool?: Tool;
@@ -74,11 +78,12 @@ export class Editor {
     this.el.setAttribute('aria-label', tr('Lab layout'));
     const pieces = el('div', 'palette');
     for (const [id, kind] of Object.entries(KINDS) as [KindId, (typeof KINDS)[KindId]][]) {
-      const box = kind.box;
-      const [canvas, ctx] = makeCanvas(box.w, box.h);
-      drawItem(new Pix(ctx), { kind: id, x: -box.x, y: -box.y });
-      pieces.append(this.paletteButton(id, kind.activity ? `${tr(kind.name)} · ${activityLabel(kind.activity)}` : tr(kind.name), canvas, { kind: id }));
+      const [canvas] = makeCanvas(kind.box.w, kind.box.h);
+      const b = this.paletteButton(id, '', canvas, { kind: id });
+      this.previews.push([id, canvas, b]);
+      pieces.append(b);
     }
+    this.drawPalette();
     const floors = el('div', 'palette');
     for (const [m, name] of Object.entries(MATERIALS) as [Material, string][]) {
       const [canvas, ctx] = makeCanvas(TILE, TILE);
@@ -92,7 +97,7 @@ export class Editor {
     selection.append(this.flip, this.remove);
     const foot = el('div', 'editor-foot');
     foot.append(
-      button(tr('Reset'), tr('Back to the lab as it ships'), () => this.change(DEFAULT_LAYOUT)),
+      button(tr('Reset'), tr('Back to the lab as it ships'), () => this.change(defaultLayout(this.biome))),
       button(tr('Export'), tr('Save this layout to a JSON file'), () => this.draft && this.onExport?.(this.draft)),
       button(tr('Import'), tr('Load a layout from a JSON file'), () => this.onImport?.()),
       button(tr('Cancel'), tr('Drop the changes'), () => this.close()),
@@ -102,12 +107,30 @@ export class Editor {
     addEventListener('keydown', (e) => this.key(e));
   }
 
-  /** The saved layout from the host; an import or a reset while editing replaces the draft. */
-  load(layout: Layout = DEFAULT_LAYOUT): void {
-    if (JSON.stringify(layout) === JSON.stringify(this.saved)) return;
-    this.saved = layout;
-    if (this.draft) this.change(layout);
-    else this.lab.show(layout);
+  /** The biome and its saved layout from the host; an import, a reset or another biome while editing replaces the draft. */
+  load(layout: Layout | undefined, biome: Biome): void {
+    const next = layout ?? defaultLayout(biome);
+    if (biome === this.biome && JSON.stringify(next) === JSON.stringify(this.saved)) return;
+    if (biome !== this.biome) {
+      this.biome = biome;
+      this.drawPalette();
+    }
+    this.saved = next;
+    if (this.draft) this.change(next);
+    else this.lab.show(next, biome);
+  }
+
+  /** The palette's furniture as the biome draws it, with its name there. */
+  private drawPalette(): void {
+    for (const [id, canvas, b] of this.previews) {
+      const { box, activity } = KINDS[id];
+      const ctx = canvas.getContext('2d')!;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawItem(new Pix(ctx), { kind: id, x: -box.x, y: -box.y }, 0, this.biome);
+      const name = tr(nameOf(this.biome, id));
+      b.title = activity ? `${name} · ${activityLabel(activity)}` : name;
+      b.setAttribute('aria-label', b.title);
+    }
   }
 
   /** The ✎ button: opens the editor, or saves and closes it. */
@@ -202,7 +225,7 @@ export class Editor {
     }
     if (ghost) {
       p.ctx.globalAlpha = 0.75;
-      drawItem(p, ghost.at, ghost.n);
+      drawItem(p, ghost.at, ghost.n, this.biome);
       p.ctx.globalAlpha = 1;
       this.outline(p, ghost.at, ghost.ok ? C.g4 : C.r3, false);
     }
@@ -217,7 +240,7 @@ export class Editor {
     p.ctx.strokeStyle = color;
     p.ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
     if (!named) return;
-    const tag = label(KINDS[item.kind].name, C.y4);
+    const tag = label(tr(nameOf(this.biome, item.kind)), C.y4);
     p.ctx.drawImage(tag, Math.max(2, Math.min(W - tag.width - 2, Math.round(b.x + b.w / 2 - tag.width / 2))), b.y < 14 ? b.y + b.h + 2 : b.y - tag.height - 1);
   }
 
@@ -296,7 +319,7 @@ export class Editor {
     this.draft = next;
     this.facts = survey(next);
     this.selected = selected;
-    this.lab.show(next);
+    this.lab.show(next, this.biome);
     this.refresh();
   }
 
@@ -305,7 +328,7 @@ export class Editor {
     if (!draft) return;
     if (this.facts.missing.length) return this.say(tr('Give every activity a workstation in reach of the door first.'));
     this.saved = draft;
-    this.onSave?.(JSON.stringify(draft) === JSON.stringify(DEFAULT_LAYOUT) ? undefined : draft);
+    this.onSave?.(JSON.stringify(draft) === JSON.stringify(defaultLayout(this.biome)) ? undefined : draft);
     this.close();
   }
 
@@ -317,7 +340,7 @@ export class Editor {
     this.el.hidden = true;
     this.lab.edit = undefined;
     this.lab.canvas.style.cursor = '';
-    this.lab.show(this.saved);
+    this.lab.show(this.saved, this.biome);
   }
 
   private say(text: string): void {
