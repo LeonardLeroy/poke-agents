@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The scene is picked at the top of the layout editor (✎) and switches the lab straight away. The `pokeAgents.biome` setting is gone.
+
 ## 1.0.0 · Generation IX
 
 Every generation is in: the roster is complete.
