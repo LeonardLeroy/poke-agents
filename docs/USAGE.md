@@ -7,6 +7,9 @@ Back to the [README](../README.md).
 Open the **Poke Agents** panel (command `Poke Agents: Show Lab`). Sessions found in
 the open workspace appear on their own.
 
+The interface follows the VS Code display language: French when VS Code runs in French,
+English otherwise. Pokémon names follow `pokeAgents.speciesNames`.
+
 | Action | How |
 | --- | --- |
 | Zoom | Mouse wheel, or the `−` `+` buttons |
