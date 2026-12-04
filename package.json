@@ -112,6 +112,11 @@
           "minimum": 1,
           "description": "Hide sessions whose transcript has not changed for this many minutes."
         },
+        "pokeAgents.notifyWaiting": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a notification with the agent and its question when an agent waits for you, unless the lab is already in view. Guessed waits (without the agent CLI hooks) are notified after about 20 seconds."
+        },
         "pokeAgents.launchCommand": {
           "type": "string",
           "default": "",
