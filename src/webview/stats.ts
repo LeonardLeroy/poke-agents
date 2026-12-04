@@ -59,7 +59,7 @@ export class StatsPanel {
 }
 
 function section(s: SessionStats): HTMLElement {
-  const box = el('section', 'stats');
+  const box = el('section', 'stats-session');
   const subs = s.subagents.finished + s.subagents.running;
   const facts = [
     s.model,

@@ -743,7 +743,7 @@ canvas.dragging {
 }
 
 /* session statistics */
-.stats h3 {
+.stats-session h3 {
   margin: 6px 0 2px;
   font-size: 10px;
   color: var(--accent);
@@ -752,7 +752,7 @@ canvas.dragging {
   text-overflow: ellipsis;
 }
 
-.stats h4 {
+.stats-session h4 {
   margin: 4px 0 2px;
   font-size: 9px;
   text-transform: uppercase;
