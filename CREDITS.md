@@ -745,6 +745,94 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 719 | Diancie | Emmuffin | Emmuffin |
 | 720 | Hoopa | programmedsleepstate | Morei |
 | 721 | Volcanion | Dejais | ShyStarryRain |
+| 722 | Rowlet | Reimu\_needs\_$$$, Emmuffin | XModxGodX, Emmuffin |
+| 723 | Dartrix | Reimu\_needs\_$$$ | XModxGodX, baronessfaron |
+| 724 | Decidueye | Reimu\_needs\_$$$, Audino | ◥θ┴θ◤ |
+| 725 | Litten | Top_Kec | Emboarger |
+| 726 | Torracat | ◥θ┴θ◤, baronessfaron, Kawaiitron | G〜, Kawaiitron |
+| 727 | Incineroar | avalancheman, G〜, mixy:3 | none |
+| 728 | Popplio | ◥θ┴θ◤, JFain | ◥θ┴θ◤, JFain |
+| 729 | Brionne | ◥θ┴θ◤, baronessfaron | ◥θ┴θ◤, ShyStarryRain |
+| 730 | Primarina | baronessfaron, ◥θ┴θ◤, JFain | ◥θ┴θ◤ |
+| 731 | Pikipek | FlowerSnek | Emmuffin |
+| 732 | Trumbeak | unknown | none |
+| 733 | Toucannon | G〜 | none |
+| 734 | Yungoos | baronessfaron | Emmuffin |
+| 735 | Gumshoos | unknown | none |
+| 736 | Grubbin | Soulja | Emmuffin |
+| 737 | Charjabug | Soulja | Emmuffin |
+| 738 | Vikavolt | Soulja | G〜 |
+| 739 | Crabrawler | Soulja | G〜 |
+| 740 | Crabominable | Soulja | Chesyon, baronessfaron |
+| 741 | Oricorio | baronessfaron | baronessfaron |
+| 742 | Cutiefly | baronessfaron, Mitsubachi, Emmuffin | Caitemis, Emmuffin |
+| 743 | Ribombee | baronessfaron | Emboarger |
+| 744 | Rockruff | baronessfaron | baronessfaron |
+| 745 | Lycanroc | baronessfaron, Emmuffin, JFain | none |
+| 746 | Wishiwashi | baronessfaron | baronessfaron |
+| 747 | Mareanie | baronessfaron | ShyStarryRain |
+| 748 | Toxapex | baronessfaron | Emmuffin |
+| 749 | Mudbray | Ichor, bwappi | ShyStarryRain, bwappi |
+| 750 | Mudsdale | bwappi | <SKREE> |
+| 751 | Dewpider | Soulja | Keldaan |
+| 752 | Araquanid | Soulja | Keldaan, Soulja |
+| 753 | Fomantis | Emmuffin | Emmuffin |
+| 754 | Lurantis | baronessfaron | ShyStarryRain |
+| 755 | Morelull | baronessfaron | Caitemis |
+| 756 | Shiinotic | unknown | none |
+| 757 | Salandit | baronessfaron, Soulja | Emmuffin |
+| 758 | Salazzle | Soulja | Emmuffin |
+| 759 | Stufful | JFain | ShyStarryRain |
+| 760 | Bewear | baronessfaron | Emmuffin |
+| 761 | Bounsweet | baronessfaron | ◥θ┴θ◤ |
+| 762 | Steenee | JFain | Caitemis, ShyStarryRain |
+| 763 | Tsareena | baronessfaron | ◥θ┴θ◤ |
+| 764 | Comfey | baronessfaron | baronessfaron |
+| 765 | Oranguru | unknown | none |
+| 766 | Passimian | baronessfaron | Emmuffin |
+| 767 | Wimpod | Soulja | Emmuffin |
+| 768 | Golisopod | Soulja, Michael12 | G〜 |
+| 769 | Sandygast | Emmuffin | Emmuffin |
+| 770 | Palossand | baronessfaron | baronessfaron |
+| 771 | Pyukumuku | G〜, Soulja | G〜, Soulja |
+| 772 | Type: Null | Top_Kec | Top_Kec |
+| 773 | Silvally | Top_Kec | Top_Kec |
+| 774 | Minior | baronessfaron | Top_Kec |
+| 775 | Komala | Emmuffin | Emmuffin |
+| 776 | Turtonator | Emmuffin | Emmuffin |
+| 777 | Togedemaru | Emmuffin | Emmuffin |
+| 778 | Mimikyu | baronessfaron | ShyStarryRain |
+| 779 | Bruxish | baronessfaron | baronessfaron |
+| 780 | Drampa | Emmuffin | Emmuffin |
+| 781 | Dhelmise | baronessfaron | JuanmaSG |
+| 782 | Jangmo-o | Soulja, Top_Kec | Emmuffin |
+| 783 | Hakamo-o | Top_Kec | Top_Kec |
+| 784 | Kommo-o | Top_Kec | Top_Kec |
+| 785 | Tapu Koko | baronessfaron | ShyStarryRain |
+| 786 | Tapu Lele | baronessfaron | Caitemis |
+| 787 | Tapu Bulu | JFain | ShyStarryRain |
+| 788 | Tapu Fini | JFain, baronessfaron | baronessfaron, ShyStarryRain |
+| 789 | Cosmog | Emboarger, Yari | Emboarger |
+| 790 | Cosmoem | baronessfaron | ◥θ┴θ◤ |
+| 791 | Solgaleo | nataniel-sama | Caitemis |
+| 792 | Lunala | baronessfaron | baronessfaron |
+| 793 | Nihilego | Emmuffin | Emmuffin |
+| 794 | Buzzwole | Top_Kec, Soulja | Top_Kec |
+| 795 | Pheromosa | baronessfaron, Emmuffin | Morei |
+| 796 | Xurkitree | Top_Kec | Top_Kec |
+| 797 | Celesteela | Top_Kec | Top_Kec |
+| 798 | Kartana | Top_Kec, Soulja | Top_Kec |
+| 799 | Guzzlord | Top_Kec | Top_Kec |
+| 800 | Necrozma | Jhony-Rex, Top_Kec, Deeshura | none |
+| 801 | Magearna | baronessfaron | Caitemis |
+| 802 | Marshadow | Dejais | Caitemis |
+| 803 | Poipole | Emboarger | Emboarger, G〜 |
+| 804 | Naganadel | Top_Kec | Top_Kec |
+| 805 | Stakataka | Top_Kec | Top_Kec |
+| 806 | Blacephalon | Top_Kec | Top_Kec |
+| 807 | Zeraora | Emmuffin, Caitemis | Emmuffin, Caitemis |
+| 808 | Meltan | FlowerSnek | FlowerSnek |
+| 809 | Melmetal | Jhony-Rex, DeltaL, Soulja | Emmuffin |
 
 ## Lab scenery
 

@@ -165,7 +165,7 @@ test('the roster holds generation V and leaves out the species with no sprite', 
 test('the roster holds generation VI and leaves out the species with no sprite', () => {
   const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
   assert.equal(roster.filter((s) => s.gen === 6).length, 72);
-  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 721 }, (_, i) => i + 1));
+  assert.deepEqual(roster.filter((s) => s.gen <= 6).map((s) => s.id), Array.from({ length: 721 }, (_, i) => i + 1));
   const gen6 = ofGenerations(roster, [6]);
   assert.ok(gen6.every((s) => s.gen === 6));
   const missing = new Set(gen6.filter((s) => !s.sprite).map((s) => s.id));
@@ -178,6 +178,28 @@ test('the roster holds generation VI and leaves out the species with no sprite',
   assert.ok(Array.from({ length: 16 }, (_, seed) => evolveTo(roster, eevee, 6, seed).id).includes(700), 'Eevee can evolve into Sylveon');
   assert.equal(evolveTo(roster, findSpecies(roster, 'Litleo')!, 12, 0).id, 667, 'Litleo stays while Pyroar has no sprite');
   assert.ok(['Clefairy', 'Jigglypuff', 'Mr. Mime', 'Togepi', 'Marill', 'Snubbull', 'Ralts', 'Mawile'].every((n) => findSpecies(roster, n)!.types.includes('fairy')), 'older species carry the Fairy type');
+});
+
+test('the roster holds generation VII with the alolan forms and leaves out the species with no sprite', () => {
+  const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
+  assert.equal(roster.filter((s) => s.gen === 7).length, 88);
+  assert.deepEqual(roster.map((s) => s.id), Array.from({ length: 809 }, (_, i) => i + 1));
+  const gen7 = ofGenerations(roster, [7]);
+  assert.ok(gen7.every((s) => s.gen === 7));
+  const missing = new Set(gen7.filter((s) => !s.sprite).map((s) => s.id));
+  assert.ok(missing.has(732) && missing.has(735), 'Trumbeak and Gumshoos have no sprite yet');
+  for (let seed = 0; seed < 2000; seed++) assert.ok(!missing.has(pickSpecies(gen7, seed)!.id), 'species with no sprite are never picked');
+  assert.equal(findSpecies(roster, 'Type: Null')?.id, 772);
+  assert.equal(findSpecies(roster, 'Brindibou')?.id, 722);
+  assert.equal(pickSpecies(roster, 0, findSpecies(roster, 'Kommo-o'))?.id, 783, 'Kommo-o steps down to Hakamo-o');
+  assert.equal(evolveTo(roster, findSpecies(roster, 'Pikipek')!, 30, 0).id, 731, 'Pikipek stays while Trumbeak has no sprite');
+  const alolan = roster.filter((s) => s.forms?.some((f) => f.name === 'Alola')).map((s) => s.name);
+  for (const name of ['Rattata', 'Raichu', 'Vulpix', 'Ninetales', 'Meowth', 'Marowak']) assert.ok(alolan.includes(name), `Alolan ${name}`);
+  assert.ok(withForm(findSpecies(roster, 'Meowth')!, '0001').types.includes('dark'), 'Alolan Meowth is a dark type');
+});
+
+test('generation VII night creatures stay up', () => {
+  assert.ok([722, 723, 755, 756].every((id) => nocturnal(sp(id, 1, 0))), 'Rowlet, Dartrix, Morelull, Shiinotic');
 });
 
 test('generation VI night creatures stay up', () => {
@@ -229,4 +251,9 @@ test('the roster lists alolan forms with a sprite, automatic picks keep the usua
   assert.ok(roster.every((s) => (s.forms ?? []).every((f) => f.name === 'Alola' && /^\d{4}$/.test(f.key))), 'regional forms only');
   assert.equal(findSpecies(roster, 'Pikachu')!.forms, undefined, 'no cap or cosplay forms');
   for (let seed = 0; seed < 500; seed++) assert.equal(pickSpecies(roster, seed)!.form, undefined);
+});
+
+test('ultra beasts are as rare as legendary pokemon', () => {
+  const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
+  for (const id of [793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]) assert.ok(roster.find((s) => s.id === id)?.legendary, String(id));
 });
