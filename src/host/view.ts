@@ -33,6 +33,11 @@ export class LabViewProvider implements vscode.WebviewViewProvider {
     return this.view?.webview;
   }
 
+  /** The lab is on screen. */
+  get visible(): boolean {
+    return this.view?.visible === true;
+  }
+
   post(message: HostMessage): void {
     void this.view?.webview.postMessage(message);
   }
