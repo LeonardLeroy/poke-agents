@@ -89,6 +89,7 @@ without letting the lab change it. Edit it in the settings editor.
 | `pokeAgents.timeOfDay` | `clock` | `clock`, `day` or `night` |
 | `pokeAgents.weather` | `true` | Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches |
 | `pokeAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
+| `pokeAgents.frameRate` | `30` | Frames per second of the lab animation, `30` or `60`; the lab draws nothing while hidden |
 
 Commands: `Show Lab`, `Download Sprites for Offline Use`, `Clear Sprite Cache`, `Reset Customizations`,
 `Reset Pokédex`, `Reset Lab Layout`, `Install Agent CLI Hooks`, `Remove Agent CLI Hooks`.

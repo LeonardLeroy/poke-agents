@@ -41,5 +41,8 @@
   "config.speciesNames.description": "Language of Pokémon species names.",
   "config.speciesNames.enumDescriptions.auto": "French when VS Code runs in French, English otherwise.",
   "config.speciesNames.enumDescriptions.english": "English names.",
-  "config.speciesNames.enumDescriptions.french": "French names."
+  "config.speciesNames.enumDescriptions.french": "French names.",
+  "config.frameRate.description": "Frames per second of the lab animation while it is on screen. 30 is easier on the battery.",
+  "config.frameRate.enumDescriptions.30": "30 frames per second.",
+  "config.frameRate.enumDescriptions.60": "60 frames per second, smoother."
 }

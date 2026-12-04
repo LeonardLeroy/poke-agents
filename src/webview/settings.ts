@@ -65,8 +65,8 @@ export class SettingsPanel {
       row.append(box, name);
     } else if (s.type === 'enum') {
       const select = Object.assign(el('select'), { id });
-      for (const v of s.values) select.append(Object.assign(el('option', undefined, tr(v)), { value: v }));
-      select.addEventListener('change', () => set(select.value));
+      for (const v of s.values) select.append(Object.assign(el('option', undefined, typeof v === 'number' ? String(v) : tr(v)), { value: String(v) }));
+      select.addEventListener('change', () => set(s.values.find((v) => String(v) === select.value)));
       this.show.set(s.key, (v) => (select.value = String(v)));
       row.append(name, select);
     } else if (s.type === 'number') {

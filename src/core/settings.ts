@@ -5,7 +5,7 @@
 
 export type Control =
   | { type: 'boolean' }
-  | { type: 'enum'; values: readonly string[] }
+  | { type: 'enum'; values: readonly (string | number)[] }
   | { type: 'number'; min: number; integer?: true }
   | { type: 'list'; values: readonly (string | number)[] }
   /** Edited in the settings editor only: a list of paths or a map. */
@@ -44,6 +44,7 @@ export const SETTINGS: readonly Setting[] = [
   { key: 'timeOfDay', label: 'Lighting', group: 'Display', type: 'enum', values: ['clock', 'day', 'night'] },
   { key: 'weather', label: 'Weather', group: 'Display', type: 'boolean' },
   { key: 'speciesNames', label: 'Species names', group: 'Display', type: 'enum', values: ['auto', 'english', 'french'] },
+  { key: 'frameRate', label: 'Frames per second', group: 'Display', type: 'enum', values: [30, 60] },
 ];
 
 /** A value for a setting the panel edits, as the host should write it, or undefined when it does not fit. */
@@ -54,7 +55,7 @@ export function cleanSetting(key: unknown, value: unknown): unknown {
     case 'boolean':
       return typeof value === 'boolean' ? value : undefined;
     case 'enum':
-      return typeof value === 'string' && s.values.includes(value) ? value : undefined;
+      return (typeof value === 'string' || typeof value === 'number') && s.values.includes(value) ? value : undefined;
     case 'number':
       if (typeof value !== 'number' || !Number.isFinite(value) || value < s.min) return undefined;
       return s.integer ? Math.round(value) : value;

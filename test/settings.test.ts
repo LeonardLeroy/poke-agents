@@ -31,6 +31,9 @@ test('values from the view are checked before they are written', () => {
   assert.equal(cleanSetting('weather', 'no'), undefined);
   assert.equal(cleanSetting('timeOfDay', 'night'), 'night');
   assert.equal(cleanSetting('timeOfDay', 'noon'), undefined);
+  assert.equal(cleanSetting('frameRate', 60), 60);
+  assert.equal(cleanSetting('frameRate', '60'), undefined);
+  assert.equal(cleanSetting('frameRate', 45), undefined);
   assert.equal(cleanSetting('shinyRate', 7.6), 8);
   assert.equal(cleanSetting('shinyRate', -1), undefined);
   assert.equal(cleanSetting('activeMinutes', 0.5), undefined);
