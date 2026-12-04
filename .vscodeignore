@@ -9,3 +9,6 @@
 !CREDITS.md
 !LICENSE
 !CHANGELOG.md
+!package.nls.json
+!package.nls.*.json
+!l10n/**

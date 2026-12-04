@@ -15,3 +15,14 @@ test('commands and settings use the extension prefix', () => {
     assert.match(key, /^pokeAgents\./);
   }
 });
+
+const nls = (lang = '') => JSON.parse(readFileSync(new URL(`../package.nls${lang && `.${lang}`}.json`, import.meta.url), 'utf8')) as Record<string, string>;
+
+test('every manifest string has an English and a French text', () => {
+  const [en, fr] = [nls(), nls('fr')];
+  for (const [, key] of JSON.stringify(pkg).matchAll(/"%([\w.]+)%"/g)) assert.ok(key! in en, key);
+  assert.deepEqual(Object.keys(fr).sort(), Object.keys(en).sort());
+  // code spans such as `0` or `#pokeAgents.generations#` stay as they are
+  const code = (s: string) => (s.match(/`[^`]*`/g) ?? []).sort();
+  for (const key of Object.keys(en)) assert.deepEqual(code(fr[key]!), code(en[key]!), key);
+});
