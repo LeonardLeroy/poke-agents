@@ -230,7 +230,12 @@ export function slotsOf(item: Placed): Slot[] {
 }
 
 export function lightsOf(item: Placed): Light[] {
-  return (KINDS[item.kind].lights ?? []).map((l) => ({ ...l, x: flipX(item, l.x), y: item.y + l.y }));
+  return placeLights(item, KINDS[item.kind].lights);
+}
+
+/** Lights given from an item's origin, in the room: a biome may draw the item as something else with its own lights. */
+export function placeLights(item: Placed, lights: readonly Light[] = []): Light[] {
+  return lights.map((l) => ({ ...l, x: flipX(item, l.x), y: item.y + l.y }));
 }
 
 const overlap = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;

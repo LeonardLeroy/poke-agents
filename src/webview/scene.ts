@@ -1,4 +1,5 @@
-/** The lab built from a layout: background, furniture, workstations with their slots, and lighting. */
+/** The lab built from a layout in a biome: background, furniture, workstations with their slots, and lighting. */
+import type { Biome } from '../core/biome.ts';
 import {
   boxOf,
   COLS,
@@ -10,7 +11,7 @@ import {
   type KindId,
   type Layout,
   type Light,
-  lightsOf,
+  placeLights,
   type Material,
   mirrorOf,
   onTile,
@@ -37,6 +38,7 @@ const WOOD_END = 160;
 const FLOOR_Y = FLOOR_TOP * TILE;
 const WINDOWS = [112, 260] as const;
 const CLOCK = [158, 11] as const;
+const DOOR_AT = [168, 4] as const;
 
 export interface Piece {
   name?: string;
@@ -75,6 +77,9 @@ interface Art {
   /** Painted on the floor. */
   decal?(p: Pix, x: number, y: number): void;
   animate?(p: Pix, x: number, y: number, n: number, t: number, busy: boolean): void;
+  /** A biome's own piece in place of the kind: its name when hovered and its lights, from the item origin. */
+  name?: string;
+  lights?: Light[];
 }
 
 const sprites = new Map<string, HTMLCanvasElement>();
@@ -160,6 +165,153 @@ const ART: Record<KindId, Art> = {
   'desk-mat': { decal: (p, x, y) => art.deskMat(p, x, y, 144, 124) },
 };
 
+/** How a biome looks: its backdrop, the colors its furniture is made of, and the few pieces it draws its own way. */
+interface Look {
+  /** The wall or backdrop above the floor, with the door and the window frames. */
+  wall(p: Pix): void;
+  /** Openings on the sky, by their left edge. */
+  windows: readonly number[];
+  clock?: true;
+  snow?: true;
+  /** The room's side and front border. */
+  edge: string;
+  /** Palette colors of the lab furniture swapped for the biome's materials. */
+  tones?: Readonly<Record<string, string>>;
+  art?: Partial<Record<KindId, Art>>;
+  /** Darkness at its lowest: a cave stays dim and lit by its lanterns. */
+  dim?: number;
+}
+
+const fir = (snowy: boolean): Art => ({ name: 'Fir', parts: (n) => [part(once(`fir${n}${snowy}`, () => art.fir(PLANTS[n] ?? 30 + n, snowy)), 0, 0, 'round')] });
+/** A fire whose flames are drawn every frame, `w` wide with their base at `x, y` from the item. */
+const fire = (x: number, y: number, w: number): Art['animate'] => (p, ix, iy, _n, t) => art.flame(p, ix + x, iy + y, w, t);
+const glow = (x: number, y: number, r: number, rgb = WARM, a = 0.6): Light[] => [{ x, y, r, rgb, a }];
+
+const LOOKS: Record<Biome, Look> = {
+  lab: {
+    wall(p) {
+      art.doorMat(p, 166, 33);
+      art.wall(p, W);
+      for (const x of WINDOWS) art.windowFrame(p, x, 4);
+      art.clockFace(p, CLOCK[0], CLOCK[1]);
+      art.door(p, ...DOOR_AT);
+      art.badgeCase(p, 398, 8);
+      for (const x of [300, 332, 364]) art.cables(p, x);
+    },
+    windows: WINDOWS,
+    clock: true,
+    edge: C.wa0,
+  },
+  forest: {
+    wall(p) {
+      art.forestWall(p, W);
+      for (const x of WINDOWS) art.leafFrame(p, x, 4);
+      art.archway(p, ...DOOR_AT, C.g1);
+    },
+    windows: WINDOWS,
+    edge: C.g0,
+    // metal turns to wood, the lab's grey mats to moss
+    tones: { [C.m1]: C.w1, [C.m2]: C.w2, [C.m3]: C.w3, [C.m4]: C.w4, [C.m5]: C.w5, [C.m6]: C.w6, [C.t0]: C.g1, '#6c7794': C.g2, [C.t1]: C.g3, [C.t3]: C.g4 },
+    art: {
+      'floor-lamp': { name: 'Campfire', parts: () => [part(once('campfire', art.campfire), -2, 28)], lights: glow(6, 30, 48), animate: fire(1, 35, 10) },
+      plant: fir(false),
+      'coffee-corner': { name: 'Tent', parts: () => [part(once('tent', art.tent))], lights: [] },
+      cushions: {
+        name: 'Sleeping bags',
+        decal(p, x, y) {
+          art.sleepingBag(p, x, y, C.r2, C.r1);
+          art.sleepingBag(p, x + 32, y + 18, C.b2, C.b1);
+          art.sleepingBag(p, x + 64, y, C.g3, C.g2);
+        },
+      },
+    },
+  },
+  beach: {
+    wall(p) {
+      art.shackWall(p, W);
+      for (const x of WINDOWS) art.windowFrame(p, x, 4);
+      art.door(p, ...DOOR_AT);
+    },
+    windows: WINDOWS,
+    edge: '#5e5244',
+    // driftwood bleached by the sun, straw mats
+    tones: {
+      [C.w0]: '#3b3128', [C.w1]: '#5e5244', [C.w2]: '#7f705c', [C.w3]: '#a08f76', [C.w4]: '#bfb092', [C.w5]: '#d9cdb0', [C.w6]: '#efe6d0',
+      [C.t0]: '#8a6a32', '#6c7794': '#c9a65a', [C.t1]: '#b08d48', [C.t3]: '#e2c681',
+    },
+    art: {
+      'floor-lamp': { name: 'Tiki torch', parts: () => [part(once('torch', art.torch))], lights: glow(6, 4, 44), animate: fire(4, 6, 5) },
+      plant: { name: 'Palm tree', parts: () => [part(once('palm', art.palm), -4, -12, 'round')] },
+      'coffee-corner': { name: 'Parasol', parts: () => [part(once('parasol', art.parasol))], lights: [] },
+      lounge: { name: 'Beach towels', decal: art.towels },
+    },
+  },
+  cave: {
+    wall(p) {
+      art.caveWall(p, W);
+      art.archway(p, ...DOOR_AT, C.m2);
+    },
+    windows: [],
+    edge: C.m0,
+    dim: 0.6,
+    // stone slabs for desks and shelves, moss for mats
+    tones: {
+      [C.w0]: C.m0, [C.w1]: C.m1, [C.w2]: C.m2, [C.w3]: C.m3, [C.w4]: C.m4, [C.w5]: C.m5, [C.w6]: C.m6,
+      [C.t0]: '#1d2a24', '#6c7794': '#33463a', [C.t1]: '#2a3a30', [C.t3]: '#4d6656',
+    },
+    art: {
+      'floor-lamp': { name: 'Lantern', parts: () => [part(once('lantern', art.lantern), 0, 0, 'round')], lights: glow(9, 10, 46) },
+      plant: { name: 'Crystals', parts: (n) => [part(once(`crystals${n}`, () => art.crystals(PLANTS[n] ?? 30 + n)), 0, 0, 'round')], lights: glow(10, 18, 24, '190, 140, 255', 0.5) },
+    },
+  },
+  snow: {
+    wall(p) {
+      art.doorMat(p, 166, 33);
+      art.logWall(p, W);
+      for (const x of WINDOWS) art.snowyFrame(p, x + 2, 6);
+      art.clockFace(p, CLOCK[0], CLOCK[1]);
+      art.door(p, ...DOOR_AT);
+    },
+    windows: WINDOWS,
+    clock: true,
+    snow: true,
+    edge: C.w0,
+    // a wool rug for the grey mats
+    tones: { [C.t0]: C.r0, '#6c7794': C.r1, [C.t1]: C.r2, [C.t3]: C.pa2 },
+    art: {
+      'coffee-corner': { name: 'Fireplace', parts: () => [part(once('fireplace', art.fireplace))], lights: glow(16, 28, 56), animate: fire(9, 32, 14) },
+      plant: fir(true),
+    },
+  },
+};
+
+/** Room around a decal drawn into its own sprite: a rug's fringe hangs past its box. */
+const PAD = 4;
+const toned = new Map<string, HTMLCanvasElement>();
+
+/** How a kind is drawn in a biome: its own piece there, or the lab's in the biome's colors. */
+function artOf(biome: Biome, kind: KindId): Art {
+  const { tones, art: own } = LOOKS[biome];
+  const base = ART[kind];
+  if (own?.[kind]) return { ...own[kind] };
+  if (!tones) return base;
+  const tone = (key: string, src: () => HTMLCanvasElement) => toned.get(key) ?? toned.set(key, art.recolor(src(), tones)).get(key)!;
+  const { box } = KINDS[kind];
+  return {
+    ...base,
+    parts: base.parts && ((n) => base.parts!(n).map((pt, i) => ({ ...pt, sprite: tone(`${biome}:${kind}:${n}:${i}`, () => pt.sprite) }))),
+    decal:
+      base.decal &&
+      ((p, x, y) => {
+        const flat = tone(`${biome}:${kind}`, () => art.sprite(box.w + 2 * PAD, box.h + 2 * PAD, (q) => base.decal!(q, PAD - box.x, PAD - box.y)));
+        p.ctx.drawImage(flat, x + box.x - PAD, y + box.y - PAD);
+      }),
+  };
+}
+
+/** The name of a kind as a biome draws it. */
+export const nameOf = (biome: Biome, kind: KindId): string => LOOKS[biome].art?.[kind]?.name ?? KINDS[kind].name;
+
 /** Runs `draw` mirrored left to right around `mirror / 2`, when set. */
 function mirrored(ctx: CanvasRenderingContext2D, mirror: number | undefined, draw: () => void): void {
   if (mirror === undefined) return draw();
@@ -205,12 +357,12 @@ function wallPieces(): Piece[] {
   ];
 }
 
-function furniture(layout: Layout): Piece[] {
+function furniture(layout: Layout, biome: Biome): Piece[] {
   const list = wallPieces();
   const ns = numbers(layout.items);
   layout.items.forEach((item, i) => {
     const kind = KINDS[item.kind];
-    const { parts, rect, animate } = ART[item.kind];
+    const { parts, rect, animate, lights } = artOf(biome, item.kind);
     const n = ns[i]!;
     const mirror = mirrorOf(item);
     const place = ({ x, y, w, h }: Rect) => ({ x: mirror === undefined ? item.x + x : mirror - item.x - x - w, y: item.y + y, w, h });
@@ -218,11 +370,11 @@ function furniture(layout: Layout): Piece[] {
     const [main, ...rest] = parts?.(n) ?? [];
     list.push({
       ...(main ? { sprite: main.sprite, shadow: main.shadow, ...place(sized(main)) } : { layer: 'floor' as const, ...place(rect ?? kind.box) }),
-      name: kind.deco ? undefined : kind.name,
+      name: kind.deco ? undefined : nameOf(biome, item.kind),
       activity: kind.activity,
       mirror,
       slots: slotsOf(item),
-      lights: lightsOf(item),
+      lights: placeLights(item, lights ?? kind.lights),
       ...(item.kind === 'hatch' ? { hatch: true as const } : {}),
       animate: animate && ((p, t, busy) => animate(p, item.x, item.y, n, t, busy)),
     });
@@ -244,6 +396,9 @@ const FLOORS: Record<Material, (p: Pix) => void> = {
   m: (p) => art.matFloor(p, 0, FLOOR_Y, W, H - FLOOR_Y),
   c: (p) => art.carpetFloor(p, 0, FLOOR_Y, W, H - FLOOR_Y),
   t: (p) => art.tatamiFloor(p, 0, FLOOR_Y, W, H - FLOOR_Y, 63),
+  g: (p) => art.grassFloor(p, 0, FLOOR_Y, W, H - FLOOR_Y, 17),
+  s: (p) => art.sandFloor(p, 0, FLOOR_Y, W, H - FLOOR_Y, 19),
+  r: (p) => art.rockFloor(p, 0, FLOOR_Y, W, H - FLOOR_Y, 23),
 };
 /** Mats, carpets and tatami cover whole tiles, with a rim along their edge. */
 const RIMS: Partial<Record<Material, readonly string[]>> = { m: art.MAT_RIM, c: art.CARPET_RIM, t: art.TATAMI_RIM };
@@ -274,21 +429,16 @@ function paintFloor(p: Pix, floor: readonly string[]): void {
   }
 }
 
-function background(layout: Layout, pieces: readonly Piece[]): HTMLCanvasElement {
+function background(layout: Layout, pieces: readonly Piece[], biome: Biome): HTMLCanvasElement {
+  const look = LOOKS[biome];
   return art.sprite(W, H, (p) => {
     paintFloor(p, layout.floor);
     // rugs and mats, the biggest first so smaller ones lie on top
     const area = (item: Placed) => boxOf(item).w * boxOf(item).h;
-    const flat = layout.items.filter((item) => ART[item.kind].decal).sort((a, b) => area(b) - area(a));
-    for (const item of flat) mirrored(p.ctx, mirrorOf(item), () => ART[item.kind].decal!(p, item.x, item.y));
-    art.doorMat(p, 166, 33);
-    art.wall(p, W);
-    for (const x of WINDOWS) art.windowFrame(p, x, 4);
-    art.clockFace(p, CLOCK[0], CLOCK[1]);
-    art.door(p, 168, 4);
+    const flat = layout.items.filter((item) => ART[item.kind].decal || look.art?.[item.kind]?.decal).sort((a, b) => area(b) - area(a));
+    for (const item of flat) mirrored(p.ctx, mirrorOf(item), () => artOf(biome, item.kind).decal?.(p, item.x, item.y));
+    look.wall(p);
     art.whiteboard(p, 200, 4, 5);
-    art.badgeCase(p, 398, 8);
-    for (const x of [300, 332, 364]) art.cables(p, x);
     // the wall casts a soft shadow on the floor
     p.rect(0, 32, W, 2, 'rgba(10, 8, 24, 0.3)');
     p.h(0, 34, W, 'rgba(10, 8, 24, 0.14)');
@@ -298,13 +448,13 @@ function background(layout: Layout, pieces: readonly Piece[]): HTMLCanvasElement
       if (piece.shadow === 'round') p.ellipse(piece.x + (piece.w >> 1), bottom - 1, (piece.w >> 1) - 2, 2, 'rgba(10, 8, 24, 0.28)');
       else art.contactShadow(p.ctx, piece.x, bottom - 1, piece.w);
     }
-    art.roomEdges(p, W, H);
+    art.roomEdges(p, W, H, look.edge);
   });
 }
 
 /** An item alone at its place, floor art then sprites, for the editor's palette and previews. */
-export function drawItem(p: Pix, item: Placed, n = 0): void {
-  const { parts, decal } = ART[item.kind];
+export function drawItem(p: Pix, item: Placed, n = 0, biome: Biome = 'lab'): void {
+  const { parts, decal } = artOf(biome, item.kind);
   mirrored(p.ctx, mirrorOf(item), () => {
     decal?.(p, item.x, item.y);
     for (const { sprite, x, y } of parts?.(n) ?? []) p.ctx.drawImage(sprite, item.x + x, item.y + y);
@@ -372,6 +522,10 @@ export function poolOf({ r, rgb }: Light): HTMLCanvasElement {
 
 export class Scene {
   readonly layout: Layout;
+  readonly biome: Biome;
+  /** Darkness at its lowest in this biome. */
+  readonly dim: number;
+  private readonly look: Look;
   readonly pieces: Piece[];
   readonly background: HTMLCanvasElement;
   /** Blocked tiles, `row * COLS + col`. */
@@ -381,13 +535,16 @@ export class Scene {
   /** Furniture drawn in depth order with the actors, by bottom edge. */
   readonly sorted: Piece[];
 
-  constructor(layout: Layout = DEFAULT_LAYOUT) {
+  constructor(layout: Layout = DEFAULT_LAYOUT, biome: Biome = 'lab') {
     this.layout = layout;
+    this.biome = biome;
+    this.look = LOOKS[biome];
+    this.dim = this.look.dim ?? 0;
     const { solid, reach } = survey(layout);
     this.solid = solid;
     this.reach = reach;
-    this.pieces = furniture(layout);
-    this.background = background(layout, this.pieces);
+    this.pieces = furniture(layout, biome);
+    this.background = background(layout, this.pieces, biome);
     this.sorted = this.pieces.filter((p) => !p.layer).sort((a, b) => a.y + a.h - (b.y + b.h));
   }
 
@@ -409,8 +566,11 @@ export class Scene {
   drawWall(p: Pix, t: number, date: Date, dark: number, busy: ReadonlySet<Piece>, weather: Weather, still: boolean): void {
     // the sun rises in the right window and sets in the left one
     const dawn = date.getHours() < 12;
-    WINDOWS.forEach((x, i) => art.sky(p, x + 2, 6, 28, 16, dark, dawn, i === (dawn ? 1 : 0), t, weather, still));
-    art.clockHands(p, CLOCK[0], CLOCK[1], date);
+    this.look.windows.forEach((x, i) => {
+      art.sky(p, x + 2, 6, 28, 16, dark, dawn, i === (dawn ? 1 : 0), t, weather, still);
+      if (this.look.snow) art.snowfall(p, x + 2, 6, 28, 16, t);
+    });
+    if (this.look.clock) art.clockHands(p, CLOCK[0], CLOCK[1], date);
     for (const piece of this.pieces) if (piece.layer === 'wall') piece.animate?.(p, t, busy.has(piece));
   }
 
@@ -445,7 +605,7 @@ export class Scene {
       const rgb = mix([255, 244, 214], dawn ? [255, 200, 220] : [255, 180, 120], Math.min(1, dark * 2)).join(', ');
       const shine = (1 - dark) * (1 + strength * SHAFTS[kind]);
       const wt = still ? 0 : t;
-      for (const x of WINDOWS) {
+      for (const x of this.look.windows) {
         for (let j = 0; j < len; j++) {
           const a = Math.ceil((1 - j / len) * 4) / 4;
           g.fillStyle = `rgba(${rgb}, ${(0.11 * a * shine).toFixed(3)})`;
