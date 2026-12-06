@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { activityOf, detailOf, itemOf } from '../src/core/activity.ts';
-import { cleanText, parseLine } from '../src/core/transcript.ts';
+import { cleanText, parseLine, RELEVANT_LINE } from '../src/core/transcript.ts';
 import { noticeLine, promptLine, resultLine, textLine, toolLine } from './fixtures.ts';
 
 test('tool calls, results, usage and turn end are extracted', () => {
@@ -78,4 +78,15 @@ test('background tasks: launches name their task, notifications report back and 
   assert.deepEqual(agent, [{ kind: 'result', id: 'a1', error: false, async: true, t: 12 }]);
   assert.deepEqual(parseLine(noticeLine('bg1', 20, 'completed')), [{ kind: 'notice', task: 'bg1', status: 'completed', t: 20 }]);
   assert.deepEqual(parseLine(noticeLine('mon1', 21)), [{ kind: 'notice', task: 'mon1', t: 21 }]);
+});
+
+test('derived-from names the session continued directly', () => {
+  const line = JSON.stringify({
+    type: 'derived-from',
+    sessionId: 'c',
+    sessions: [{ id: 'a', via: 'compact' }, { id: 'b', via: 'compact' }, { id: 'b', via: 'fork' }, { id: 'a', via: 'launch', started: 'c' }, { id: 'b', via: 'launch', started: 'c' }],
+  });
+  assert.deepEqual(parseLine(line), [{ kind: 'derived', from: 'b' }]);
+  assert.ok(RELEVANT_LINE.test(line));
+  assert.deepEqual(parseLine(JSON.stringify({ type: 'derived-from', sessionId: 'c', sessions: [{ id: 'c', via: 'compact' }] })), []);
 });

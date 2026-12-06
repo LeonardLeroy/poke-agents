@@ -42,6 +42,8 @@ interface Agent extends Omit<AgentView, 'activity' | 'maybeWaiting' | 'tool' | '
   lastUsageId?: string;
   background: boolean;
   promptSeen: boolean;
+  /** Time of the prompt that set `task`. */
+  taskAt?: number;
   /** Todos seen turning completed, over every todo list of the agent. */
   todosDone: number;
   /** Id in the sub-agent's transcript file name, which hook events use. */
@@ -97,6 +99,10 @@ export class AgentStore {
   private readonly spawners = new Map<string, string>();
   /** Sessions a hook event came from. */
   private readonly hooked = new Set<string>();
+  /** A resumed session to the session it continues, which keeps the same Pokémon. */
+  private readonly aliases = new Map<string, string>();
+  /** A resumed session whose earlier session is not in the lab yet, to that session. */
+  private readonly waiting = new Map<string, string>();
 
   private create(id: string, sessionId: string, t: number, patch: Partial<Agent>): Agent {
     const a: Agent = {
@@ -128,8 +134,60 @@ export class AgentStore {
   }
 
   ensureSession(sessionId: string, t = Date.now()): string {
-    if (!this.agents.has(sessionId)) this.create(sessionId, sessionId, t, {});
-    return sessionId;
+    const id = this.resolve(sessionId);
+    if (this.agents.has(id)) return id;
+    // a resumed session read before the one it continues hands its agent over to it
+    const resumed = [...this.waiting].find(([, from]) => from === id)?.[0];
+    const a = resumed && this.agents.get(resumed);
+    if (a) {
+      this.agents.delete(a.id);
+      this.handOver(a.id, id);
+      [a.id, a.sessionId] = [id, id];
+      this.agents.set(id, a);
+    } else this.create(id, id, t, {});
+    return id;
+  }
+
+  /** The session a resumed session continues, or the session itself. */
+  resolve(sessionId: string): string {
+    const seen = new Set<string>();
+    let id = sessionId;
+    while (this.aliases.has(id) && !seen.has(id)) {
+      seen.add(id);
+      id = this.aliases.get(id)!;
+    }
+    return id;
+  }
+
+  /**
+   * A resumed session takes over the session it continues directly: same agent, so same Pokémon,
+   * nickname and level. An earlier session that is not in the lab is waited for, not created, so a
+   * long chain of resumes does not change the Pokémon of the one on screen.
+   */
+  private continueSession(agentId: string, from: string): void {
+    const a = this.agents.get(agentId);
+    const target = this.resolve(from);
+    if (!a || a.kind !== 'orchestrator' || a.id !== a.sessionId || target === agentId) return;
+    const host = this.agents.get(target);
+    if (!host) {
+      this.waiting.set(agentId, target);
+      return;
+    }
+    if (!a.title.startsWith('Session ')) host.title = a.title;
+    this.agents.delete(agentId);
+    this.handOver(agentId, target);
+  }
+
+  /** Everything that pointed at a session now points at the one that replaces it. */
+  private handOver(from: string, to: string): void {
+    this.aliases.set(from, to);
+    this.waiting.delete(from);
+    for (const a of this.agents.values()) {
+      if (a.parentId === from) a.parentId = to;
+      if (a.sessionId === from) a.sessionId = to;
+    }
+    for (const [tool, owner] of this.spawners) if (owner === from) this.spawners.set(tool, to);
+    if (this.hooked.delete(from)) this.hooked.add(to);
   }
 
   /** Registers a sub-agent transcript found on disk and returns its agent id. */
@@ -139,7 +197,7 @@ export class AgentStore {
     if (!a) {
       const parentId = (meta.toolUseId && this.spawners.get(meta.toolUseId)) || this.ensureSession(sessionId, t);
       const parent = this.agents.get(parentId);
-      a = this.create(id, sessionId, t, {
+      a = this.create(id, this.resolve(sessionId), t, {
         kind: 'subagent',
         parentId,
         depth: meta.spawnDepth ?? (parent?.depth ?? 0) + 1,
@@ -154,9 +212,14 @@ export class AgentStore {
   }
 
   apply(agentId: string, events: TranscriptEvent[]): void {
-    const a = this.agents.get(agentId);
-    if (!a) return;
-    for (const e of events) this.applyOne(a, e);
+    for (const e of events) {
+      if (e.kind === 'derived') {
+        this.continueSession(agentId, e.from);
+        continue;
+      }
+      const a = this.agents.get(this.resolve(agentId));
+      if (a) this.applyOne(a, e);
+    }
   }
 
   private applyOne(a: Agent, e: TranscriptEvent): void {
@@ -178,7 +241,8 @@ export class AgentStore {
         return;
       case 'prompt':
         if (afterStop(a, e.t)) a.turnEnded = false;
-        if (a.kind === 'orchestrator') a.task = clip(e.text, 240);
+        // a resumed session can be read before the one it continues: an older prompt keeps the newer task
+        if (a.kind === 'orchestrator' && e.t >= (a.taskAt ?? 0)) [a.task, a.taskAt] = [clip(e.text, 240), e.t];
         else if (!a.task) a.task = clip(e.text, 240);
         if (!a.promptSeen && a.kind === 'orchestrator' && a.title.startsWith('Session ')) a.title = clip(e.text, 48);
         a.promptSeen = true;
@@ -300,6 +364,7 @@ export class AgentStore {
   removeSession(sessionId: string): void {
     for (const [id, a] of this.agents) if (a.sessionId === sessionId) this.agents.delete(id);
     this.hooked.delete(sessionId);
+    this.waiting.delete(sessionId);
     for (const [tool, owner] of this.spawners) if (owner === sessionId || owner.startsWith(sessionId + '/')) this.spawners.delete(tool);
   }
 
@@ -332,10 +397,11 @@ export class AgentStore {
 
   /** Merges a lifecycle event from the CLI hooks; events older than the transcript activity they target are ignored. */
   hook(e: HookEvent): void {
-    const o = this.agents.get(e.session);
+    const session = this.resolve(e.session);
+    const o = this.agents.get(session);
     if (!o || o.kind !== 'orchestrator') return;
-    this.hooked.add(e.session);
-    const team = [...this.agents.values()].filter((a) => a.sessionId === e.session && a.doneAt === undefined);
+    this.hooked.add(session);
+    const team = [...this.agents.values()].filter((a) => a.sessionId === session && a.doneAt === undefined);
     switch (e.event) {
       case 'Notification': {
         if (!isPermissionPrompt(e)) return;

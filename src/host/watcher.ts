@@ -123,6 +123,7 @@ export class SessionWatcher {
           if (!stat || now - stat.mtimeMs > opts.activeMs) continue;
           const sessionId = f.name.slice(0, -'.jsonl'.length);
           live.add(sessionId);
+          live.add(this.store.resolve(sessionId));
           this.track(file, sessionId, this.store.ensureSession(sessionId, stat.mtimeMs));
           await this.scanSubagents(path.join(projectDir, sessionId, 'subagents'), sessionId, now, opts.activeMs);
         }
