@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Sprites come from [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites), a mirror of PMD Sprite Collab synced every week, with Sprite Collab itself as fallback: the lab keeps working if either source goes away.
+- A resumed conversation keeps its Pokémon. It used to show up as a second one, while the original stayed idle.
+
 ## 1.1.0
 
 - New icon: a detailed pixel art Poké Ball.
