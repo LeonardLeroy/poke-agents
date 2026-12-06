@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- New icon: a detailed pixel art Poké Ball.
+- The Pokédex counts all 1025 species. Species without a sprite yet show as a `?` tile, and each generation chip tells how many are missing.
+- Long running commands, web fetches and MCP tools no longer show "needs approval" while they simply run. Permission modes that never ask are respected.
+- The timeline and its time button are gone; session statistics stay.
+- Community: join the [Poke Agents Discord](https://discord.gg/rjkrThThhT). The Marketplace Q&A link opens it.
+
 ## 1.0.1
 
 - The scene is picked at the top of the layout editor (✎) and switches the lab straight away. The `pokeAgents.biome` setting is gone.
