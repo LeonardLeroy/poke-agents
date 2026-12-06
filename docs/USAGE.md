@@ -38,6 +38,7 @@ generation and type, and previews the walk cycle before you apply it.
 
 The Pokédex counts every species of each generation, and the ones not drawn yet in PMD
 Sprite Collab show as a dim `?` tile, counted on their generation chip (`Gen V · 3/156 · 15?`).
+A sprite still unfinished there shows as soon as it walks and idles.
 
 An orchestrator running 3 or more sub-agents at once gets a mega boost: a burst of
 crystal shards, then an aura in its type color until the team shrinks.
@@ -123,6 +124,9 @@ Collab when the mirror is unreachable or does not have a sprite yet. To work wit
 network, run **Poke Agents: Download Sprites for Offline Use** and pick a generation or all of them: every
 sprite (normal, shiny and regional forms) is fetched with a cancellable progress, and sprites already on disk
 are skipped. Once done, the lab needs no network at all. Run the command again to retry sprites that failed.
+
+When a sprite changes in Sprite Collab, the next release of the extension knows it and downloads that sprite
+again the next time it shows up; offline, the copy on disk keeps working.
 
 **Poke Agents: Clear Sprite Cache** shows the space the cache takes and asks before deleting it.
 

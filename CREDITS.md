@@ -33,10 +33,10 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 023 | Ekans | CHUNSOFT, Emmuffin | Emmuffin |
 | 024 | Arbok | CHUNSOFT | Moo, Morei |
 | 025 | Pikachu | CHUNSOFT | SilverDeoxys563 |
-| 026 | Raichu | CHUNSOFT, Grimlin, Top_Kec | none |
+| 026 | Raichu | CHUNSOFT, Grimlin, Top_Kec | G〜 |
 | 026 | Raichu (Alola) | baronessfaron | ShyStarryRain |
 | 027 | Sandshrew | CHUNSOFT, Emboarger, 3P1C | ShyStarryRain |
-| 027 | Sandshrew (Alola) | Top_Kec, baronessfaron | none |
+| 027 | Sandshrew (Alola) | Top_Kec, baronessfaron | Top_Kec |
 | 028 | Sandslash | CHUNSOFT, Emmuffin | SilverDeoxys563, XModxGodX, Emmuffin |
 | 028 | Sandslash (Alola) | baronessfaron | rhys |
 | 029 | Nidoran♀ | CHUNSOFT | lokatts |
@@ -75,7 +75,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 055 | Golduck | CHUNSOFT | El_Pangoro_Parse |
 | 056 | Mankey | CHUNSOFT | El_Pangoro_Parse |
 | 057 | Primeape | CHUNSOFT | G〜 |
-| 058 | Growlithe | CHUNSOFT, Emmuffin, JustAGunk | none |
+| 058 | Growlithe | CHUNSOFT, Emmuffin, JustAGunk | Audino, Emmuffin |
 | 058 | Growlithe (Hisui) | baronessfaron | ShyStarryRain, baronessfaron |
 | 059 | Arcanine | CHUNSOFT | Tacocoa, baronessfaron |
 | 059 | Arcanine (Hisui) | baronessfaron, Emmuffin | Emmuffin |
@@ -170,7 +170,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 129 | Magikarp | CHUNSOFT | Scizivire, Noo |
 | 130 | Gyarados | CHUNSOFT | Noo, Emmuffin |
 | 131 | Lapras | CHUNSOFT | RaoKurai |
-| 132 | Ditto | CHUNSOFT, Caitemis | none |
+| 132 | Ditto | CHUNSOFT, Caitemis | ShyStarryRain |
 | 133 | Eevee | CHUNSOFT | baronessfaron |
 | 134 | Vaporeon | CHUNSOFT | Emmuffin |
 | 135 | Jolteon | CHUNSOFT, dmDash | Lovi, Morei |
@@ -188,7 +188,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 145 | Zapdos (Galar) | Jhony-Rex, Caitemis | Morei |
 | 146 | Moltres | CHUNSOFT | Emmuffin |
 | 146 | Moltres (Galar) | Jhony-Rex | Morei |
-| 147 | Dratini | CHUNSOFT, JFain | none |
+| 147 | Dratini | CHUNSOFT, JFain | Pencil |
 | 148 | Dragonair | CHUNSOFT | Lovi |
 | 149 | Dragonite | CHUNSOFT, SethY, Deeshura | Deeshura |
 | 150 | Mewtwo | CHUNSOFT, JFain | El_Pangoro_Parse, JFain |
@@ -203,8 +203,8 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 158 | Totodile | CHUNSOFT | Moo |
 | 159 | Croconaw | CHUNSOFT | Audino |
 | 160 | Feraligatr | CHUNSOFT | Audino |
-| 161 | Sentret | CHUNSOFT, Emmuffin, Neat_Neato | none |
-| 162 | Furret | CHUNSOFT, Neat_Neato | none |
+| 161 | Sentret | CHUNSOFT, Emmuffin, Neat_Neato | Lovi, Emmuffin |
+| 162 | Furret | CHUNSOFT, Neat_Neato | Anonymous |
 | 163 | Hoothoot | CHUNSOFT | Lovi, Noo |
 | 164 | Noctowl | CHUNSOFT, Emmuffin | Pencil, Noo, Emmuffin |
 | 165 | Ledyba | CHUNSOFT, JFain | Pokejavi. |
@@ -213,7 +213,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 168 | Ariados | CHUNSOFT | Prismatic |
 | 169 | Crobat | CHUNSOFT | Chi |
 | 170 | Chinchou | CHUNSOFT | Prismatic |
-| 171 | Lanturn | CHUNSOFT, JFain | none |
+| 171 | Lanturn | CHUNSOFT, JFain | Prismatic |
 | 172 | Pichu | CHUNSOFT, Spikey-Valentine | Lovi, Spikey-Valentine |
 | 173 | Cleffa | CHUNSOFT | Anonymous |
 | 174 | Igglybuff | CHUNSOFT | Anonymous |
@@ -233,7 +233,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 188 | Skiploom | CHUNSOFT | Anonymous, Morei |
 | 189 | Jumpluff | CHUNSOFT | Anonymous |
 | 190 | Aipom | CHUNSOFT, JFain | Prismatic, Noo, JFain |
-| 191 | Sunkern | CHUNSOFT, Emboarger | none |
+| 191 | Sunkern | CHUNSOFT, Emboarger | Tacocoa |
 | 192 | Sunflora | CHUNSOFT | Tacocoa |
 | 193 | Yanma | CHUNSOFT | Moo |
 | 194 | Wooper | CHUNSOFT, Anon, Uni | Prismatic, Caitemis, Uni |
@@ -247,7 +247,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 200 | Misdreavus | CHUNSOFT, Emboarger | Emmuffin |
 | 201 | Unown | CHUNSOFT | Tacocoa |
 | 202 | Wobbuffet | CHUNSOFT | Tacocoa, Noo |
-| 203 | Girafarig | CHUNSOFT, JFain | none |
+| 203 | Girafarig | CHUNSOFT, JFain | Emmuffin |
 | 204 | Pineco | CHUNSOFT | Tacocoa |
 | 205 | Forretress | CHUNSOFT | G〜, Tacocoa |
 | 206 | Dunsparce | CHUNSOFT, G〜, Hanbei | G〜 |
@@ -260,7 +260,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 212 | Scizor | CHUNSOFT | Anonymous |
 | 213 | Shuckle | CHUNSOFT | Anonymous, Noo |
 | 214 | Heracross | CHUNSOFT | Prismatic |
-| 215 | Sneasel | CHUNSOFT, JFain, Grimlin | none |
+| 215 | Sneasel | CHUNSOFT, JFain, Grimlin | Lovi, Emboarger |
 | 215 | Sneasel (Hisui) | ShyStarryRain | ShyStarryRain |
 | 216 | Teddiursa | CHUNSOFT, Emmuffin | El_Pangoro_Parse, Emmuffin |
 | 217 | Ursaring | CHUNSOFT | El_Pangoro_Parse |
@@ -272,7 +272,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 222 | Corsola (Galar) | JFain | Morei |
 | 223 | Remoraid | CHUNSOFT | Avery |
 | 224 | Octillery | CHUNSOFT | Morei |
-| 225 | Delibird | CHUNSOFT, G〜, FlowerSnek | none |
+| 225 | Delibird | CHUNSOFT, G〜, FlowerSnek | G〜 |
 | 226 | Mantine | CHUNSOFT | Prismatic, Emmuffin |
 | 227 | Skarmory | CHUNSOFT | Morei |
 | 228 | Houndour | CHUNSOFT, JFain | Anonymous, Morei |
@@ -323,7 +323,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 271 | Lombre | CHUNSOFT | Morei |
 | 272 | Ludicolo | CHUNSOFT | Morei |
 | 273 | Seedot | CHUNSOFT, Caitemis | Moo, Caitemis |
-| 274 | Nuzleaf | CHUNSOFT, JFain | none |
+| 274 | Nuzleaf | CHUNSOFT, JFain | Emmuffin |
 | 275 | Shiftry | CHUNSOFT | Morei |
 | 276 | Taillow | CHUNSOFT | Morei |
 | 277 | Swellow | CHUNSOFT, Emmuffin | Morei, Emmuffin |
@@ -376,7 +376,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 324 | Torkoal | CHUNSOFT | Reppamon |
 | 325 | Spoink | CHUNSOFT | Prismatic |
 | 326 | Grumpig | CHUNSOFT | Prismatic |
-| 327 | Spinda | CHUNSOFT, JFain | none |
+| 327 | Spinda | CHUNSOFT, JFain | El_Pangoro_Parse |
 | 328 | Trapinch | CHUNSOFT, Caitemis, Emmuffin | El_Pangoro_Parse, Caitemis, Emmuffin |
 | 329 | Vibrava | CHUNSOFT | El_Pangoro_Parse |
 | 330 | Flygon | CHUNSOFT | Deeshura |
@@ -390,12 +390,12 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 338 | Solrock | CHUNSOFT | El_Pangoro_Parse |
 | 339 | Barboach | CHUNSOFT | Tacocoa |
 | 340 | Whiscash | CHUNSOFT | bwappi |
-| 341 | Corphish | CHUNSOFT, Caitemis | none |
+| 341 | Corphish | CHUNSOFT, Caitemis | Morei |
 | 342 | Crawdaunt | CHUNSOFT | Moo |
 | 343 | Baltoy | CHUNSOFT | Caitemis |
 | 344 | Claydol | CHUNSOFT | Lovi |
 | 345 | Lileep | CHUNSOFT | Anonymous |
-| 346 | Cradily | CHUNSOFT, JFain | none |
+| 346 | Cradily | CHUNSOFT, JFain | Anonymous |
 | 347 | Anorith | CHUNSOFT | Moo |
 | 348 | Armaldo | CHUNSOFT | Morei |
 | 349 | Feebas | CHUNSOFT | Chi |
@@ -410,7 +410,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 358 | Chimecho | CHUNSOFT | lokatts |
 | 359 | Absol | CHUNSOFT, Deeshura, Top_Kec | Noo, Top_Kec, Deeshura |
 | 360 | Wynaut | CHUNSOFT | Tacocoa |
-| 361 | Snorunt | CHUNSOFT, JFain | none |
+| 361 | Snorunt | CHUNSOFT, JFain | Emmuffin |
 | 362 | Glalie | CHUNSOFT | Tacocoa |
 | 363 | Spheal | CHUNSOFT, JFain | Tacocoa, JFain |
 | 364 | Sealeo | CHUNSOFT | Emmuffin |
@@ -437,15 +437,15 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 385 | Jirachi | CHUNSOFT, Grimlin | Emmuffin |
 | 386 | Deoxys | CHUNSOFT | Sonikku_A |
 | 387 | Turtwig | CHUNSOFT | Chi |
-| 388 | Grotle | CHUNSOFT, Caitemis | none |
+| 388 | Grotle | CHUNSOFT, Caitemis | Chi |
 | 389 | Torterra | CHUNSOFT | Anonymous |
 | 390 | Chimchar | CHUNSOFT | Lovi |
 | 391 | Monferno | CHUNSOFT | Lovi |
-| 392 | Infernape | CHUNSOFT, Caitemis | none |
+| 392 | Infernape | CHUNSOFT, Caitemis | Lovi |
 | 393 | Piplup | CHUNSOFT | Lovi |
 | 394 | Prinplup | CHUNSOFT | Lovi |
 | 395 | Empoleon | CHUNSOFT | Lovi |
-| 396 | Starly | CHUNSOFT, Emboarger, JFain | none |
+| 396 | Starly | CHUNSOFT, Emboarger, JFain | Lovi, Emmuffin |
 | 397 | Staravia | CHUNSOFT | Lovi, Emmuffin |
 | 398 | Staraptor | CHUNSOFT, Audino | Morei |
 | 399 | Bidoof | CHUNSOFT, Emmuffin | Scizivire, Emmuffin |
@@ -456,7 +456,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 404 | Luxio | CHUNSOFT, Caitemis | Reppamon, Caitemis |
 | 405 | Luxray | CHUNSOFT | Reppamon, G〜 |
 | 406 | Budew | CHUNSOFT, Uni | RaoKurai, Uni |
-| 407 | Roserade | CHUNSOFT, JFain, G〜 | none |
+| 407 | Roserade | CHUNSOFT, JFain, G〜 | ShyStarryRain, Emmuffin |
 | 408 | Cranidos | CHUNSOFT | Lovi, ShyStarryRain |
 | 409 | Rampardos | CHUNSOFT | Lovi |
 | 410 | Shieldon | CHUNSOFT | Tacocoa |
@@ -466,7 +466,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 414 | Mothim | CHUNSOFT | Audino |
 | 415 | Combee | CHUNSOFT | Tacocoa |
 | 416 | Vespiquen | CHUNSOFT | Emmuffin |
-| 417 | Pachirisu | CHUNSOFT, JFain, baronessfaron | none |
+| 417 | Pachirisu | CHUNSOFT, JFain, baronessfaron | Prismatic, JFain |
 | 418 | Buizel | CHUNSOFT, Reimu\_needs\_$$$ | Lovi, Morei |
 | 419 | Floatzel | CHUNSOFT | Lovi |
 | 420 | Cherubi | CHUNSOFT | CHUNSOFT |
@@ -479,17 +479,17 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 427 | Buneary | CHUNSOFT, JFain | Lovi, ShyStarryRain |
 | 428 | Lopunny | CHUNSOFT | Lovi |
 | 429 | Mismagius | CHUNSOFT | Lovi |
-| 430 | Honchkrow | CHUNSOFT, Caitemis | none |
+| 430 | Honchkrow | CHUNSOFT, Caitemis | Scizivire |
 | 431 | Glameow | CHUNSOFT, baronessfaron | Lovi, baronessfaron |
 | 432 | Purugly | CHUNSOFT | Lovi |
 | 433 | Chingling | CHUNSOFT, anomalocaris | Emmuffin |
-| 434 | Stunky | CHUNSOFT, JFain | none |
+| 434 | Stunky | CHUNSOFT, JFain | Caitemis |
 | 435 | Skuntank | CHUNSOFT | Audino |
 | 436 | Bronzor | CHUNSOFT | Lovi |
 | 437 | Bronzong | CHUNSOFT | Lovi, ShyStarryRain |
 | 438 | Bonsly | CHUNSOFT | Lovi |
 | 439 | Mime Jr. | CHUNSOFT, JFain | Emmuffin |
-| 440 | Happiny | CHUNSOFT, JFain | none |
+| 440 | Happiny | CHUNSOFT, JFain | Lovi |
 | 441 | Chatot | CHUNSOFT, JFain | Tacocoa, Emmuffin |
 | 442 | Spiritomb | CHUNSOFT | Anonymous |
 | 443 | Gible | CHUNSOFT | Lovi |
@@ -502,7 +502,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 450 | Hippowdon | CHUNSOFT | Lovi |
 | 451 | Skorupi | CHUNSOFT | Morei |
 | 452 | Drapion | CHUNSOFT | Morei |
-| 453 | Croagunk | CHUNSOFT, Caitemis | none |
+| 453 | Croagunk | CHUNSOFT, Caitemis | Emmuffin |
 | 454 | Toxicroak | CHUNSOFT | Moo |
 | 455 | Carnivine | CHUNSOFT | Lovi |
 | 456 | Finneon | CHUNSOFT, JFain | Anonymous, ShyStarryRain |
@@ -551,7 +551,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 499 | Pignite | NeroIntruder, Emboarger | Emboarger, Morei |
 | 500 | Emboar | NeroIntruder, Emboarger | Emboarger, G〜 |
 | 501 | Oshawott | Emmuffin, ◥θ┴θ◤ | Emmuffin |
-| 502 | Dewott | JFain | none |
+| 502 | Dewott | JFain | Caitemis |
 | 503 | Samurott | Top_Kec | Top_Kec |
 | 503 | Samurott (Hisui) | baronessfaron | Deeshura |
 | 504 | Patrat | Pink_no_tori, baronessfaron | ◥θ┴θ◤ |
@@ -593,7 +593,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 540 | Sewaddle | Emboarger | Caitemis |
 | 541 | Swadloon | baronessfaron | ShyStarryRain |
 | 542 | Leavanny | baronessfaron, G〜 | Caitemis |
-| 543 | Venipede | Soulja, pi3.14, JFain | none |
+| 543 | Venipede | Soulja, pi3.14, JFain | baronessfaron |
 | 544 | Whirlipede | G〜, Soulja | G〜 |
 | 545 | Scolipede | baronessfaron | G〜 |
 | 546 | Cottonee | Emmuffin | Emmuffin |
@@ -624,7 +624,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 567 | Archeops | Top_Kec | ShyStarryRain |
 | 568 | Trubbish | powercristal, cyboy_bit | Caitemis |
 | 569 | Garbodor | baronessfaron | G〜 |
-| 570 | Zorua | Emmuffin, baronessfaron | none |
+| 570 | Zorua | Emmuffin, baronessfaron | Emmuffin |
 | 570 | Zorua (Hisui) | Ichor | Morei, XModxGodX |
 | 571 | Zoroark | baronessfaron | G〜 |
 | 571 | Zoroark (Hisui) | baronessfaron, Deeshura | Deeshura |
@@ -649,7 +649,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 590 | Foongus | JFain | ShyStarryRain |
 | 591 | Amoonguss | unknown | none |
 | 592 | Frillish | unknown | none |
-| 593 | Jellicent | G〜 | none |
+| 593 | Jellicent | G〜 | G〜 |
 | 594 | Alomomola | Inv3rse, baronessfaron | Emmuffin |
 | 595 | Joltik | baronessfaron | JFain, ◥θ┴θ◤ |
 | 596 | Galvantula | JFain | Caitemis |
@@ -700,7 +700,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 640 | Virizion | baronessfaron | Deeshura |
 | 641 | Tornadus | Top_Kec | Top_Kec |
 | 642 | Thundurus | Top_Kec | Top_Kec |
-| 643 | Reshiram | Top_Kec | none |
+| 643 | Reshiram | Top_Kec | Top_Kec |
 | 644 | Zekrom | Top_Kec | Top_Kec |
 | 645 | Landorus | Top_Kec | Top_Kec |
 | 646 | Kyurem | Emmuffin | Emmuffin |
@@ -759,7 +759,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 699 | Aurorus | Emmuffin | Emmuffin |
 | 700 | Sylveon | baronessfaron | Mond |
 | 701 | Hawlucha | Emmuffin | Emmuffin |
-| 702 | Dedenne | Inv3rse, baronessfaron | none |
+| 702 | Dedenne | Inv3rse, baronessfaron | rhys |
 | 703 | Carbink | Caitemis | ShyStarryRain |
 | 704 | Goomy | Emmuffin | Emmuffin |
 | 705 | Sliggoo | NeroIntruder, Emmuffin | Caitemis |
@@ -788,7 +788,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 724 | Decidueye (Hisui) | baronessfaron | Emmuffin |
 | 725 | Litten | Top_Kec | Emboarger |
 | 726 | Torracat | ◥θ┴θ◤, baronessfaron, Kawaiitron | G〜, Kawaiitron |
-| 727 | Incineroar | avalancheman, G〜, mixy:3 | none |
+| 727 | Incineroar | avalancheman, G〜, mixy:3 | ShyStarryRain |
 | 728 | Popplio | ◥θ┴θ◤, JFain | ◥θ┴θ◤, JFain |
 | 729 | Brionne | ◥θ┴θ◤, baronessfaron | ◥θ┴θ◤, ShyStarryRain |
 | 730 | Primarina | baronessfaron, ◥θ┴θ◤, JFain | ◥θ┴θ◤ |
@@ -806,7 +806,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 742 | Cutiefly | baronessfaron, Mitsubachi, Emmuffin | Caitemis, Emmuffin |
 | 743 | Ribombee | baronessfaron | Emboarger |
 | 744 | Rockruff | baronessfaron | baronessfaron |
-| 745 | Lycanroc | baronessfaron, Emmuffin, JFain | none |
+| 745 | Lycanroc | baronessfaron, Emmuffin, JFain | Emmuffin |
 | 746 | Wishiwashi | baronessfaron | baronessfaron |
 | 747 | Mareanie | baronessfaron | ShyStarryRain |
 | 748 | Toxapex | baronessfaron | Emmuffin |
@@ -861,7 +861,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 797 | Celesteela | Top_Kec | Top_Kec |
 | 798 | Kartana | Top_Kec, Soulja | Top_Kec |
 | 799 | Guzzlord | Top_Kec | Top_Kec |
-| 800 | Necrozma | Jhony-Rex, Top_Kec, Deeshura | none |
+| 800 | Necrozma | Jhony-Rex, Top_Kec, Deeshura | Top_Kec, Deeshura |
 | 801 | Magearna | baronessfaron | Caitemis |
 | 802 | Marshadow | Dejais | Caitemis |
 | 803 | Poipole | Emboarger | Emboarger, G〜 |
@@ -871,7 +871,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 807 | Zeraora | Emmuffin, Caitemis | Emmuffin, Caitemis |
 | 808 | Meltan | FlowerSnek | FlowerSnek |
 | 809 | Melmetal | Jhony-Rex, DeltaL, Soulja | Emmuffin |
-| 810 | Grookey | bwappi, JFain | none |
+| 810 | Grookey | bwappi, JFain | bwappi |
 | 811 | Thwackey | baronessfaron | Emmuffin |
 | 812 | Rillaboom | baronessfaron | Emmuffin |
 | 813 | Scorbunny | NeroIntruder, Emmuffin | Caitemis, Emmuffin |
@@ -926,7 +926,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 862 | Obstagoon | baronessfaron | Emmuffin |
 | 863 | Perrserker | Johanne2 | Emmuffin |
 | 864 | Cursola | JFain | ShyStarryRain |
-| 865 | Sirfetch’d | baronessfaron | none |
+| 865 | Sirfetch’d | baronessfaron | baronessfaron |
 | 866 | Mr. Rime | unknown | none |
 | 867 | Runerigus | Top_Kec | Top_Kec |
 | 868 | Milcery | Riodise | none |
@@ -935,16 +935,16 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 871 | Pincurchin | Michael12, Shadowcrafts | Emmuffin |
 | 872 | Snom | JFain, ◥θ┴θ◤ | G〜 |
 | 873 | Frosmoth | Jhony-Rex, Caitemis, Emmuffin | Emmuffin |
-| 874 | Stonjourner | baronessfaron, Emmuffin | none |
+| 874 | Stonjourner | baronessfaron, Emmuffin | Emmuffin |
 | 875 | Eiscue | baronessfaron | Emmuffin |
 | 876 | Indeedee | JFain | ShyStarryRain |
 | 877 | Morpeko | Emmuffin, Uni | Emmuffin, Morei |
 | 878 | Cufant | Emmuffin | Emmuffin |
-| 879 | Copperajah | nataniel-sama, Emmuffin | none |
+| 879 | Copperajah | nataniel-sama, Emmuffin | Emmuffin |
 | 880 | Dracozolt | Soulja | Emmuffin |
 | 881 | Arctozolt | Soulja | Emmuffin |
 | 882 | Dracovish | baronessfaron, JFain | Emmuffin |
-| 883 | Arctovish | Soulja | none |
+| 883 | Arctovish | Soulja | Emmuffin |
 | 884 | Duraludon | Soulja | G〜 |
 | 885 | Dreepy | Jhony-Rex, Caitemis | Caitemis |
 | 886 | Drakloak | Jhony-Rex, Caitemis | Caitemis |
@@ -970,10 +970,10 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 906 | Sprigatito | Emmuffin, baronessfaron | Emmuffin, baronessfaron |
 | 907 | Floragato | ◥θ┴θ◤, Soulja | Emmuffin |
 | 908 | Meowscarada | LazerBlitz | LazerBlitz |
-| 909 | Fuecoco | JFain, G〜, Caitemis | none |
+| 909 | Fuecoco | JFain, G〜, Caitemis | G〜 |
 | 910 | Crocalor | Soulja, pi3.14 | Emmuffin |
 | 911 | Skeledirge | Soulja, pi3.14 | Emmuffin |
-| 912 | Quaxly | JFain, NickOnimura | none |
+| 912 | Quaxly | JFain, NickOnimura | ShyStarryRain |
 | 913 | Quaxwell | Emmuffin | Emmuffin |
 | 914 | Quaquaval | Top_Kec | Top_Kec |
 | 915 | Lechonk | Emboarger | ShyStarryRain |
@@ -1009,7 +1009,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 945 | Grafaiai | G〜 | none |
 | 946 | Bramblin | Johanne2 | Emmuffin |
 | 947 | Brambleghast | unknown | none |
-| 948 | Toedscool | pi3.14, Gelius | none |
+| 948 | Toedscool | pi3.14, Gelius | <SKREE> |
 | 949 | Toedscruel | unknown | none |
 | 950 | Klawf | unknown | none |
 | 951 | Capsakid | pi3.14, Soulja | Emmuffin |
@@ -1029,7 +1029,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 965 | Varoom | Soulja | Emmuffin |
 | 966 | Revavroom | Soulja | Emmuffin |
 | 967 | Cyclizar | baronessfaron | lokatts |
-| 968 | Orthworm | Soulja, DavKriz, baronessfaron | none |
+| 968 | Orthworm | Soulja, DavKriz, baronessfaron | Emmuffin |
 | 969 | Glimmet | G〜 | G〜 |
 | 970 | Glimmora | G〜 | G〜 |
 | 971 | Greavard | pi3.14, baronessfaron | baronessfaron |
@@ -1086,7 +1086,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 1022 | Iron Boulder | unknown | none |
 | 1023 | Iron Crown | unknown | none |
 | 1024 | Terapagos | G〜 | G〜 |
-| 1025 | Pecharunt | G〜 | none |
+| 1025 | Pecharunt | G〜 | G〜 |
 
 ## Lab scenery
 

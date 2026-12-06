@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import { SpriteCache } from './host/sprites.ts';
 import { LabViewProvider } from './host/view.ts';
 import pokedex from '../data/pokedex.json';
+import spriteRevs from '../data/sprite-revs.json';
 import { Launches } from './core/launch.ts';
 import { hasHooksIn, hookPaths, installHooks, settingsFiles, uninstallHooks } from './host/hooks.ts';
 import { discoverRoots, SessionWatcher, type WatchOptions } from './host/watcher.ts';
@@ -85,7 +86,7 @@ export interface TestApi {
 }
 
 export function activate(context: vscode.ExtensionContext): TestApi | undefined {
-  const sprites = new SpriteCache(path.join(context.globalStorageUri.fsPath, 'sprites'));
+  const sprites = new SpriteCache(path.join(context.globalStorageUri.fsPath, 'sprites'), fetch, spriteRevs);
   const overrides = () => context.globalState.get<Record<string, Override>>(OVERRIDES, {});
   const postConfig = () => view.post({ type: 'config', config: viewConfig(overrides()) });
   const postSettings = () => {

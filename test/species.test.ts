@@ -279,7 +279,7 @@ test('the roster holds generation IX with the paldean forms and leaves out the s
   assert.deepEqual(roster[982].chain, roster[624].chain, 'Kingambit joins the Pawniard family');
   const gen9 = ofGenerations(roster, [9]);
   const missing = new Set(gen9.filter((s) => !s.sprite).map((s) => s.id));
-  assert.ok(missing.has(917) && missing.has(1001), 'Tarountula and Wo-Chien have no sprite yet');
+  assert.ok(missing.has(1001) && !missing.has(917), 'Wo-Chien has no sprite yet; Tarountula walks with an unfinished one');
   assert.equal(roster[1007]!.base, '0001', 'Miraidon is drawn from its complete Low Power form');
   for (let seed = 0; seed < 2000; seed++) assert.ok(!missing.has(pickSpecies(gen9, seed)!.id), 'species with no sprite are never picked');
   assert.deepEqual(withForm(findSpecies(roster, 'Wooper')!, '0002').types, ['poison', 'ground'], 'Paldean Wooper');
