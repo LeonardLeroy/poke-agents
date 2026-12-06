@@ -17,6 +17,8 @@ export class SpriteCache {
   private readonly loading = new Map<string, Promise<SpriteInfo>>();
   /** Last change of each sprite folder upstream, by sprite key: a folder cached before it is downloaded again. */
   private readonly revs: Record<string, string>;
+  /** The last background refresh, awaited by the tests. */
+  refreshing: Promise<void> = Promise.resolve();
 
   constructor(dir: string, fetcher: Fetch = fetch, revs: Record<string, string> = {}) {
     this.dir = dir;
@@ -59,10 +61,18 @@ export class SpriteCache {
     return sizes.reduce((a, b) => a + b, 0);
   }
 
+  /** A cached copy shows at once; when it changed upstream, the new one is downloaded in the background for next time. */
   private async load(key: string): Promise<SpriteInfo> {
     const rev = this.revs[key];
-    const revFile = path.join(this.folder(key), '.rev');
-    const stale = rev !== undefined && (await fs.readFile(revFile, 'utf8').catch(() => '')) !== rev;
+    const stale = rev !== undefined && (await fs.readFile(path.join(this.folder(key), '.rev'), 'utf8').catch(() => '')) !== rev;
+    if (!stale) return this.read(key, false);
+    const cached = await fs.access(path.join(this.folder(key), 'AnimData.xml')).then(() => true, () => false);
+    if (!cached) return this.read(key, true, rev);
+    this.refreshing = this.read(key, true, rev).then(() => {}, () => {});
+    return this.read(key, false);
+  }
+
+  private async read(key: string, stale: boolean, rev?: string): Promise<SpriteInfo> {
     const fresh = new Set<string>();
     const get = (name: string) => this.file(key, name, stale, fresh);
     const info = pickWanted(parseAnimData((await get('AnimData.xml')).toString('utf8')));
@@ -71,7 +81,7 @@ export class SpriteCache {
     const ok = new Set(sheets.filter((_, i) => results[i]!.status === 'fulfilled'));
     for (const [name, anim] of Object.entries(info.anims)) if (!ok.has(anim.source)) delete info.anims[name];
     // up to date only once every file came from the network, not from the old copy kept offline
-    if (stale && fresh.has('AnimData.xml') && [...ok].every((name) => fresh.has(`${name}-Anim.png`))) await fs.writeFile(revFile, rev).catch(() => {});
+    if (rev && fresh.has('AnimData.xml') && [...ok].every((name) => fresh.has(`${name}-Anim.png`))) await fs.writeFile(path.join(this.folder(key), '.rev'), rev).catch(() => {});
     return info;
   }
 
