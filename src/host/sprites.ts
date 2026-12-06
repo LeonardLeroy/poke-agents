@@ -15,10 +15,13 @@ export class SpriteCache {
   readonly dir: string;
   private readonly fetcher: Fetch;
   private readonly loading = new Map<string, Promise<SpriteInfo>>();
+  /** Last change of each sprite folder upstream, by sprite key: a folder cached before it is downloaded again. */
+  private readonly revs: Record<string, string>;
 
-  constructor(dir: string, fetcher: Fetch = fetch) {
+  constructor(dir: string, fetcher: Fetch = fetch, revs: Record<string, string> = {}) {
     this.dir = dir;
     this.fetcher = fetcher;
+    this.revs = revs;
   }
 
   folder(key: string): string {
@@ -57,20 +60,37 @@ export class SpriteCache {
   }
 
   private async load(key: string): Promise<SpriteInfo> {
-    const info = pickWanted(parseAnimData((await this.file(key, 'AnimData.xml')).toString('utf8')));
+    const rev = this.revs[key];
+    const revFile = path.join(this.folder(key), '.rev');
+    const stale = rev !== undefined && (await fs.readFile(revFile, 'utf8').catch(() => '')) !== rev;
+    const fresh = new Set<string>();
+    const get = (name: string) => this.file(key, name, stale, fresh);
+    const info = pickWanted(parseAnimData((await get('AnimData.xml')).toString('utf8')));
     const sheets = sheetNames(info);
-    const results = await Promise.allSettled(sheets.map((name) => this.file(key, `${name}-Anim.png`)));
+    const results = await Promise.allSettled(sheets.map((name) => get(`${name}-Anim.png`)));
     const ok = new Set(sheets.filter((_, i) => results[i]!.status === 'fulfilled'));
     for (const [name, anim] of Object.entries(info.anims)) if (!ok.has(anim.source)) delete info.anims[name];
+    // up to date only once every file came from the network, not from the old copy kept offline
+    if (stale && fresh.has('AnimData.xml') && [...ok].every((name) => fresh.has(`${name}-Anim.png`))) await fs.writeFile(revFile, rev).catch(() => {});
     return info;
   }
 
-  private async file(key: string, name: string): Promise<Buffer> {
+  /** A stale file is downloaded again, and kept when the download fails (offline). */
+  private async file(key: string, name: string, stale = false, fresh?: Set<string>): Promise<Buffer> {
     const target = path.join(this.folder(key), name);
+    if (!stale) {
+      try {
+        return await fs.readFile(target);
+      } catch {}
+    }
+    let data: Buffer;
     try {
-      return await fs.readFile(target);
-    } catch {}
-    const data = await this.download(`${key}/${name}`);
+      data = await this.download(`${key}/${name}`);
+    } catch (e) {
+      if (stale) return fs.readFile(target).catch(() => Promise.reject(e));
+      throw e;
+    }
+    fresh?.add(name);
     await fs.mkdir(path.dirname(target), { recursive: true });
     await fs.writeFile(`${target}.part`, data);
     await fs.rename(`${target}.part`, target);
