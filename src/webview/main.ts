@@ -91,6 +91,7 @@ editor.onSave = (layout) => host.post({ type: 'layout', layout });
 editor.onExport = (layout) => host.post({ type: 'exportLayout', layout });
 editor.onImport = () => host.post({ type: 'importLayout' });
 editor.onBiome = (biome) => host.post({ type: 'biome', biome });
+editor.onSeason = (season) => host.post({ type: 'season', season });
 stage.append(editor.el);
 app.append(stage, panel.el, picker.el, dexView.el, settings.el, stats.el);
 const hour = new URLSearchParams(location.search).get('hour');
@@ -160,7 +161,7 @@ host.listen((m) => {
   else if (m.type === 'dex') {
     dex = m.dex;
     dexView.update(dex);
-  } else if (m.type === 'layout') editor.load(m.layout, m.biome);
+  } else if (m.type === 'layout') editor.load(m.layout, m.biome, m.season);
   else if (m.type === 'settings') settings.update(m.values);
   else if (m.type === 'select') select(m.id);
   else if (m.type === 'stats') stats.update(m.sessions);

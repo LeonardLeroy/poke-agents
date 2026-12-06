@@ -68,7 +68,7 @@ Everything is in the [usage guide](docs/USAGE.md).
 
 Not a lab person? Open the layout editor (✎) and pick another **Scene** to move the team to a
 forest camp, a beach, a cave or a snowy lodge. Every scene keeps all the workstations and has its
-own saved layout.
+own saved layout. The lab also follows the real season, or the one you pick right below the scene.
 
 | | |
 | --- | --- |

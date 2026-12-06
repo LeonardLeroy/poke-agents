@@ -1,6 +1,7 @@
 /** Types shared by the extension host and the webview. */
 import type { SpriteInfo } from '../core/animdata.ts';
 import type { Biome } from '../core/biome.ts';
+import type { SeasonChoice } from '../core/season.ts';
 import type { Layout } from '../core/layout.ts';
 import type { Dex, Sighting } from '../core/pokedex.ts';
 import type { SpeciesMode } from '../core/species.ts';
@@ -179,8 +180,8 @@ export type HostMessage =
   | { type: 'config'; config: ViewConfig }
   | { type: 'dex'; dex: Dex }
   | SpriteMessage
-  /** The biome and its saved layout; none is the biome's default one. */
-  | { type: 'layout'; layout?: Layout; biome: Biome }
+  /** The biome and its saved layout; none is the biome's default one. The season is the same in every biome. */
+  | { type: 'layout'; layout?: Layout; biome: Biome; season: SeasonChoice }
   /** Current values of the settings the ⚙ panel shows, by key under `pokeAgents.`. */
   | { type: 'settings'; values: Record<string, unknown> }
   /** Selects an agent, as clicking it would; sent from the waiting notification. */
@@ -206,6 +207,7 @@ export type ViewMessage =
   | { type: 'layout'; layout?: Layout }
   /** Shows another scene, with its own saved layout. */
   | { type: 'biome'; biome: Biome }
+  | { type: 'season'; season: SeasonChoice }
   /** Asks where to write the layout as JSON. */
   | { type: 'exportLayout'; layout: Layout }
   /** Asks for a JSON file, then saves the layout in it when it is usable. */

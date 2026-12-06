@@ -4,7 +4,7 @@
  * Sprites come straight from Sprite Collab; overrides and the lab layout live in localStorage. Settings start from the URL,
  * then the ⚙ panel changes them in memory:
  * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`, `sound=1`,
- * `reduced`, `time=day|night`, `biome=lab|forest|beach|cave|snow`, `weather=0`, `fps=60`, `lang=fr` (French interface and species names), `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
+ * `reduced`, `time=day|night`, `biome=lab|forest|beach|cave|snow`, `season=spring|summer|autumn|winter`, `weather=0`, `fps=60`, `lang=fr` (French interface and species names), `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
  * seconds in, with every Pokémon already at its spot. `sky=rain|sun|sand|clear` forces the weather.
  * The + button logs the terminal it would open; a new session appears in it a few seconds later (until the loop restarts).
@@ -17,6 +17,7 @@ import { AgentStore } from '../core/agents.ts';
 import { parseAnimData, pickWanted, SPRITE_SOURCE } from '../core/animdata.ts';
 import { Launches } from '../core/launch.ts';
 import { cleanBiome, layoutKey } from '../core/biome.ts';
+import { cleanSeason } from '../core/season.ts';
 import { cleanLayout, type Layout, survey } from '../core/layout.ts';
 import { type Dex, recordSeen } from '../core/pokedex.ts';
 import { cleanSetting } from '../core/settings.ts';
@@ -238,9 +239,10 @@ const dexState = (): { dex: Dex; counted: string[] } => JSON.parse(localStorage.
 
 /** The scene shown, picked in the layout editor; each keeps its layout under its own key, as in the host. */
 let biome = cleanBiome(params.get('biome'));
+let season = cleanSeason(params.get('season'));
 const layoutStore = () => `poke-agents.${layoutKey(biome)}`;
 const storedLayout = () => cleanLayout(JSON.parse(localStorage.getItem(layoutStore()) ?? 'null'));
-const sendLayout = () => send({ type: 'layout', layout: storedLayout(), biome });
+const sendLayout = () => send({ type: 'layout', layout: storedLayout(), biome, season });
 
 /** Saves a layout every activity can use; none goes back to the default one. */
 function saveLayout(layout?: Layout): void {
@@ -358,6 +360,9 @@ window.mockHost = {
     } else if (m.type === 'layout') saveLayout(m.layout);
     else if (m.type === 'biome') {
       biome = cleanBiome(m.biome);
+      sendLayout();
+    } else if (m.type === 'season') {
+      season = cleanSeason(m.season);
       sendLayout();
     } else if (m.type === 'exportLayout') exportLayout(m.layout);
     else if (m.type === 'importLayout') importLayout();
