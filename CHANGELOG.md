@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- Pokémon already downloaded show at once again: since 1.4.0 they waited for their refresh behind a spinning Poké Ball. The refresh now runs in the background and is used from the next time.
+
 ## 1.4.0
 
 - Jellicent, Sirfetch'd, Milcery, Stonjourner, Copperajah, Arctovish, Tarountula, Toedscool, Orthworm and Pecharunt join the lab with their unfinished PMD Sprite Collab sprite, which already walks and idles, along with about forty more shinies. 47 species are still waiting for a sprite.
