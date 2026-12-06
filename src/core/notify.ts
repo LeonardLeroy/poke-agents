@@ -1,7 +1,7 @@
 /** Which agents to tell the user about: once per waiting episode, guessed waits only once they last. */
 
-/** A guessed wait (no hooks) is notified only after this much silence, so long tool runs stay quiet. */
-export const GUESS_NOTIFY_MS = 20_000;
+/** A guessed wait (no hooks) is notified only after a minute of silence: a guess is often a long run, an exact wait is notified at once. */
+export const GUESS_NOTIFY_MS = 60_000;
 
 interface Waiter {
   id: string;
