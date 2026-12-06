@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+- Jellicent, Sirfetch'd, Milcery, Stonjourner, Copperajah, Arctovish, Tarountula, Toedscool, Orthworm and Pecharunt join the lab with their unfinished PMD Sprite Collab sprite, which already walks and idles, along with about forty more shinies. 47 species are still waiting for a sprite.
+- Sprites redrawn in Sprite Collab are downloaded again: the extension knows when each sprite last changed and refreshes the copy on disk, which keeps working offline.
+
 ## 1.3.0
 
 - Seasons: blossoms in spring, autumn leaves, winter snow and frost on the windows, petals or leaves on the rug. The lab follows the calendar, or the season picked in the layout editor (✎), right below the scene.
