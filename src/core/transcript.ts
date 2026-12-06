@@ -2,7 +2,7 @@
 
 export type TranscriptEvent =
   | { kind: 'title'; title: string }
-  | { kind: 'context'; cwd?: string; branch?: string }
+  | { kind: 'context'; cwd?: string; branch?: string; mode?: string }
   | { kind: 'prompt'; text: string; t: number }
   | { kind: 'interrupt'; t: number }
   | { kind: 'thinking'; t: number }
@@ -52,8 +52,9 @@ export function parseLine(line: string): TranscriptEvent[] {
   if (o.type === 'summary' && typeof o.summary === 'string') return [{ kind: 'title', title: o.summary }];
   if ((o.type !== 'assistant' && o.type !== 'user') || o.isMeta) return [];
 
-  if (typeof o.cwd === 'string' || typeof o.gitBranch === 'string') {
-    out.push({ kind: 'context', cwd: o.cwd, branch: o.gitBranch || undefined });
+  if (typeof o.cwd === 'string' || typeof o.gitBranch === 'string' || typeof o.permissionMode === 'string') {
+    const mode = typeof o.permissionMode === 'string' ? o.permissionMode : undefined;
+    out.push({ kind: 'context', cwd: o.cwd, branch: o.gitBranch || undefined, ...(mode ? { mode } : {}) });
   }
   const content = o.message?.content;
 

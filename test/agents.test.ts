@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AgentStore, LINGER_MS, SLEEP_MS, TASK_LINGER_MS, tree, WAIT_MS } from '../src/core/agents.ts';
+import { AgentStore, LINGER_MS, SLEEP_MS, SLOW_WAIT_MS, TASK_LINGER_MS, tree, WAIT_MS } from '../src/core/agents.ts';
 import type { AgentView } from '../src/shared/protocol.ts';
 import { parseLine } from '../src/core/transcript.ts';
 import { noticeLine, promptLine, resultLine, textLine, titleLine, toolLine } from './fixtures.ts';
@@ -42,6 +42,30 @@ test('orchestrator activity follows its tool calls', () => {
   assert.equal(a.errorCount, 1);
   assert.equal(a.lastErrorAt, T + 600);
   assert.equal(get(id, T + 700 + SLEEP_MS + 1)?.activity, 'sleeping');
+});
+
+test('a long command run is not taken for a permission prompt at once', () => {
+  const { id, feed, get } = setup();
+  feed(id, promptLine('go', T), toolLine('b1', 'Bash', { command: 'npm test' }, T + 10));
+  assert.equal(get(id, T + 10 + WAIT_MS + 1)?.maybeWaiting, false, 'commands routinely run long');
+  assert.equal(get(id, T + 10 + SLOW_WAIT_MS + 1)?.maybeWaiting, true);
+  feed(id, resultLine('b1', T + 20), toolLine('b2', 'Bash', { command: 'watch ci', timeout: 600_000 }, T + 30));
+  assert.equal(get(id, T + 30 + SLOW_WAIT_MS * 5)?.maybeWaiting, false, 'an explicit timeout is a deliberate long run');
+  feed(id, resultLine('b2', T + 40), toolLine('g1', 'Grep', { pattern: 'x' }, T + 50));
+  assert.equal(get(id, T + 50 + SLOW_WAIT_MS * 5)?.maybeWaiting, false, 'read only tools never ask');
+});
+
+test('the session permission mode rules the guess out', () => {
+  const { store, id, feed, get } = setup();
+  feed(id, promptLine('go', T, { permissionMode: 'acceptEdits' }), toolLine('e1', 'Edit', { file_path: '/w/a.ts' }, T + 10));
+  assert.equal(get(id, T + 10 + WAIT_MS * 10)?.maybeWaiting, false, 'edits are approved in this mode');
+  feed(id, resultLine('e1', T + 20), toolLine('b1', 'Bash', { command: 'make' }, T + 30));
+  assert.equal(get(id, T + 30 + SLOW_WAIT_MS + 1)?.maybeWaiting, true, 'commands may still ask');
+  feed(id, resultLine('b1', T + 40), promptLine('more', T + 50, { permissionMode: 'bypassPermissions' }), toolLine('e2', 'Edit', { file_path: '/w/b.ts' }, T + 60));
+  const sub = store.ensureSubagent('s1', 'f1', {}, T + 70);
+  feed(sub, toolLine('w1', 'Write', { file_path: '/w/c.ts' }, T + 80));
+  assert.equal(get(id, T + 60 + SLOW_WAIT_MS * 5)?.maybeWaiting, false, 'this mode never asks');
+  assert.equal(get(sub, T + 80 + SLOW_WAIT_MS * 5)?.maybeWaiting, false, 'sub-agents follow the session mode');
 });
 
 test('usage is counted once per assistant message', () => {
