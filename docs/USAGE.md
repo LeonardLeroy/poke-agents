@@ -110,7 +110,9 @@ Commands: `Show Lab`, `Download Sprites for Offline Use`, `Clear Sprite Cache`, 
 
 ## Offline use
 
-Sprites download the first time a Pokémon shows up and stay in the extension storage. To work without a
+Sprites download the first time a Pokémon shows up and stay in the extension storage. They come from
+the [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites) mirror, or from PMD Sprite
+Collab when the mirror is unreachable or does not have a sprite yet. To work without a
 network, run **Poke Agents: Download Sprites for Offline Use** and pick a generation or all of them: every
 sprite (normal, shiny and regional forms) is fetched with a cancellable progress, and sprites already on disk
 are skipped. Once done, the lab needs no network at all. Run the command again to retry sprites that failed.

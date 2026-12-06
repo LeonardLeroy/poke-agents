@@ -1,11 +1,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { parseAnimData, pickWanted, SPRITE_SOURCE, sheetNames, type SpriteInfo } from '../core/animdata.ts';
+import { parseAnimData, pickWanted, SPRITE_SOURCES, sheetNames, type SpriteInfo } from '../core/animdata.ts';
 
 /** `0025`, `0025/0000/0001` (shiny), `0019/0001` (form) or `0019/0001/0001` (shiny form). */
 const KEY = /^\d{4}(\/\d{4}){0,2}$/;
 
-type Fetch = (url: string) => Promise<{ ok: boolean; status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
+type Fetch = (url: string, init?: { signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
+
+/** A source slower than this is skipped for the next one. */
+const SOURCE_TIMEOUT_MS = 15_000;
 
 /** Downloads Sprite Collab animation data and sheets on demand and keeps them on disk. */
 export class SpriteCache {
@@ -67,12 +70,25 @@ export class SpriteCache {
     try {
       return await fs.readFile(target);
     } catch {}
-    const res = await this.fetcher(`${SPRITE_SOURCE}${key}/${name}`);
-    if (!res.ok) throw new Error(`${key}/${name}: HTTP ${res.status}`);
-    const data = Buffer.from(await res.arrayBuffer());
+    const data = await this.download(`${key}/${name}`);
     await fs.mkdir(path.dirname(target), { recursive: true });
     await fs.writeFile(`${target}.part`, data);
     await fs.rename(`${target}.part`, target);
     return data;
+  }
+
+  /** The first source that has the file wins; the last error is kept when none does. */
+  private async download(file: string): Promise<Buffer> {
+    let error: unknown;
+    for (const source of SPRITE_SOURCES) {
+      try {
+        const res = await this.fetcher(source + file, { signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS) });
+        if (res.ok) return Buffer.from(await res.arrayBuffer());
+        error = new Error(`${file}: HTTP ${res.status}`);
+      } catch (e) {
+        error = e;
+      }
+    }
+    throw error;
   }
 }

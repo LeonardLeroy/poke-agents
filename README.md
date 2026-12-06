@@ -82,6 +82,10 @@ own saved layout.
 Join the [Poke Agents Discord](https://discord.gg/rjkrThThhT) to show your lab, share your shinies,
 ask for help or suggest ideas. English and French are both welcome.
 
+The sprites live in a companion repository,
+[poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites): a weekly mirror of
+PMD Sprite Collab that keeps the lab working even if the original source goes away.
+
 ## Contributing
 
 Ideas, bugs and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
@@ -95,8 +99,10 @@ Unofficial fan project, not affiliated with or endorsed by Nintendo, Creatures I
 GAME FREAK inc. or The Pokémon Company. Pokémon and Pokémon character names are trademarks of
 their respective owners.
 
-No Pokémon artwork is stored in this repository. Sprites are downloaded at runtime from the
+No Pokémon artwork is stored in this repository. Sprites come from the
 [PMD Sprite Collab](https://github.com/PMDCollab/SpriteCollab) community project and remain
-under its license (CC BY-NC 4.0), so this extension is and stays free. Every sprite artist is
+under its license (CC BY-NC 4.0), so this extension is and stays free. They are downloaded at
+runtime from [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites), a mirror
+synced every week, with Sprite Collab itself as fallback. Every sprite artist is
 credited in [CREDITS.md](CREDITS.md). The lab scenery is original pixel art.
 Source code is MIT licensed.

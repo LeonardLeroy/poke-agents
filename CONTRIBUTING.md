@@ -46,8 +46,9 @@ the top of `src/dev/mock.ts`.
   `feat(renderer): a basement for background tasks`.
 - `npm run check && npm test && npm run build` pass before you push; CI runs the same.
 - No runtime dependencies, TypeScript strict, imports with their `.ts` extension.
-- **No Pokémon artwork in the repository.** Sprites are downloaded at runtime from PMD Sprite
-  Collab. Scenery, icons and sounds are original.
+- **No Pokémon artwork in the repository.** Sprites are downloaded at runtime from the
+  [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites) mirror, with PMD
+  Sprite Collab as fallback. Scenery, icons and sounds are original.
 - Paths of an agent tool are never hard-coded: discovery scans `~/.*/projects`.
 
 ## Good places to start
@@ -56,6 +57,9 @@ the top of `src/dev/mock.ts`.
 - [help wanted](https://github.com/LeonardLeroy/poke-agents/labels/help%20wanted), including
   support for more agent tools.
 - A new generation of Pokémon: see the open milestones.
+- The sprite mirror and its weekly sync:
+  [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites). A missing or wrong
+  sprite is drawn or fixed upstream in [Sprite Collab](https://github.com/PMDCollab/SpriteCollab).
 
 Questions while you work? Ask in `#contributing` on the [Discord server](https://discord.gg/rjkrThThhT).
 

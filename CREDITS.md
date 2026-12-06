@@ -2,7 +2,7 @@
 
 ## Pokémon sprites
 
-The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCollab/SpriteCollab) community project and are used under the [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) license. They are downloaded at runtime and are not stored in this repository. Thanks to every artist who drew them:
+The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCollab/SpriteCollab) community project and are used under the [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) license. They are downloaded at runtime from the [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites) mirror (or Sprite Collab itself) and are not stored in this repository. Thanks to every artist who drew them:
 
 | # | Pokémon | Sprite | Shiny sprite |
 | --- | --- | --- | --- |

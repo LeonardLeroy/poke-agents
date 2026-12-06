@@ -9,7 +9,8 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const cacheDir = path.join(root, '.cache', 'roster');
 const out = path.join(root, 'data', 'pokedex.json');
 const POKEAPI = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/';
-const COLLAB = 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/';
+// Sprite Collab first for the freshest tracker, our mirror if it is unreachable.
+const COLLAB = ['https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/', 'https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/'];
 const LANG = { fr: '5', en: '9' };
 const ULTRA_BEASTS = new Set([793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]);
 const PARADOX = new Set([984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 1005, 1006, 1009, 1010, 1020, 1021, 1022, 1023]);
@@ -33,6 +34,19 @@ async function get(url) {
   await fs.mkdir(cacheDir, { recursive: true });
   await fs.writeFile(target, text);
   return text;
+}
+
+/** The first of the urls that answers. */
+async function getFirst(urls) {
+  let error;
+  for (const url of urls) {
+    try {
+      return await get(url);
+    } catch (e) {
+      error = e;
+    }
+  }
+  throw error;
 }
 
 /** Minimal CSV reader (quoted cells, no line breaks inside cells). */
@@ -62,8 +76,8 @@ const [species, pokemon, names, types, typeRows, trackerText, creditText] = awai
   get(POKEAPI + 'pokemon_species_names.csv').then(csv),
   get(POKEAPI + 'pokemon_types.csv').then(csv),
   get(POKEAPI + 'types.csv').then(csv),
-  get(COLLAB + 'tracker.json'),
-  get(COLLAB + 'credit_names.txt'),
+  getFirst(COLLAB.map((base) => base + 'tracker.json')),
+  getFirst(COLLAB.map((base) => base + 'credit_names.txt')),
 ]);
 const tracker = JSON.parse(trackerText);
 const idKey = (id) => id.replace(/\D/g, '') || id.trim();

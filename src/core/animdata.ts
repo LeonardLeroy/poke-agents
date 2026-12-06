@@ -24,7 +24,12 @@ export const WANTED_ANIMS = [
 ] as const;
 
 export const TICK_MS = 1000 / 60;
-export const SPRITE_SOURCE = 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/';
+/** Our weekly mirror first, then PMD Sprite Collab itself: same layout, so either serves any file. */
+export const SPRITE_SOURCES = [
+  'https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/sprite/',
+  'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/',
+] as const;
+export const SPRITE_SOURCE = SPRITE_SOURCES[0];
 
 const tag = (block: string, name: string) => block.match(new RegExp(`<${name}>\s*([^<]*?)\s*</${name}>`))?.[1];
 const int = (block: string, name: string) => {
