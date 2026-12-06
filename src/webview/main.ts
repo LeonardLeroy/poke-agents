@@ -16,7 +16,6 @@ import { SettingsPanel } from './settings.ts';
 import { StatsPanel } from './stats.ts';
 import { play, sound } from './sound.ts';
 import { SpriteBank } from './sprites.ts';
-import { TimelineView } from './timeline.ts';
 
 const roster = pokedex.species as Species[];
 const host = connect();
@@ -86,9 +85,6 @@ settings.onChange = (key, value) => host.post({ type: 'setting', key, value });
 settings.onOpenEditor = (key) => host.post({ type: 'openSettings', key });
 lab.actors.onCue = (cue) => play(cue, performance.now());
 lab.actors.onSeen = (agent, species, shiny) => host.post({ type: 'seen', id: agent.id, kind: agent.kind, species: species.id, shiny });
-const timeline = new TimelineView((agent) => lab.actors.info(agent.id)?.nickname ?? agent.title);
-lab.onTimeline = () => timeline.open();
-timeline.onSelect = select;
 const editor = new Editor(lab);
 lab.onEdit = () => editor.toggle();
 editor.onSave = (layout) => host.post({ type: 'layout', layout });
@@ -96,17 +92,16 @@ editor.onExport = (layout) => host.post({ type: 'exportLayout', layout });
 editor.onImport = () => host.post({ type: 'importLayout' });
 editor.onBiome = (biome) => host.post({ type: 'biome', biome });
 stage.append(editor.el);
-app.append(stage, panel.el, picker.el, dexView.el, settings.el, timeline.el, stats.el);
+app.append(stage, panel.el, picker.el, dexView.el, settings.el, stats.el);
 const hour = new URLSearchParams(location.search).get('hour');
 if (hour !== null && Number.isFinite(Number(hour))) lab.hour = Number(hour);
 const sky = new URLSearchParams(location.search).get('sky');
 if (sky === 'clear' || sky === 'rain' || sky === 'sun' || sky === 'sand') lab.sky = sky;
 if (new URLSearchParams(location.search).has('perf')) lab.perf = new FrameStats();
 if (new URLSearchParams(location.search).has('basement')) lab.toggleBasement(true);
-if (new URLSearchParams(location.search).has('timeline')) timeline.open();
 reducedMotion.addEventListener('change', () => configure(config));
 // a closing overlay gives the focus back to the control that opened it
-const overlays: HTMLElement[] = [picker.el, dexView.el, settings.el, timeline.el, stats.el];
+const overlays: HTMLElement[] = [picker.el, dexView.el, settings.el, stats.el];
 let opener: HTMLElement | undefined;
 addEventListener('focusin', (e) => {
   if (e.target instanceof HTMLElement && !overlays.some((o) => o.contains(e.target as Node))) opener = e.target;
@@ -120,8 +115,7 @@ new MutationObserver((records) => {
 }).observe(app, { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!timeline.el.hidden) timeline.close();
-  else if (!stats.el.hidden) stats.close();
+  if (!stats.el.hidden) stats.close();
   else if (!settings.el.hidden) settings.close();
   else if (!dexView.el.hidden) dexView.close();
   else if (!picker.el.hidden) picker.close();
@@ -160,7 +154,6 @@ host.listen((m) => {
     if (lab.canvas.getAttribute('aria-label') !== label) lab.canvas.setAttribute('aria-label', label);
     lab.update(m.agents, m.now);
     panel.update(m.agents, m.now);
-    timeline.update(m.agents, m.now);
     if (selected && !m.agents.some((a) => a.id === selected)) select(undefined);
   } else if (m.type === 'sprite') bank.receive(m);
   else if (m.type === 'config') configure(m.config);

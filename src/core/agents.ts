@@ -60,9 +60,27 @@ const afterStop = (a: Agent, t: number): boolean => a.stoppedAt === undefined ||
 /** Input fields that point at an existing background task. */
 const TASK_REFS = ['task_id', 'shell_id', 'bash_id'] as const;
 
-/** Enough for the timeline to show a while of work; agents are posted twice a second. */
-const MAX_HISTORY = 60;
+const MAX_HISTORY = 25;
 const MAX_FILES = 15;
+
+/** Children grouped under their parent, roots first. */
+export function tree(agents: AgentView[]): { agent: AgentView; level: number }[] {
+  const kids = new Map<string | undefined, AgentView[]>();
+  const ids = new Set(agents.map((a) => a.id));
+  for (const a of agents) {
+    const parent = a.parentId && ids.has(a.parentId) ? a.parentId : undefined;
+    kids.set(parent, [...(kids.get(parent) ?? []), a]);
+  }
+  const out: { agent: AgentView; level: number }[] = [];
+  const walk = (parent: string | undefined, level: number) => {
+    for (const a of (kids.get(parent) ?? []).sort((x, y) => x.startedAt - y.startedAt)) {
+      out.push({ agent: a, level });
+      walk(a.id, level + 1);
+    }
+  };
+  walk(undefined, 0);
+  return out;
+}
 
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 

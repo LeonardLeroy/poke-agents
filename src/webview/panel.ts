@@ -1,8 +1,8 @@
 import { ACTIVITY_LABEL } from '../core/activity.ts';
+import { tree } from '../core/agents.ts';
 import { tr, trn } from '../core/i18n.ts';
 import { xpFor } from '../core/progress.ts';
 import type { Species } from '../core/species.ts';
-import { tree } from '../core/timeline.ts';
 import type { Activity, AgentView } from '../shared/protocol.ts';
 import { drawFrame, type SpriteSet } from './sprites.ts';
 

@@ -46,8 +46,6 @@ export class Lab {
   onEdit?: () => void;
   /** The ⚙ button was pressed. */
   onSettings?: () => void;
-  /** The timeline button was pressed. */
-  onTimeline?: () => void;
   /** The Σ button was pressed. */
   onStats?: () => void;
   /** While set, the layout editor gets the pointer on the lab and draws over it. */
@@ -368,7 +366,6 @@ export class Lab {
       ['+', tr('Zoom in'), () => this.zoomBy(1)],
       ['⤢', tr('Fit the lab (double-click)'), () => this.refit()],
       [tr('Dex'), 'Pokédex', () => this.onDex?.()],
-      [tr('Time'), tr('Timeline of tool calls'), () => this.onTimeline?.()],
       ['Σ', tr('Session statistics'), () => this.onStats?.()],
       ['▼', tr('Basement: background tasks (click the hatch)'), () => this.toggleBasement()],
       ['✎', tr('Edit the lab layout'), () => this.onEdit?.()],

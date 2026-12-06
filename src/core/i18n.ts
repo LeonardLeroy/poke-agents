@@ -84,7 +84,6 @@ export const FR: Record<string, string> = {
   'Fit the lab (double-click)': 'Ajuster le labo (double-clic)',
   Dex: 'Dex',
   Time: 'Temps',
-  'Timeline of tool calls': 'Chronologie des appels d\'outils',
   'Session statistics': 'Statistiques des sessions',
   'Basement: background tasks (click the hatch)': 'Sous-sol : tâches en arrière-plan (cliquer sur la trappe)',
   'Edit the lab layout': 'Modifier l\'aménagement du labo',
@@ -229,11 +228,6 @@ export const FR: Record<string, string> = {
   'no sub-agent': 'aucun sous-agent',
   '{n} tool call': '{n} appel d\'outil',
   '{n} tool calls': '{n} appels d\'outils',
-  // timeline
-  Timeline: 'Chronologie',
-  'No agents yet.': 'Aucun agent pour l\'instant.',
-  'Select {name}': 'Sélectionner {name}',
-  'no result': 'pas de résultat',
   // layout editor
   'Lab layout': 'Aménagement du labo',
   Flip: 'Retourner',
