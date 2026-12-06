@@ -37,17 +37,25 @@ test('malformed sightings are ignored and the counted list is capped', () => {
 test('generation III is counted as its own generation', () => {
   const sp = (id: number, gen: number, sprite = true) => ({ id, gen, sprite }) as Species;
   const dex: Dex = { 252: { first: T, sessions: 1, agents: 0 } };
-  assert.deepEqual(perGen(dex, [sp(1, 1), sp(152, 2), sp(252, 3), sp(253, 3)]).at(-1), { gen: 3, seen: 1, total: 2 });
+  assert.deepEqual(perGen(dex, [sp(1, 1), sp(152, 2), sp(252, 3), sp(253, 3)]).at(-1), { gen: 3, seen: 1, total: 2, undrawn: 0 });
 });
 
 test('generations count the species met', () => {
   const sp = (id: number, gen: number, sprite = true) => ({ id, gen, sprite }) as Species;
   const roster = [sp(1, 1), sp(2, 1), sp(152, 2), sp(3, 1)];
   const dex: Dex = { 1: { first: T, sessions: 1, agents: 0 }, 152: { first: T, sessions: 0, agents: 2 } };
-  assert.deepEqual(perGen(dex, roster), [{ gen: 1, seen: 1, total: 3 }, { gen: 2, seen: 1, total: 1 }]);
+  assert.deepEqual(perGen(dex, roster), [{ gen: 1, seen: 1, total: 3, undrawn: 0 }, { gen: 2, seen: 1, total: 1, undrawn: 0 }]);
 });
 
-test('a species without a sprite is left out of the totals, as it never shows up', () => {
+test('a species without a sprite counts in the total and as not drawn yet', () => {
   const sp = (id: number, gen: number, sprite = true) => ({ id, gen, sprite }) as Species;
-  assert.deepEqual(perGen({}, [sp(522, 5), sp(523, 5, false)]), [{ gen: 5, seen: 0, total: 1 }]);
+  const dex: Dex = { 522: { first: T, sessions: 1, agents: 0 } };
+  assert.deepEqual(perGen(dex, [sp(522, 5), sp(523, 5, false)]), [{ gen: 5, seen: 1, total: 2, undrawn: 1 }]);
+});
+
+test('the shipped roster counts every species of generation V', async () => {
+  const { species } = (await import('../data/pokedex.json', { with: { type: 'json' } })).default as { species: Species[] };
+  const v = perGen({}, species).find((g) => g.gen === 5)!;
+  assert.equal(v.total, 156);
+  assert.equal(v.undrawn, species.filter((s) => s.gen === 5 && !s.sprite).length);
 });
