@@ -279,7 +279,8 @@ test('the roster holds generation IX with the paldean forms and leaves out the s
   assert.deepEqual(roster[982].chain, roster[624].chain, 'Kingambit joins the Pawniard family');
   const gen9 = ofGenerations(roster, [9]);
   const missing = new Set(gen9.filter((s) => !s.sprite).map((s) => s.id));
-  assert.ok(missing.has(917) && missing.has(1008), 'Tarountula and Miraidon have no sprite yet');
+  assert.ok(missing.has(917) && missing.has(1001), 'Tarountula and Wo-Chien have no sprite yet');
+  assert.equal(roster[1007]!.base, '0001', 'Miraidon is drawn from its complete Low Power form');
   for (let seed = 0; seed < 2000; seed++) assert.ok(!missing.has(pickSpecies(gen9, seed)!.id), 'species with no sprite are never picked');
   assert.deepEqual(withForm(findSpecies(roster, 'Wooper')!, '0002').types, ['poison', 'ground'], 'Paldean Wooper');
   const tauros = findSpecies(roster, 'Tauros')!;
@@ -298,4 +299,10 @@ test('paradox pokemon are as rare as legendary pokemon', () => {
 test('ultra beasts are as rare as legendary pokemon', () => {
   const roster = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
   for (const id of [793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]) assert.ok(roster.find((s) => s.id === id)?.legendary, String(id));
+});
+
+test('a species drawn from an alternate form folder uses it for both sprites', () => {
+  const falinks = { id: 870, name: 'Falinks', types: ['fighting'], gen: 8, chain: 1, stage: 0, sprite: true, shiny: true, credit: 'x', base: '0002' } as Species;
+  assert.equal(spriteKey(falinks, false), '0870/0002');
+  assert.equal(spriteKey(falinks, true), '0870/0002/0001');
 });
