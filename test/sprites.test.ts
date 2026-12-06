@@ -74,7 +74,7 @@ test('a mirror that is down or missing a file falls back to Sprite Collab', asyn
   }
 });
 
-test('a sprite changed upstream is downloaded again, the old copy kept while offline', async () => {
+test('a sprite changed upstream shows the cached copy at once and is refreshed in the background', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pokemon-sprites-'));
   let version = 'v1';
   let online = true;
@@ -90,12 +90,22 @@ test('a sprite changed upstream is downloaded again, the old copy kept while off
   assert.equal(await walk(), 'v1', 'unchanged revision: the cache is used');
 
   online = false;
-  const info = await new SpriteCache(dir, fetcher, { '0001': '2025-06-01T00:00' }).ensure('0001');
+  const offline = new SpriteCache(dir, fetcher, { '0001': '2025-06-01T00:00' });
+  const info = await offline.ensure('0001');
+  await offline.refreshing;
   assert.deepEqual(Object.keys(info.anims).sort(), ['Idle', 'Sleep', 'Walk'], 'offline, the old copy still loads');
   assert.equal(await walk(), 'v1');
 
   online = true;
-  await new SpriteCache(dir, fetcher, { '0001': '2025-06-01T00:00' }).ensure('0001');
-  assert.equal(await walk(), 'v2', 'back online, the new revision replaces it');
+  const cache = new SpriteCache(dir, fetcher, { '0001': '2025-06-01T00:00' });
+  await cache.ensure('0001');
+  assert.equal(await walk(), 'v1', 'the cached copy shows at once');
+  await cache.refreshing;
+  assert.equal(await walk(), 'v2', 'and the new revision replaces it for next time');
+  version = 'v3';
+  const next = new SpriteCache(dir, fetcher, { '0001': '2025-06-01T00:00' });
+  await next.ensure('0001');
+  await next.refreshing;
+  assert.equal(await walk(), 'v2', 'up to date: nothing is downloaded again');
   await fs.rm(dir, { recursive: true, force: true });
 });
