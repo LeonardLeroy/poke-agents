@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AgentStore, LINGER_MS, SLEEP_MS, TASK_LINGER_MS, WAIT_MS } from '../src/core/agents.ts';
+import { AgentStore, LINGER_MS, SLEEP_MS, TASK_LINGER_MS, tree, WAIT_MS } from '../src/core/agents.ts';
+import type { AgentView } from '../src/shared/protocol.ts';
 import { parseLine } from '../src/core/transcript.ts';
 import { noticeLine, promptLine, resultLine, textLine, titleLine, toolLine } from './fixtures.ts';
 
@@ -193,4 +194,10 @@ test('tool calls are counted by tool and busy time by activity, idle time left o
   const later = T + SLEEP_MS + 1500 + LINGER_MS + 1;
   assert.equal(store.snapshot(later).length, 1);
   assert.equal(store.all(later).length, 2);
+});
+
+test('tree nests sub-agents under their parent, oldest first, orphans as roots', () => {
+  const view = (id: string, startedAt: number, parentId?: string) => ({ id, startedAt, parentId }) as AgentView;
+  const rows = tree([view('kid', T + 10, 'main'), view('other', T + 5), view('main', T), view('lost', T + 1, 'gone')]);
+  assert.deepEqual(rows.map((r) => [r.agent.id, r.level]), [['main', 0], ['kid', 1], ['lost', 0], ['other', 0]]);
 });
