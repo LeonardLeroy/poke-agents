@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const cacheDir = path.join(root, '.cache', 'roster');
 const out = path.join(root, 'data', 'pokedex.json');
+const revsOut = path.join(root, 'data', 'sprite-revs.json');
 const POKEAPI = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/';
 // Sprite Collab first for the freshest tracker, our mirror if it is unreachable.
 const COLLAB = ['https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/', 'https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/'];
@@ -106,7 +107,7 @@ const pokemonId = new Map(pokemon.map((p) => [p.identifier, p.id]));
 /** Regional forms with a sprite: the Sprite Collab form folder, its region, types (the species' when PokeAPI has none) and credits. */
 const formsOf = (s, node) =>
   Object.entries(node?.subgroups ?? {})
-    .filter(([, f]) => REGIONS.includes(f.name) && (f.sprite_complete ?? 0) > 0)
+    .filter(([, f]) => REGIONS.includes(f.name) && drawn(f))
     .map(([key, f]) => {
       const shiny = f.subgroups?.['0001'];
       const credit = credits(f.sprite_credit);
@@ -119,11 +120,13 @@ const formsOf = (s, node) =>
         key,
         name: f.name.replace('_', ' '),
         types: own.length ? own : (typesOf.get(s.id) ?? []).filter(Boolean),
-        shiny: (shiny?.sprite_complete ?? 0) > 0,
+        shiny: drawn(shiny),
         credit,
         ...(shinyCredit && shinyCredit !== credit && { shinyCredit }),
       };
     });
+/** A finished sprite, or an unfinished one that already walks and idles (all the lab needs). */
+const drawn = (node) => (node?.sprite_complete ?? 0) > 0 || ['Idle', 'Walk'].every((anim) => anim in (node?.sprite_files ?? {}));
 const stageOf = (s) => (s.evolves_from_species_id ? stageOf(byId.get(s.evolves_from_species_id)) + 1 : 0);
 
 const entries = species
@@ -131,7 +134,7 @@ const entries = species
   .map((s) => {
     const own = tracker[s.id.padStart(4, '0')];
     // an empty base folder next to a complete alternate form (Falinks' Brass, Gimmighoul's Roaming): draw that form
-    const base = (own?.sprite_complete ?? 0) > 0 ? undefined : Object.entries(own?.subgroups ?? {}).find(([key, f]) => key !== '0000' && (f.sprite_complete ?? 0) > 0 && !REGIONS.includes(f.name) && !/^(Mega|Gigantamax)/.test(f.name ?? ''));
+    const base = drawn(own) ? undefined : Object.entries(own?.subgroups ?? {}).find(([key, f]) => key !== '0000' && drawn(f) && !REGIONS.includes(f.name) && !/^(Mega|Gigantamax)/.test(f.name ?? ''));
     const node = base ? base[1] : own;
     const shiny = base ? node.subgroups?.['0001'] : node?.subgroups?.['0000']?.subgroups?.['0001'];
     const credit = credits(node?.sprite_credit);
@@ -149,8 +152,8 @@ const entries = species
       ...((s.is_legendary === '1' || ULTRA_BEASTS.has(Number(s.id)) || PARADOX.has(Number(s.id))) && { legendary: true }),
       ...(s.is_mythical === '1' && { mythical: true }),
       ...(s.is_baby === '1' && { baby: true }),
-      sprite: (node?.sprite_complete ?? 0) > 0,
-      shiny: (shiny?.sprite_complete ?? 0) > 0,
+      sprite: drawn(node),
+      shiny: drawn(shiny),
       credit,
       ...(shinyCredit && shinyCredit !== credit && { shinyCredit }),
       ...(forms.length && { forms }),
@@ -158,12 +161,38 @@ const entries = species
     };
   });
 
+// last change of every sprite folder, by sprite key: the extension downloads a cached sprite again once it changed
+const revs = {};
+const stamp = (key, node) => {
+  if (drawn(node) && node.sprite_modified) revs[key] = node.sprite_modified.slice(0, 16).replace(' ', 'T');
+};
+for (const e of entries) {
+  const id = String(e.id).padStart(4, '0');
+  const own = tracker[id];
+  const folder = e.base ? `${id}/${e.base}` : id;
+  const node = e.base ? own.subgroups[e.base] : own;
+  stamp(folder, node);
+  stamp(e.base ? `${folder}/0001` : `${id}/0000/0001`, e.base ? node.subgroups?.['0001'] : own?.subgroups?.['0000']?.subgroups?.['0001']);
+  for (const f of e.forms ?? []) {
+    stamp(`${id}/${f.key}`, own.subgroups[f.key]);
+    stamp(`${id}/${f.key}/0001`, own.subgroups[f.key].subgroups?.['0001']);
+  }
+}
+
 let kept = [];
 try {
   kept = JSON.parse(await fs.readFile(out, 'utf8')).species.filter((e) => !gens.includes(e.gen));
 } catch {}
 const all = [...kept, ...entries].sort((a, b) => a.id - b.id);
 await fs.mkdir(path.dirname(out), { recursive: true });
+let keptRevs = {};
+try {
+  keptRevs = JSON.parse(await fs.readFile(revsOut, 'utf8'));
+} catch {}
+const rebuilt = new Set(entries.map((e) => e.id));
+const allRevs = { ...Object.fromEntries(Object.entries(keptRevs).filter(([key]) => !rebuilt.has(Number(key.slice(0, 4))))), ...revs };
+const sortedRevs = Object.fromEntries(Object.entries(allRevs).sort(([a], [b]) => a.localeCompare(b)));
+await fs.writeFile(revsOut, JSON.stringify(sortedRevs, null, 2) + '\n');
 await fs.writeFile(out, `{\n  "species": [\n${all.map((e) => `    ${JSON.stringify(e)}`).join(',\n')}\n  ]\n}\n`);
 const missing = entries.filter((e) => !e.sprite).map((e) => e.name);
 console.log(`${entries.length} species for generation ${gens.join(', ')}, ${all.length} in total.${missing.length ? ` No sprite: ${missing.join(', ')}` : ''}`);
