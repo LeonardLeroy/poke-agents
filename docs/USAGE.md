@@ -36,6 +36,9 @@ English otherwise. Pokémon names follow `pokeAgents.speciesNames`.
 The species picker searches English and French names and Pokédex numbers, filters by
 generation and type, and previews the walk cycle before you apply it.
 
+The Pokédex counts every species of each generation, and the ones not drawn yet in PMD
+Sprite Collab show as a dim `?` tile, counted on their generation chip (`Gen V · 3/156 · 15?`).
+
 An orchestrator running 3 or more sub-agents at once gets a mega boost: a burst of
 crystal shards, then an aura in its type color until the team shrinks.
 
