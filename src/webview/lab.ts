@@ -2,6 +2,7 @@
 import type { Biome } from '../core/biome.ts';
 import { FrameClock, FrameStats } from '../core/frame.ts';
 import type { Layout } from '../core/layout.ts';
+import { type SeasonChoice, seasonFor } from '../core/season.ts';
 import type { Species } from '../core/species.ts';
 import { SUN_MS, type Weather, weatherOf } from '../core/weather.ts';
 import type { AgentView, ViewConfig } from '../shared/protocol.ts';
@@ -61,6 +62,7 @@ export class Lab {
   private readonly ctx = this.canvas.getContext('2d')!;
   private readonly world: HTMLCanvasElement;
   private readonly pix: Pix;
+  private seasonChoice: SeasonChoice = 'auto';
   private scene = new Scene();
   private timeOfDay: ViewConfig['timeOfDay'] = 'clock';
   /** The camera keeps the selected Pokémon in the middle. */
@@ -145,10 +147,17 @@ export class Lab {
 
   /** Rebuilds the lab from a layout, in a biome; the Pokémon find their way in it. */
   show(layout: Layout, biome = this.scene.biome): void {
-    if (layout === this.scene.layout && biome === this.scene.biome) return;
-    this.scene = new Scene(layout, biome);
+    const season = seasonFor(this.seasonChoice, new Date());
+    if (layout === this.scene.layout && biome === this.scene.biome && season === this.scene.season) return;
+    this.scene = new Scene(layout, biome, season);
     this.actors.setScene(this.scene);
     this.hover = undefined;
+  }
+
+  /** Picks the season: `auto` follows the calendar, looked at again as the lab draws. */
+  setSeason(choice: SeasonChoice): void {
+    this.seasonChoice = choice;
+    this.show(this.scene.layout);
   }
 
   /** Selects an agent and follows its Pokémon, zooming in one step from the fitted view. */
@@ -215,6 +224,7 @@ export class Lab {
       if (this.hoverMachine) this.drawCard(this.basement.card(this.hoverMachine, now), this.hoverMachine);
       return this.present();
     }
+    if (this.seasonChoice === 'auto' && seasonFor('auto', date) !== this.scene.season) this.show(this.scene.layout);
     p.ctx.drawImage(this.scene.background, 0, 0);
     // with reduced motion the furniture holds its first frame
     const ft = still ? 0 : t;

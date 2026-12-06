@@ -1449,6 +1449,35 @@ export function snowfall(p: Pix, x: number, y: number, w: number, h: number, t: 
   }
 }
 
+const PETALS = [C.pk, C.pk2, C.white];
+const FALLING = [C.y2, '#c0621c', C.r2];
+
+/** The season seen through a window: drifting blossom petals, falling leaves, or snow and frost on the glass. */
+export function seasonGlass(p: Pix, x: number, y: number, w: number, h: number, season: string, t: number): void {
+  if (season === 'winter') {
+    snowfall(p, x, y, w, h, t);
+    // frost creeps in from the corners of the pane
+    for (let j = 0; j < 4; j++) {
+      for (let i = 0; i < 4 - j; i++) {
+        const c = (i + j) % 2 ? C.t4 : C.white;
+        p.px(x + i, y + h - 1 - j, c);
+        p.px(x + w - 1 - i, y + h - 1 - j, c);
+      }
+    }
+    return;
+  }
+  const colors = season === 'spring' ? PETALS : season === 'autumn' ? FALLING : undefined;
+  if (!colors) return;
+  for (let i = 0; i < 5; i++) {
+    // slow and swaying, carried across by the wind
+    const fy = Math.floor(t / (110 + i * 23) + i * 5) % h;
+    const fx = (i * 13 + Math.floor(t / (300 + i * 40)) + Math.round(Math.sin(t / 500 + i) * 2) + w) % w;
+    const c = colors[i % colors.length]!;
+    p.px(x + fx, y + fy, c);
+    if (season === 'autumn' && fx + 1 < w) p.px(x + fx + 1, y + fy, c);
+  }
+}
+
 /** A way out with no door: a dark passage under rock or between trees. */
 export function archway(p: Pix, x: number, y: number, rim: string): void {
   p.rect(x, y + 4, 24, 24, rim);

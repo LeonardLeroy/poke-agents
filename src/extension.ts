@@ -8,6 +8,7 @@ import { hasHooksIn, hookPaths, installHooks, settingsFiles, uninstallHooks } fr
 import { discoverRoots, SessionWatcher, type WatchOptions } from './host/watcher.ts';
 import { HOOK_EVENTS } from './core/hooks.ts';
 import { type Biome, cleanBiome, layoutKey } from './core/biome.ts';
+import { cleanSeason } from './core/season.ts';
 import { cleanLayout, survey } from './core/layout.ts';
 import { WaitNotifier } from './core/notify.ts';
 import { cleanSetting, SETTINGS } from './core/settings.ts';
@@ -25,6 +26,7 @@ const DEX = 'dex';
 const DEX_COUNTED = 'dexCounted';
 /** The scene shown, picked in the layout editor. */
 const BIOME = 'biome';
+const SEASON = 'season';
 /** Layout files bigger than this are not read. */
 const MAX_LAYOUT_BYTES = 256 * 1024;
 const roster = pokedex.species as Species[];
@@ -136,7 +138,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
   /** The scene picked in the layout editor; each one keeps its own layout. */
   const biome = (): Biome => cleanBiome(context.globalState.get(BIOME));
   /** The saved layout of the biome, sanitized again as it may come from an older version; none is the default one. */
-  const postLayout = () => view.post({ type: 'layout', layout: cleanLayout(context.globalState.get(layoutKey(biome()))), biome: biome() });
+  const postLayout = () => view.post({ type: 'layout', layout: cleanLayout(context.globalState.get(layoutKey(biome()))), biome: biome(), season: cleanSeason(context.globalState.get(SEASON)) });
   /** A layout where every activity keeps a workstation in reach, or undefined. */
   const usable = (value: unknown) => {
     const clean = cleanLayout(value);
@@ -301,6 +303,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
       });
     } else if (m.type === 'layout') void saveLayout(m.layout);
     else if (m.type === 'biome') void context.globalState.update(BIOME, cleanBiome(m.biome)).then(postLayout);
+    else if (m.type === 'season') void context.globalState.update(SEASON, cleanSeason(m.season)).then(postLayout);
     else if (m.type === 'exportLayout') void exportLayout(m.layout);
     else if (m.type === 'importLayout') void importLayout();
     else if (m.type === 'launch') void launch(m.species, m.shiny, m.form);

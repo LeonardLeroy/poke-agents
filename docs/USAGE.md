@@ -62,6 +62,13 @@ Each scene keeps its own layout: what you save in the editor belongs to the scen
 and `Reset Lab Layout` and `Import` act on that scene only. Layouts saved before scenes
 existed stay with the lab. Grass, sand and rock join the floors you can paint anywhere.
 
+### Seasons
+
+The lab follows the real season by default (northern hemisphere): blossom petals drift past the windows and
+the plants flower in spring, leaves fall and turn red in autumn, snow falls and frost creeps onto the glass in
+winter, and the rug collects petals or leaves. The **Season** picker under the scene picker in the layout
+editor (✎) sets one by hand, for every scene; **Follows the calendar** goes back to the real one.
+
 ### Accessibility
 
 In the team panel, Tab reaches the agent list, Up and Down move between agents, Enter or

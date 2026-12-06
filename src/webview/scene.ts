@@ -26,10 +26,11 @@ import {
   WARM,
   WHITEBOARD,
 } from '../core/layout.ts';
+import type { Season } from '../core/season.ts';
 import type { Weather } from '../core/weather.ts';
 import type { Activity } from '../shared/protocol.ts';
 import * as art from './art.ts';
-import { BAYER, C, type Pix } from './pix.ts';
+import { BAYER, C, type Pix, rng } from './pix.ts';
 
 export { COLS, DIR, type Dir, H, type Light, ROWS, type Slot, TILE, W } from '../core/layout.ts';
 
@@ -309,6 +310,30 @@ function artOf(biome: Biome, kind: KindId): Art {
   };
 }
 
+/** Plant leaves through the year: blossom tips in spring, the summer greens, autumn reds, frosted tips in winter. */
+const LEAVES: Record<Season, Readonly<Record<string, string>> | undefined> = {
+  spring: { [C.g4]: C.pk, [C.g5]: C.pk2 },
+  summer: undefined,
+  autumn: { [C.g1]: '#5a2a10', [C.g2]: '#8a3d14', [C.g3]: '#c0621c', [C.g4]: C.y2, [C.g5]: C.y3 },
+  winter: { [C.g2]: '#3d5a4a', [C.g3]: '#5c7d6a', [C.g4]: C.t3, [C.g5]: C.white },
+};
+/** What lies on the rugs: blossom petals in spring, fallen leaves in autumn. */
+const LITTER: Partial<Record<Season, readonly string[]>> = {
+  spring: [C.pk, C.pk2, C.white],
+  autumn: [C.y2, '#c0621c', C.r2, '#8a3d14'],
+};
+const seasoned = new Map<string, HTMLCanvasElement>();
+
+/** A kind's parts in a season: only plants change. */
+function inSeason(kind: KindId, parts: Part[] | undefined, season: Season, key: string): Part[] | undefined {
+  const tones = LEAVES[season];
+  if (kind !== 'plant' || !tones || !parts) return parts;
+  return parts.map((pt, i) => {
+    const k = `${season}:${key}:${i}`;
+    return { ...pt, sprite: seasoned.get(k) ?? seasoned.set(k, art.recolor(pt.sprite, tones)).get(k)! };
+  });
+}
+
 /** The name of a kind as a biome draws it. */
 export const nameOf = (biome: Biome, kind: KindId): string => LOOKS[biome].art?.[kind]?.name ?? KINDS[kind].name;
 
@@ -357,7 +382,7 @@ function wallPieces(): Piece[] {
   ];
 }
 
-function furniture(layout: Layout, biome: Biome): Piece[] {
+function furniture(layout: Layout, biome: Biome, season: Season): Piece[] {
   const list = wallPieces();
   const ns = numbers(layout.items);
   layout.items.forEach((item, i) => {
@@ -367,7 +392,7 @@ function furniture(layout: Layout, biome: Biome): Piece[] {
     const mirror = mirrorOf(item);
     const place = ({ x, y, w, h }: Rect) => ({ x: mirror === undefined ? item.x + x : mirror - item.x - x - w, y: item.y + y, w, h });
     const sized = ({ sprite, x, y }: Part): Rect => ({ x, y, w: sprite.width, h: sprite.height });
-    const [main, ...rest] = parts?.(n) ?? [];
+    const [main, ...rest] = inSeason(item.kind, parts?.(n), season, `${biome}:${n}`) ?? [];
     list.push({
       ...(main ? { sprite: main.sprite, shadow: main.shadow, ...place(sized(main)) } : { layer: 'floor' as const, ...place(rect ?? kind.box) }),
       name: kind.deco ? undefined : nameOf(biome, item.kind),
@@ -429,7 +454,7 @@ function paintFloor(p: Pix, floor: readonly string[]): void {
   }
 }
 
-function background(layout: Layout, pieces: readonly Piece[], biome: Biome): HTMLCanvasElement {
+function background(layout: Layout, pieces: readonly Piece[], biome: Biome, season: Season): HTMLCanvasElement {
   const look = LOOKS[biome];
   return art.sprite(W, H, (p) => {
     paintFloor(p, layout.floor);
@@ -437,6 +462,21 @@ function background(layout: Layout, pieces: readonly Piece[], biome: Biome): HTM
     const area = (item: Placed) => boxOf(item).w * boxOf(item).h;
     const flat = layout.items.filter((item) => ART[item.kind].decal || look.art?.[item.kind]?.decal).sort((a, b) => area(b) - area(a));
     for (const item of flat) mirrored(p.ctx, mirrorOf(item), () => artOf(biome, item.kind).decal?.(p, item.x, item.y));
+    const litter = LITTER[season];
+    if (litter) {
+      for (const item of flat.filter((f) => f.kind === 'lounge')) {
+        const box = boxOf(item);
+        const r = rng(item.x * 31 + item.y);
+        for (let i = 0; i < 14; i++) {
+          const x = item.x + box.x + 2 + Math.floor(r() * (box.w - 5));
+          const y = item.y + box.y + 2 + Math.floor(r() * (box.h - 4));
+          const c = litter[i % litter.length]!;
+          p.px(x, y, c);
+          p.px(x + 1, y, c);
+          if (i % 3 === 0) p.px(x, y + 1, c);
+        }
+      }
+    }
     look.wall(p);
     art.whiteboard(p, 200, 4, 5);
     // the wall casts a soft shadow on the floor
@@ -523,6 +563,7 @@ export function poolOf({ r, rgb }: Light): HTMLCanvasElement {
 export class Scene {
   readonly layout: Layout;
   readonly biome: Biome;
+  readonly season: Season;
   /** Darkness at its lowest in this biome. */
   readonly dim: number;
   private readonly look: Look;
@@ -535,16 +576,17 @@ export class Scene {
   /** Furniture drawn in depth order with the actors, by bottom edge. */
   readonly sorted: Piece[];
 
-  constructor(layout: Layout = DEFAULT_LAYOUT, biome: Biome = 'lab') {
+  constructor(layout: Layout = DEFAULT_LAYOUT, biome: Biome = 'lab', season: Season = 'summer') {
     this.layout = layout;
     this.biome = biome;
+    this.season = season;
     this.look = LOOKS[biome];
     this.dim = this.look.dim ?? 0;
     const { solid, reach } = survey(layout);
     this.solid = solid;
     this.reach = reach;
-    this.pieces = furniture(layout, biome);
-    this.background = background(layout, this.pieces, biome);
+    this.pieces = furniture(layout, biome, season);
+    this.background = background(layout, this.pieces, biome, season);
     this.sorted = this.pieces.filter((p) => !p.layer).sort((a, b) => a.y + a.h - (b.y + b.h));
   }
 
@@ -569,6 +611,7 @@ export class Scene {
     this.look.windows.forEach((x, i) => {
       art.sky(p, x + 2, 6, 28, 16, dark, dawn, i === (dawn ? 1 : 0), t, weather, still);
       if (this.look.snow) art.snowfall(p, x + 2, 6, 28, 16, t);
+      else art.seasonGlass(p, x + 2, 6, 28, 16, this.season, t);
     });
     if (this.look.clock) art.clockHands(p, CLOCK[0], CLOCK[1], date);
     for (const piece of this.pieces) if (piece.layer === 'wall') piece.animate?.(p, t, busy.has(piece));
