@@ -75,21 +75,37 @@ export class Pokedex {
     const top = this.grid.scrollTop;
     this.inView.disconnect();
     this.pending.clear();
-    this.counts.replaceChildren(...perGen(this.dex, this.roster).map(({ gen, seen, total }) => el('span', 'badge', `${tr('Gen {n}', { n: ROMAN[gen - 1] ?? gen })} · ${seen}/${total}`)));
+    this.counts.replaceChildren(
+      ...perGen(this.dex, this.roster).map(({ gen, seen, total, undrawn }) => {
+        const text = `${tr('Gen {n}', { n: ROMAN[gen - 1] ?? gen })} · ${seen}/${total}`;
+        if (!undrawn) return el('span', 'badge', text);
+        // the same "?" as the cells of the species not drawn yet
+        const hint = tr('{n} not drawn yet', { n: undrawn });
+        const badge = Object.assign(el('span', 'badge', `${text} · ${undrawn}?`), { title: hint });
+        badge.setAttribute('aria-label', `${text}, ${hint}`);
+        return badge;
+      }),
+    );
     this.grid.replaceChildren(...this.roster.map((s) => this.cell(s)));
     this.grid.scrollTop = top;
   }
 
   private cell(s: Species): HTMLElement {
     const entry = this.dex[s.id];
-    const item = el('li', entry ? 'dex-cell' : 'dex-cell unseen');
-    const canvas = el('canvas');
-    canvas.width = CELL;
-    canvas.height = CELL;
+    const item = el('li', entry ? 'dex-cell' : s.sprite ? 'dex-cell unseen' : 'dex-cell unseen undrawn');
+    // no sprite in the collection yet: a dim "?" tile, and no sprite request
+    const canvas = s.sprite ? el('canvas') : el('div', 'dex-q', '?');
+    if (canvas instanceof HTMLCanvasElement) {
+      canvas.width = CELL;
+      canvas.height = CELL;
+    }
     item.append(canvas, el('div', 'num', `#${String(s.id).padStart(3, '0')}`), el('div', 'nm', entry ? `${this.name(s)}${entry.shiny ? ' ★' : ''}` : '???'));
     if (entry) {
       item.append(el('div', 'dim', `×${entry.sessions + entry.agents}`));
       item.title = `${this.name(s)}: ${trn(entry.sessions, '{n} session', '{n} sessions')}, ${trn(entry.agents, '{n} sub-agent', '{n} sub-agents')}, ${tr('first met {date}', { date: new Date(entry.first).toLocaleDateString() })}`;
+    } else if (!s.sprite) {
+      item.title = tr('{name}: no sprite yet', { name: this.name(s) });
+      item.setAttribute('aria-label', item.title);
     }
     if (s.sprite) {
       this.species.set(canvas, s);

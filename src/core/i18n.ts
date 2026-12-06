@@ -299,4 +299,7 @@ export const FR: Record<string, string> = {
   Lantern: 'Lanterne',
   Crystals: 'Cristaux',
   Fireplace: 'Cheminée',
+  // Pokédex, species without a sprite yet
+  '{n} not drawn yet': 'pas encore dessinés : {n}',
+  '{name}: no sprite yet': '{name} : pas encore de sprite',
 };
