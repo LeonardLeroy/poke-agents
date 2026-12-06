@@ -31,6 +31,8 @@ export interface Species {
   forms?: Form[];
   /** Set on a species seen in one of its forms, see `withForm`. */
   form?: string;
+  /** Sprite Collab folder drawn for a species whose own folder is empty: a complete alternate form. */
+  base?: string;
 }
 
 /** How sub-agents get their species: a younger stage of the parent's family, any species, or the parent's. */
@@ -74,8 +76,10 @@ const NIGHT_OWLS = new Set([35, 36, 41, 42, 48, 49, 52, 53, 96, 97, 163, 164, 16
 export const nocturnal = (s: Species): boolean => NIGHT_OWLS.has(s.id) || s.types.includes('ghost') || s.types.includes('dark');
 
 /** Sprite folder: `0025`, `0025/0000/0001` shiny, `0019/0001` for a form and `0019/0001/0001` for its shiny. */
-export const spriteKey = (s: Species, shiny: boolean): string =>
-  String(s.id).padStart(4, '0') + (s.form ? `/${s.form}` : '') + (shiny && s.shiny ? (s.form ? '/0001' : '/0000/0001') : '');
+export function spriteKey(s: Species, shiny: boolean): string {
+  const folder = s.form ?? s.base;
+  return String(s.id).padStart(4, '0') + (folder ? `/${folder}` : '') + (shiny && s.shiny ? (folder ? '/0001' : '/0000/0001') : '');
+}
 
 const formed = new WeakMap<Species, Map<string, Species>>();
 

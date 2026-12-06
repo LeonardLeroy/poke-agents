@@ -931,7 +931,7 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 867 | Runerigus | Top_Kec | Top_Kec |
 | 868 | Milcery | Riodise | none |
 | 869 | Alcremie | Emmuffin | Emmuffin |
-| 870 | Falinks | unknown | none |
+| 870 | Falinks | ◥θ┴θ◤ | ◥θ┴θ◤ |
 | 871 | Pincurchin | Michael12, Shadowcrafts | Emmuffin |
 | 872 | Snom | JFain, ◥θ┴θ◤ | G〜 |
 | 873 | Frosmoth | Jhony-Rex, Caitemis, Emmuffin | Emmuffin |
@@ -1060,16 +1060,16 @@ The Pokémon sprites come from the [PMD Sprite Collab](https://github.com/PMDCol
 | 996 | Frigibax | Soulja, pi3.14, Inv3rse | Emmuffin |
 | 997 | Arctibax | Soulja, pi3.14 | Emmuffin |
 | 998 | Baxcalibur | Soulja, pi3.14 | G〜 |
-| 999 | Gimmighoul | unknown | none |
+| 999 | Gimmighoul | G〜 | G〜 |
 | 1000 | Gholdengo | baronessfaron, G〜 | Deeshura |
 | 1001 | Wo-Chien | unknown | none |
 | 1002 | Chien-Pao | unknown | none |
-| 1003 | Ting-Lu | G〜 | none |
+| 1003 | Ting-Lu | pi3.14, DeltaL | none |
 | 1004 | Chi-Yu | pi3.14, DeltaL | baronessfaron |
 | 1005 | Roaring Moon | FerMrack, Soulja, pi3.14 | Emmuffin |
 | 1006 | Iron Valiant | Emmuffin | Emmuffin |
 | 1007 | Koraidon | baronessfaron | none |
-| 1008 | Miraidon | unknown | none |
+| 1008 | Miraidon | Top_Kec | Top_Kec |
 | 1009 | Walking Wake | G〜, baronessfaron, Soulja | G〜 |
 | 1010 | Iron Leaves | pi3.14, Emmuffin | Emmuffin |
 | 1011 | Dipplin | Soulja | Gust |

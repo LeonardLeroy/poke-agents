@@ -129,11 +129,14 @@ const stageOf = (s) => (s.evolves_from_species_id ? stageOf(byId.get(s.evolves_f
 const entries = species
   .filter((s) => gens.includes(Number(s.generation_id)))
   .map((s) => {
-    const node = tracker[s.id.padStart(4, '0')];
-    const shiny = node?.subgroups?.['0000']?.subgroups?.['0001'];
+    const own = tracker[s.id.padStart(4, '0')];
+    // an empty base folder next to a complete alternate form (Falinks' Brass, Gimmighoul's Roaming): draw that form
+    const base = (own?.sprite_complete ?? 0) > 0 ? undefined : Object.entries(own?.subgroups ?? {}).find(([key, f]) => key !== '0000' && (f.sprite_complete ?? 0) > 0 && !REGIONS.includes(f.name) && !/^(Mega|Gigantamax)/.test(f.name ?? ''));
+    const node = base ? base[1] : own;
+    const shiny = base ? node.subgroups?.['0001'] : node?.subgroups?.['0000']?.subgroups?.['0001'];
     const credit = credits(node?.sprite_credit);
     const shinyCredit = credits(shiny?.sprite_credit);
-    const forms = formsOf(s, node);
+    const forms = formsOf(s, own);
     return {
       id: Number(s.id),
       name: nameOf.get(`${s.id}/${LANG.en}`) ?? s.identifier,
@@ -151,6 +154,7 @@ const entries = species
       credit,
       ...(shinyCredit && shinyCredit !== credit && { shinyCredit }),
       ...(forms.length && { forms }),
+      ...(base && { base: base[0] }),
     };
   });
 
