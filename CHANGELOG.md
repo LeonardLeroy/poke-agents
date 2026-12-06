@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- Seasons: blossoms in spring, autumn leaves, winter snow and frost on the windows, petals or leaves on the rug. The lab follows the calendar, or the season picked in the layout editor (✎), right below the scene.
+- Falinks, Gimmighoul, Ting-Lu and Miraidon join the lab, drawn from a complete form while their base sprite is not done: 57 species are still waiting for a sprite.
+
 ## 1.2.0
 
 - Sprites come from [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites), a mirror of PMD Sprite Collab synced every week, with Sprite Collab itself as fallback: the lab keeps working if either source goes away.
