@@ -225,3 +225,37 @@ test('tree nests sub-agents under their parent, oldest first, orphans as roots',
   const rows = tree([view('kid', T + 10, 'main'), view('other', T + 5), view('main', T), view('lost', T + 1, 'gone')]);
   assert.deepEqual(rows.map((r) => [r.agent.id, r.level]), [['main', 0], ['kid', 1], ['lost', 0], ['other', 0]]);
 });
+
+const derivedLine = (session: string, ...from: string[]) =>
+  JSON.stringify({ type: 'derived-from', v: 1, sessionId: session, sessions: [...from.flatMap((id) => [{ id, via: 'compact' }, { id, via: 'fork' }]), { id: from[0], via: 'launch', started: session }] });
+
+test('a resumed session takes over the session it continues', () => {
+  for (const order of ['old file first', 'new file first'] as const) {
+    const store = new AgentStore();
+    const feed = (agentId: string, ...lines: string[]) => store.apply(agentId, lines.flatMap(parseLine));
+    const loadOld = () => feed(store.ensureSession('old', T), titleLine('Lab work'), promptLine('first prompt', T));
+    if (order === 'old file first') loadOld();
+    const resumed = store.ensureSession('new', T + 1000);
+    feed(resumed, titleLine('Lab work'), derivedLine('new', 'older', 'old'), promptLine('go on', T + 2000), toolLine('r1', 'Read', { file_path: '/w/a.ts' }, T + 2100));
+    if (order === 'new file first') loadOld();
+
+    const team = store.snapshot(T + 2200);
+    assert.deepEqual(team.map((a) => a.id), ['old'], `${order}: one Pokémon, the original one`);
+    assert.equal(team[0]!.activity, 'reading', order);
+    assert.equal(team[0]!.task, 'go on', order);
+    assert.equal(store.ensureSession('new', T + 3000), 'old', `${order}: later scans land on the original`);
+    assert.equal(store.resolve('new'), 'old');
+
+    const kid = store.ensureSubagent('new', 'a1', { agentType: 'Explore', description: 'Look around' }, T + 2300);
+    assert.equal(store.snapshot(T + 2400).find((a) => a.id === kid)?.parentId, 'old', `${order}: sub-agents join the original`);
+  }
+});
+
+test('a resumed session keeps its own Pokémon while the session it continues is not in the lab', () => {
+  const store = new AgentStore();
+  const id = store.ensureSession('new', T);
+  store.apply(id, [derivedLine('new', 'gone')].flatMap(parseLine));
+  store.apply(id, [promptLine('go on', T + 10)].flatMap(parseLine));
+  assert.deepEqual(store.snapshot(T + 20).map((a) => a.id), ['new']);
+  assert.equal(store.resolve('new'), 'new');
+});

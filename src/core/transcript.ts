@@ -2,6 +2,8 @@
 
 export type TranscriptEvent =
   | { kind: 'title'; title: string }
+  /** The session continues an earlier one (resumed, compacted or forked). */
+  | { kind: 'derived'; from: string }
   | { kind: 'context'; cwd?: string; branch?: string; mode?: string }
   | { kind: 'prompt'; text: string; t: number }
   | { kind: 'interrupt'; t: number }
@@ -16,7 +18,7 @@ export type TranscriptEvent =
   | { kind: 'turnEnd'; t: number };
 
 /** Cheap pre-filter so huge request dumps are not parsed for nothing. */
-export const RELEVANT_LINE = /"type":"(assistant|user|custom-title|agent-name|summary)"/;
+export const RELEVANT_LINE = /"type":"(assistant|user|custom-title|agent-name|summary|derived-from)"/;
 
 const TAG_BLOCKS = /<(system-reminder|local-command-stdout|local-command-stderr|command-message|command-args)>[\s\S]*?<\/\1>/g;
 
@@ -50,6 +52,12 @@ export function parseLine(line: string): TranscriptEvent[] {
   if (o.type === 'custom-title' && typeof o.customTitle === 'string') return [{ kind: 'title', title: o.customTitle }];
   if (o.type === 'agent-name' && typeof o.agentName === 'string') return [{ kind: 'title', title: o.agentName }];
   if (o.type === 'summary' && typeof o.summary === 'string') return [{ kind: 'title', title: o.summary }];
+  if (o.type === 'derived-from' && Array.isArray(o.sessions)) {
+    // the list grows with every resume; its last compaction or fork names the session continued directly
+    const ids = o.sessions.filter((s: Json) => typeof s?.id === 'string' && s.id !== o.sessionId);
+    const parent = ids.filter((s: Json) => s.via !== 'launch').at(-1) ?? ids.at(-1);
+    return parent ? [{ kind: 'derived', from: parent.id }] : [];
+  }
   if ((o.type !== 'assistant' && o.type !== 'user') || o.isMeta) return [];
 
   if (typeof o.cwd === 'string' || typeof o.gitBranch === 'string' || typeof o.permissionMode === 'string') {
