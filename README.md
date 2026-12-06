@@ -50,14 +50,29 @@ Each piece of furniture is a workstation: the **library** to read, **desks** to 
 the **workbench** for other tools, the **help desk** when an agent waits for you, the
 **teleporter** to delegate and the **cushions** to sleep.
 
-| | |
-| --- | --- |
-| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/details.png" alt="Details card of a selected agent"> | **Click a Pokémon** to follow it: its task, todo list, files touched, recent actions, tokens, model and branch. |
-| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/night.png" alt="The lab at night in the rain"> | **A living lab.** Day and night follow your clock, lamps glow after dark, rain falls while errors pile up and the sun comes out after green tests. |
-| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/basement.png" alt="The basement with background tasks"> | **A basement for background work.** Dev servers, monitors and long commands run on machines downstairs, with who started them. |
-| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/picker.png" alt="The species picker"> | **1025 species, levels and a Pokédex.** Pick any species, Alolan, Galarian, Hisuian or Paldean form, shiny or nickname per agent. Sub-agents come from the same evolution family, and Pokémon level up and evolve as they work. |
-| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/editor.png" alt="The layout editor"> | **Rearrange the lab.** Move, turn, add or remove furniture, paint the floor, share layouts as JSON. |
-| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/settings.png" alt="The settings panel"> | **Every setting one click away.** The ⚙ panel changes spawn effects, generations, types, lighting, weather, sounds and more, live. |
+**Click a Pokémon** to follow it: its task, todo list, files touched, recent actions, tokens, model and branch.
+
+<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/hd-details.png" alt="Details card of a selected agent">
+
+**A living lab.** Day and night follow your clock, lamps glow after dark, rain falls while errors pile up and the sun comes out after green tests.
+
+<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/hd-day.png" alt="The lab by day, sub-agents at work">
+
+**A basement for background work.** Dev servers, monitors and long commands run on machines downstairs, with who started them.
+
+<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/hd-basement.png" alt="The basement with background tasks">
+
+**1025 species, levels and a Pokédex.** Pick any species, Alolan, Galarian, Hisuian or Paldean form, shiny or nickname per agent. Sub-agents come from the same evolution family, and Pokémon level up and evolve as they work.
+
+<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/hd-picker.png" alt="The species picker">
+
+**Rearrange the lab.** Move, turn, add or remove furniture, paint the floor, share layouts as JSON.
+
+<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/hd-editor.png" alt="The layout editor">
+
+**Every setting one click away.** The ⚙ panel changes spawn effects, generations, types, lighting, weather, sounds and more, live.
+
+<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/hd-settings.png" alt="The settings panel">
 
 Also: **session statistics** you can export, a **+** button to
 launch a new agent in a terminal, activity bubbles and held items,
@@ -70,12 +85,21 @@ Not a lab person? Open the layout editor (✎) and pick another **Scene** to mov
 forest camp, a beach, a cave or a snowy lodge. Every scene keeps all the workstations and has its
 own saved layout. The lab also follows the real season, or the one you pick right below the scene.
 
-| | |
-| --- | --- |
-| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/scene-forest.png" alt="The forest camp by day"> | <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/scene-beach.png" alt="The beach by day"> |
-| **Forest camp**: campfire, tent, firs and sleeping bags. | **Beach**: tiki torch, palms, parasol and towels. |
-| <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/scene-cave.png" alt="The cave at night"> | <img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/scene-snow.png" alt="The snowy lodge at night"> |
-| **Cave**: lanterns and glowing crystals. | **Snowy lodge**: fireplace and snowy firs. |
+**Forest camp**: campfire, tent, firs and sleeping bags.
+
+<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/hd-scene-forest.png" alt="The forest camp">
+
+**Beach**: tiki torch, palms, parasol and towels.
+
+<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/hd-scene-beach.png" alt="The beach">
+
+**Cave**: lanterns and glowing crystals.
+
+<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/hd-scene-cave.png" alt="The cave">
+
+**Snowy lodge**: fireplace and snowy firs.
+
+<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/hd-scene-snow.png" alt="The snowy lodge">
 
 ## Community
 
