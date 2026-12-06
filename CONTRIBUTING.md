@@ -57,6 +57,8 @@ the top of `src/dev/mock.ts`.
   support for more agent tools.
 - A new generation of Pokémon: see the open milestones.
 
+Questions while you work? Ask in `#contributing` on the [Discord server](https://discord.gg/rjkrThThhT).
+
 ## Releasing
 
 1. Bump `version` in `package.json` (`npm version <x.y.z> --no-git-tag-version`) and add a
