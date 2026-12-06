@@ -1,0 +1,46 @@
+name: Sprite updates
+
+# Every Tuesday, after the mirror's Monday sync: rebuild the roster from the Sprite Collab tracker
+# and open an issue when sprites were added or changed, so the next release ships them.
+on:
+  schedule:
+    - cron: '37 5 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/build-roster.mjs 1 2 3 4 5 6 7 8 9
+      - name: List the changes
+        id: diff
+        run: |
+          git show HEAD:data/sprite-revs.json > /tmp/old-revs.json
+          git show HEAD:data/pokedex.json > /tmp/old-dex.json
+          node -e '
+            const fs = require("node:fs");
+            const read = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
+            const [oldRevs, revs] = [read("/tmp/old-revs.json"), read("data/sprite-revs.json")];
+            const names = new Map(read("data/pokedex.json").species.map((s) => [s.id, s.name]));
+            const keys = [...new Set([...Object.keys(oldRevs), ...Object.keys(revs)])].filter((k) => oldRevs[k] !== revs[k]).sort();
+            const lines = keys.map((k) => `- ${names.get(Number(k.slice(0, 4)))} \`${k}\`: ${oldRevs[k] ? (revs[k] ? "updated" : "removed") : "new"}`);
+            fs.writeFileSync("/tmp/changes.md", lines.join("\n"));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `count=${keys.length}\n`);
+          '
+      - name: Open or update the issue
+        if: steps.diff.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Sprite updates in PMD Sprite Collab"
+          body=$(printf 'Sprites added or changed upstream since the last roster build. Run `node scripts/build-roster.mjs 1 2 3 4 5 6 7 8 9` (after deleting `.cache/roster`), then release: the extension downloads every changed sprite again.\n\n%s\n' "$(cat /tmp/changes.md)")
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$number" ]; then gh issue edit "$number" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
