@@ -52,27 +52,27 @@ the **workbench** for other tools, the **help desk** when an agent waits for you
 
 **Click a Pokémon** to follow it: its task, todo list, files touched, recent actions, tokens, model and branch.
 
-<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/eevee-details.png" alt="Details card of a selected agent">
+<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/details.png" alt="Details card of a selected agent">
 
 **A living lab.** Day and night follow your clock, lamps glow after dark, rain falls while errors pile up and the sun comes out after green tests.
 
-<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/eevee-day.png" alt="The lab by day, sub-agents at work">
+<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/day.png" alt="The lab by day, sub-agents at work">
 
 **A basement for background work.** Dev servers, monitors and long commands run on machines downstairs, with who started them.
 
-<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/eevee-basement.png" alt="The basement with background tasks">
+<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/basement.png" alt="The basement with background tasks">
 
 **1025 species, levels and a Pokédex.** Pick any species, Alolan, Galarian, Hisuian or Paldean form, shiny or nickname per agent. Sub-agents come from the same evolution family, and Pokémon level up and evolve as they work.
 
-<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/eevee-picker.png" alt="The species picker">
+<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/picker.png" alt="The species picker">
 
 **Rearrange the lab.** Move, turn, add or remove furniture, paint the floor, share layouts as JSON.
 
-<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/eevee-editor.png" alt="The layout editor">
+<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/editor.png" alt="The layout editor">
 
 **Every setting one click away.** The ⚙ panel changes spawn effects, generations, types, lighting, weather, sounds and more, live.
 
-<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/eevee-settings.png" alt="The settings panel">
+<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/settings.png" alt="The settings panel">
 
 Also: **session statistics** you can export, a **+** button to
 launch a new agent in a terminal, activity bubbles and held items,
@@ -87,19 +87,19 @@ own saved layout. The lab also follows the real season, or the one you pick righ
 
 **Forest camp**: campfire, tent, firs and sleeping bags.
 
-<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/eevee-scene-forest.png" alt="The forest camp">
+<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-forest.png" alt="The forest camp">
 
 **Beach**: tiki torch, palms, parasol and towels.
 
-<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/eevee-scene-beach.png" alt="The beach">
+<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-beach.png" alt="The beach">
 
 **Cave**: lanterns and glowing crystals.
 
-<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/eevee-scene-cave.png" alt="The cave">
+<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-cave.png" alt="The cave">
 
 **Snowy lodge**: fireplace and snowy firs.
 
-<img src="https://github.com/LeonardLeroy/poke-agents/releases/download/v0.5.0/eevee-scene-snow.png" alt="The snowy lodge">
+<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-snow.png" alt="The snowy lodge">
 
 ## Community
 
