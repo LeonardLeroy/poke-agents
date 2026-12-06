@@ -86,7 +86,7 @@ without letting the lab change it. Edit it in the settings editor.
 | `pokeAgents.scope` | `workspace` | Sessions of the open workspace, or every session on this machine |
 | `pokeAgents.sessionRoots` | `[]` | Extra transcript folders, laid out as `<root>/<project>/<session>.jsonl` |
 | `pokeAgents.activeMinutes` | `20` | Hide sessions idle for longer |
-| `pokeAgents.notifyWaiting` | `true` | A notification with the agent and its question when it waits for you, unless the lab is in view; `Show` selects it in the lab, `Terminal` brings back the terminal of agents started with `+`. Guessed waits (no hooks) are notified after about 20 s |
+| `pokeAgents.notifyWaiting` | `true` | A notification with the agent and its question when it waits for you, unless the lab is in view; `Show` selects it in the lab, `Terminal` brings back the terminal of agents started with `+`. Guessed waits (no hooks) are notified after about a minute |
 | `pokeAgents.launchCommand` | `""` | Command the `+` button runs in a new terminal to start an agent; user settings only |
 | `pokeAgents.spawnEffect` | `split` | `split`, `ball` or `none` |
 | `pokeAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |
@@ -120,8 +120,11 @@ are skipped. Once done, the lab needs no network at all. Run the command again t
 ## Precise tracking with agent CLI hooks (opt-in)
 
 By default the lab reads transcripts only, and guesses two things from timing: a tool call that
-stalls for a few seconds *may* be a permission prompt (`Waiting?`), and a turn without a clear end
-is called idle after a long silence. If your agent CLI supports command hooks in its `settings.json`,
+stalls *may* be a permission prompt (`Waiting?`), and a turn without a clear end is called idle
+after a long silence. The prompt guess waits a few seconds for edits, but a minute and a half for
+commands, web fetches and MCP tools, which often run long; it is skipped for a command given its
+own timeout, and when the session's permission mode cannot prompt (`bypassPermissions`, `dontAsk`,
+`auto`, and edits under `acceptEdits`). If your agent CLI supports command hooks in its `settings.json`,
 the lab can know these exactly.
 
 `Poke Agents: Install Agent CLI Hooks` asks before it changes anything. It:

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AgentStore, WAIT_MS } from '../src/core/agents.ts';
+import { AgentStore, SLOW_WAIT_MS } from '../src/core/agents.ts';
 import type { HookEvent } from '../src/core/hooks.ts';
 import { parseLine } from '../src/core/transcript.ts';
 import { promptLine, resultLine, textLine, toolLine } from './fixtures.ts';
@@ -43,10 +43,10 @@ test('with hooks the timing guess is left out', () => {
   const { id, feed, hook, get } = setup();
   assert.equal(get(id, T).maybeWaiting, false);
   feed(id, promptLine('go', T), toolLine('b1', 'Bash', { command: 'make' }, T + 10));
-  assert.equal(get(id, T + 10 + WAIT_MS + 1).maybeWaiting, true, 'no hook yet: heuristic');
+  assert.equal(get(id, T + 10 + SLOW_WAIT_MS + 1).maybeWaiting, true, 'no hook yet: heuristic');
   hook('UserPromptSubmit', T);
-  assert.equal(get(id, T + 10 + WAIT_MS + 1).maybeWaiting, false);
-  assert.equal(get(id, T + 10 + WAIT_MS + 1).activity, 'running');
+  assert.equal(get(id, T + 10 + SLOW_WAIT_MS + 1).maybeWaiting, false);
+  assert.equal(get(id, T + 10 + SLOW_WAIT_MS + 1).activity, 'running');
 });
 
 test('the prompt of a sub-agent goes to the agent whose tool call waits', () => {

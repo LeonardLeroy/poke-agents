@@ -1,11 +1,10 @@
 import type { Action, Activity, AgentView, FileTouch, Todo } from '../shared/protocol.ts';
-import { activityOf, detailOf, isSpawnTool, mayAskPermission, todoList } from './activity.ts';
+import { activityOf, detailOf, isSpawnTool, permissionWaitMs, todoList } from './activity.ts';
 import { type HookEvent, isPermissionPrompt } from './hooks.ts';
 import { levelOf, xpOf } from './progress.ts';
 import { cleanText, type TranscriptEvent } from './transcript.ts';
 
-/** A pending tool older than this, with no other activity, may be a permission prompt. */
-export const WAIT_MS = 6_000;
+export { SLOW_WAIT_MS, WAIT_MS } from './activity.ts';
 /** Idle for this long after a turn: the Pokémon falls asleep. */
 export const SLEEP_MS = 5 * 60_000;
 /** No event for this long and no explicit turn end: treat as idle (interrupted, crashed). */
@@ -33,6 +32,8 @@ interface Pending {
   action: Action;
   /** A stop or kill call aimed at this background task. */
   stops?: string;
+  /** Silence after which this call may be a permission prompt, decided when it starts; undefined: never guessed. */
+  askMs?: number;
 }
 
 interface Agent extends Omit<AgentView, 'activity' | 'maybeWaiting' | 'tool' | 'detail' | 'xp' | 'level'> {
@@ -53,6 +54,8 @@ interface Agent extends Omit<AgentView, 'activity' | 'maybeWaiting' | 'tool' | '
   heardAt?: number;
   /** A hook said the turn ended at this time: older transcript lines do not wake the agent again. */
   stoppedAt?: number;
+  /** Permission mode of the session, from its transcript (sub-agent transcripts do not carry it). */
+  mode?: string;
 }
 
 /** Transcript events from before a hook's stop event do not reopen the turn. */
@@ -171,6 +174,7 @@ export class AgentStore {
       case 'context':
         if (e.cwd) a.cwd = e.cwd;
         if (e.branch) a.branch = e.branch;
+        if (e.mode) a.mode = e.mode;
         return;
       case 'prompt':
         if (afterStop(a, e.t)) a.turnEnded = false;
@@ -224,7 +228,8 @@ export class AgentStore {
     if (ref || (e.input.run_in_background === true && !isSpawnTool(e.name))) a.bgAt = e.t;
     if (afterStop(a, e.t)) {
       a.turnEnded = false;
-      a.pending.set(e.id, { name: e.name, t: e.t, action, stops: ref && /stop|kill/i.test(e.name) ? ref : undefined });
+      const mode = a.mode ?? this.agents.get(a.sessionId)?.mode;
+      a.pending.set(e.id, { name: e.name, t: e.t, action, stops: ref && /stop|kill/i.test(e.name) ? ref : undefined, askMs: permissionWaitMs(e.name, e.input, mode) });
     }
     a.history.push(action);
     if (a.history.length > MAX_HISTORY) a.history.shift();
@@ -370,7 +375,7 @@ export class AgentStore {
 
 /** With hooks, `hooked` is set: permission prompts are known exactly and the timing guess is left out. */
 function view(a: Agent, now: number, kidsDone: number, hooked: boolean): AgentView {
-  const { pending, turnEnded, lastUsageId, background, promptSeen, todosDone, fileId, askedAt, askedText, stoppedAt, heardAt, ...rest } = a;
+  const { pending, turnEnded, lastUsageId, background, promptSeen, todosDone, fileId, askedAt, askedText, stoppedAt, heardAt, mode, ...rest } = a;
   const xp = xpOf({ toolCount: a.toolCount, todosDone, kidsDone });
   let activity: Activity = 'thinking';
   let maybeWaiting = false;
@@ -381,7 +386,8 @@ function view(a: Agent, now: number, kidsDone: number, hooked: boolean): AgentVi
   else if (askedAt !== undefined) activity = 'waiting';
   else if (current) {
     activity = current.action.activity;
-    maybeWaiting = !hooked && activity !== 'waiting' && mayAskPermission(current.name) && now - current.t > WAIT_MS && now - a.lastEventAt > WAIT_MS;
+    const ms = current.askMs;
+    maybeWaiting = !hooked && activity !== 'waiting' && ms !== undefined && now - current.t > ms && now - a.lastEventAt > ms;
   } else if (turnEnded || now - a.lastEventAt > STALL_MS) {
     activity = now - a.lastEventAt > SLEEP_MS ? 'sleeping' : 'idle';
   }
