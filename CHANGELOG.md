@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+
+- Every setting is changed from the lab's ⚙ panel: the agent command, extra session folders and species by agent type open an input box instead of the VS Code settings editor, and the All settings button is gone.
+- A Tools section at the bottom of ⚙ downloads sprites for offline use, clears the sprite cache, resets customizations, the Pokédex or the layout, and installs or removes the CLI hooks.
+- The species picker shows the name in your language, with the English one beside it only when it differs.
+
 ## 1.6.0
 
 - **Language** in the settings (⚙, Display) switches the lab, the extension messages and the Pokémon names between English, French and Spanish at once. `auto` follows the VS Code display language. It replaces `pokeAgents.speciesNames`: pick your language again if you had set it.
