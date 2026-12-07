@@ -71,12 +71,13 @@ function csv(text) {
   return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
 }
 
-const [species, pokemon, names, types, typeRows, trackerText, creditText] = await Promise.all([
+const [species, pokemon, names, types, typeRows, evolutions, trackerText, creditText] = await Promise.all([
   get(POKEAPI + 'pokemon_species.csv').then(csv),
   get(POKEAPI + 'pokemon.csv').then(csv),
   get(POKEAPI + 'pokemon_species_names.csv').then(csv),
   get(POKEAPI + 'pokemon_types.csv').then(csv),
   get(POKEAPI + 'types.csv').then(csv),
+  get(POKEAPI + 'pokemon_evolution.csv').then(csv),
   getFirst(COLLAB.map((base) => base + 'tracker.json')),
   getFirst(COLLAB.map((base) => base + 'credit_names.txt')),
 ]);
@@ -127,6 +128,18 @@ const formsOf = (s, node) =>
     });
 /** A finished sprite, or an unfinished one that already walks and idles (all the lab needs). */
 const drawn = (node) => (node?.sprite_complete ?? 0) > 0 || ['Idle', 'Walk'].every((anim) => anim in (node?.sprite_files ?? {}));
+/** Level a species evolves at from its previous stage: its lowest level in the games, or for a stone, trade or
+ * friendship evolution 16 levels after the previous one (20 when that one has no level either). */
+const minLevel = new Map();
+for (const e of evolutions) {
+  const level = Number(e.minimum_level);
+  if (level > 0) minLevel.set(e.evolved_species_id, Math.min(level, minLevel.get(e.evolved_species_id) ?? Infinity));
+}
+const evolveAt = (s) => {
+  if (!s.evolves_from_species_id) return undefined;
+  const parent = byId.get(s.evolves_from_species_id);
+  return minLevel.get(s.id) ?? (parent.evolves_from_species_id ? evolveAt(parent) + 16 : 20);
+};
 const stageOf = (s) => (s.evolves_from_species_id ? stageOf(byId.get(s.evolves_from_species_id)) + 1 : 0);
 
 const entries = species
@@ -148,6 +161,7 @@ const entries = species
       gen: Number(s.generation_id),
       chain: Number(s.evolution_chain_id),
       stage: stageOf(s),
+      ...(s.evolves_from_species_id && { evolveAt: evolveAt(s) }),
       // PokeAPI does not flag Ultra Beasts and Paradox Pokémon as legendary; they are as rare in the games
       ...((s.is_legendary === '1' || ULTRA_BEASTS.has(Number(s.id)) || PARADOX.has(Number(s.id))) && { legendary: true }),
       ...(s.is_mythical === '1' && { mythical: true }),
