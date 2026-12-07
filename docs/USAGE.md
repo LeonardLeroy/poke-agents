@@ -40,6 +40,10 @@ The Pokédex counts every species of each generation, and the ones not drawn yet
 Sprite Collab show as a dim `?` tile, counted on their generation chip (`Gen V · 3/156 · 15?`).
 A sprite still unfinished there shows as soon as it walks and idles.
 
+Agents earn experience as they work: one point per tool call, five per finished todo, ten per finished
+sub-agent; level `n` needs `2 × (n − 1)²` points. Pokémon evolve at their level from the games (Charmeleon at 16,
+Charizard at 36); a stone, trade or friendship evolution happens at level 20, or 16 levels after the previous one.
+
 An orchestrator running 3 or more sub-agents at once gets a mega boost: a burst of
 crystal shards, then an aura in its type color until the team shrinks.
 
