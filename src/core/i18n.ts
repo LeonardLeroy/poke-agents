@@ -105,6 +105,8 @@ export const FR: Record<string, string> = {
   'Pick any species for this agent': 'Choisir n\'importe quelle espèce pour cet agent',
   Shiny: 'Chromatique',
   'Toggle the shiny colors': 'Activer ou désactiver les couleurs chromatiques',
+  'Stop evolving': "Bloquer l'évolution",
+  'Keeps this Pokémon at its stage; it still levels up': 'Garde ce Pokémon à son stade ; il continue de monter de niveau',
   'This species has no shiny sprite yet': 'Cette espèce n\'a pas encore de sprite chromatique',
   'Nickname…': 'Surnom…',
   Reset: 'Réinitialiser',

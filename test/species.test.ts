@@ -224,6 +224,10 @@ test('generation III night creatures stay up', () => {
 test('overrides keep only valid fields', () => {
   assert.deepEqual(cleanOverride({ species: 25, shiny: true, nickname: '  Sparky  ', extra: 1 }), { species: 25, shiny: true, nickname: 'Sparky' });
   assert.deepEqual(cleanOverride({ species: 2.5, shiny: 'yes', nickname: 'x'.repeat(40) }), { nickname: 'x'.repeat(24) });
+  assert.deepEqual(cleanOverride({ stopAt: 16 }), { stopAt: 16 }, 'a stopped evolution keeps its level');
+  assert.equal(cleanOverride({ stopAt: 0 }), undefined);
+  assert.equal(cleanOverride({ stopAt: 101 }), undefined);
+  assert.equal(cleanOverride({ stopAt: 1.5 }), undefined);
   assert.equal(cleanOverride({ nickname: '   ' }), undefined);
   assert.equal(cleanOverride(null), undefined);
 });

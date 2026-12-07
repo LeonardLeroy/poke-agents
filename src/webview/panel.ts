@@ -55,6 +55,8 @@ export interface Pokemon {
   nickname?: string;
   /** Only while evolution is on. */
   level?: number;
+  /** Its evolution is stopped: it keeps its stage. */
+  stopped?: boolean;
 }
 
 export interface PanelHooks {
@@ -63,6 +65,8 @@ export interface PanelHooks {
   pick(agent: AgentView): void;
   rename(agent: AgentView): void;
   shiny(agent: AgentView, on: boolean): void;
+  /** Stops or resumes the evolution of the agent's Pokémon. */
+  stopEvolving(agent: AgentView, on: boolean): void;
   reset(agent: AgentView): void;
   /** The + button: start a new agent in a terminal. */
   launch(): void;
@@ -166,6 +170,7 @@ export class TeamPanel {
     if (action === 'pick') this.hooks.pick(agent);
     else if (action === 'rename') this.hooks.rename(agent);
     else if (action === 'shiny') this.hooks.shiny(agent, !this.hooks.describe(agent.id)?.shiny);
+    else if (action === 'evolve') this.hooks.stopEvolving(agent, !this.hooks.describe(agent.id)?.stopped);
     else if (action === 'reset') this.hooks.reset(agent);
   }
 
@@ -242,6 +247,7 @@ export class TeamPanel {
       actions.append(
         button(tr('Change Pokémon…'), 'pick', tr('Pick any species for this agent')),
         button(`${mon.shiny ? '★' : '☆'} ${tr('Shiny')}`, 'shiny', mon.species.shiny ? tr('Toggle the shiny colors') : tr('This species has no shiny sprite yet'), !mon.species.shiny),
+        ...(mon.level === undefined ? [] : [button(`${mon.stopped ? '■' : '□'} ${tr('Stop evolving')}`, 'evolve', tr('Keeps this Pokémon at its stage; it still levels up'))]),
         button(tr('Nickname…'), 'rename'),
         button(tr('Reset'), 'reset', tr('Back to the automatic Pokémon')),
       );

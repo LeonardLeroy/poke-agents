@@ -43,6 +43,7 @@ const panel = new TeamPanel({
   },
   rename: (agent) => host.post({ type: 'rename', id: agent.id, title: agent.title }),
   shiny: (agent, on) => override(agent.id, { shiny: on }),
+  stopEvolving: (agent, on) => override(agent.id, { stopAt: on ? agent.level : undefined }),
   reset: (agent) => host.post({ type: 'override', id: agent.id }),
   launch: () => {
     select(undefined); // a selection lost while picking would close the picker

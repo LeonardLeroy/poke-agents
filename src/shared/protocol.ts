@@ -107,6 +107,8 @@ export interface Override {
   nickname?: string;
   /** Sprite Collab form folder of the species, `0001`; an unknown one shows the usual form. */
   form?: string;
+  /** Level its evolution was stopped at: it keeps the stage it had then and still levels up. */
+  stopAt?: number;
 }
 
 export const NICKNAME_MAX = 24;
@@ -163,11 +165,12 @@ export const DEFAULT_CONFIG: ViewConfig = {
 /** Keeps the known fields with the right types; undefined when nothing is left. */
 export function cleanOverride(o: unknown): Override | undefined {
   if (!o || typeof o !== 'object') return undefined;
-  const { species, shiny, nickname, form } = o as Record<string, unknown>;
+  const { species, shiny, nickname, form, stopAt } = o as Record<string, unknown>;
   const out: Override = {};
   if (Number.isInteger(species) && (species as number) > 0) out.species = species as number;
   if (typeof shiny === 'boolean') out.shiny = shiny;
   if (typeof nickname === 'string' && nickname.trim()) out.nickname = nickname.trim().slice(0, NICKNAME_MAX);
+  if (Number.isInteger(stopAt) && (stopAt as number) >= 1 && (stopAt as number) <= 100) out.stopAt = stopAt as number;
   if (out.species && typeof form === 'string' && /^\d{4}$/.test(form)) out.form = form;
   return Object.keys(out).length ? out : undefined;
 }
