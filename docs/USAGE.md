@@ -112,7 +112,6 @@ without letting the lab change it. Edit it in the settings editor.
 | `pokeAgents.showNames` | `true` | Orchestrator names under their Pokémon |
 | `pokeAgents.showBubbles` | `true` | Activity bubbles |
 | `pokeAgents.showTeamLinks` | `true` | Links between an agent and its sub-agents on hover or selection |
-| `pokeAgents.sound` | `false` | Short original chiptune sound effects |
 | `pokeAgents.reducedMotion` | `false` | No spawn effects, sparks, wandering or bobbing (the system preference is followed too) |
 | `pokeAgents.timeOfDay` | `clock` | `clock`, `day` or `night` |
 | `pokeAgents.weather` | `true` | Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches |

@@ -48,7 +48,7 @@ the top of `src/dev/mock.ts`.
 - No runtime dependencies, TypeScript strict, imports with their `.ts` extension.
 - **No Pokémon artwork in the repository.** Sprites are downloaded at runtime from the
   [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites) mirror, with PMD
-  Sprite Collab as fallback. Scenery, icons and sounds are original.
+  Sprite Collab as fallback. Scenery and icons are original.
 - Paths of an agent tool are never hard-coded: discovery scans `~/.*/projects`.
 
 ## Good places to start
