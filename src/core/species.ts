@@ -21,6 +21,8 @@ export interface Species {
   chain: number;
   /** 0 for the first stage of a family, +1 per evolution. */
   stage: number;
+  /** Level it evolves at from its previous stage, as in the games (a stone, trade or friendship evolution gets one). */
+  evolveAt?: number;
   legendary?: boolean;
   mythical?: boolean;
   baby?: boolean;

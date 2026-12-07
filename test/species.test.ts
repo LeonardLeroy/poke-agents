@@ -175,8 +175,8 @@ test('the roster holds generation VI and leaves out the species with no sprite',
   assert.deepEqual(family(133), [133, 134, 135, 136, 196, 197, 470, 471, 700], 'Sylveon joins the Eevee family');
   assert.equal(pickSpecies(roster, 0, findSpecies(roster, 'Nymphali'))?.id, 133, 'Sylveon steps down to Eevee');
   const eevee = findSpecies(roster, 133)!;
-  assert.ok(Array.from({ length: 16 }, (_, seed) => evolveTo(roster, eevee, 6, seed).id).includes(700), 'Eevee can evolve into Sylveon');
-  assert.equal(evolveTo(roster, findSpecies(roster, 'Litleo')!, 12, 0).id, 667, 'Litleo stays while Pyroar has no sprite');
+  assert.ok(Array.from({ length: 16 }, (_, seed) => evolveTo(roster, eevee, 20, seed).id).includes(700), 'Eevee can evolve into Sylveon');
+  assert.equal(evolveTo(roster, findSpecies(roster, 'Litleo')!, 35, 0).id, 667, 'Litleo stays while Pyroar has no sprite');
   assert.ok(['Clefairy', 'Jigglypuff', 'Mr. Mime', 'Togepi', 'Marill', 'Snubbull', 'Ralts', 'Mawile'].every((n) => findSpecies(roster, n)!.types.includes('fairy')), 'older species carry the Fairy type');
 });
 
