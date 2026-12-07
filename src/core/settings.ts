@@ -8,9 +8,9 @@ export type Control =
   | { type: 'enum'; values: readonly (string | number)[] }
   | { type: 'number'; min: number; integer?: true }
   | { type: 'list'; values: readonly (string | number)[] }
-  /** Edited in the settings editor only: a list of paths or a map. */
+  /** A list of paths or a map, edited as one line of text in an input box of the host. */
   | { type: 'link' }
-  /** Shown as read-only text, edited in the settings editor only: a command run in a shell. */
+  /** A command run in a shell: the view never sends it, the host asks for it in an input box. */
   | { type: 'text' };
 
 export type Setting = Control & {
@@ -66,4 +66,42 @@ export function cleanSetting(key: unknown, value: unknown): unknown {
     default:
       return undefined;
   }
+}
+
+/** Commands the ⚙ panel runs, under `pokeAgents.`: each asks before it changes anything. */
+export const TOOLS = [
+  { command: 'prefetchSprites', label: 'Download sprites for offline use' },
+  { command: 'clearSpriteCache', label: 'Clear the sprite cache' },
+  { command: 'resetCustomizations', label: 'Reset customizations' },
+  { command: 'resetPokedex', label: 'Reset the Pokédex' },
+  { command: 'resetLayout', label: 'Reset the lab layout' },
+  { command: 'installHooks', label: 'Install agent CLI hooks' },
+  { command: 'removeHooks', label: 'Remove agent CLI hooks' },
+] as const;
+
+/** A link or text setting as one line: folders split by `;`, species by agent type as `type = species` pairs split by `,`. */
+export function settingText(key: string, value: unknown): string {
+  if (key === 'sessionRoots') return Array.isArray(value) ? value.filter((v) => typeof v === 'string').join('; ') : '';
+  if (key === 'speciesByAgentType') {
+    const pairs = value && typeof value === 'object' && !Array.isArray(value) ? Object.entries(value) : [];
+    return pairs.filter(([, v]) => typeof v === 'string' || typeof v === 'number').map(([k, v]) => `${k} = ${v}`).join(', ');
+  }
+  return typeof value === 'string' ? value : '';
+}
+
+/** The value of a link setting from its line of text, or undefined when the line does not fit. */
+export function parseSettingText(key: string, text: string): unknown {
+  const parts = (sep: string) => text.split(sep).map((p) => p.trim()).filter(Boolean);
+  if (key === 'sessionRoots') return parts(';');
+  if (key === 'speciesByAgentType') {
+    const out: Record<string, string | number> = {};
+    for (const pair of parts(',')) {
+      const at = pair.indexOf('=');
+      const [type, species] = [pair.slice(0, at).trim(), pair.slice(at + 1).trim()];
+      if (at < 0 || !type || !species) return undefined;
+      out[type] = /^\d+$/.test(species) ? Number(species) : species;
+    }
+    return out;
+  }
+  return undefined;
 }

@@ -198,7 +198,10 @@ export type ViewMessage =
   /** Writes a setting from the ⚙ panel or the sound button; the host checks the value first. */
   | { type: 'setting'; key: string; value: unknown }
   /** Opens the settings editor on the extension's settings, or on one of them. */
-  | { type: 'openSettings'; key?: string }
+  /** Asks the host to edit a link or text setting in an input box. */
+  | { type: 'editSetting'; key: string }
+  /** Runs one of the commands of the ⚙ panel's tools. */
+  | { type: 'runTool'; command: string }
   | { type: 'open'; path: string }
   | { type: 'sprite'; key: string }
   /** Replaces the agent's override; none clears it. */

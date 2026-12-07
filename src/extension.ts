@@ -15,7 +15,7 @@ import { type Biome, cleanBiome, layoutKey } from './core/biome.ts';
 import { cleanSeason } from './core/season.ts';
 import { cleanLayout, survey } from './core/layout.ts';
 import { WaitNotifier } from './core/notify.ts';
-import { cleanSetting, SETTINGS } from './core/settings.ts';
+import { cleanSetting, parseSettingText, SETTINGS, settingText, TOOLS } from './core/settings.ts';
 import { sessionStats, statsJson } from './core/stats.ts';
 import { eachLimit, formatBytes, spriteKeys } from './core/offline.ts';
 import { type Dex, recordSeen, type Sighting } from './core/pokedex.ts';
@@ -111,6 +111,39 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     const config = vscode.workspace.getConfiguration('pokeAgents');
     const target = config.inspect(key)?.workspaceValue !== undefined ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
     await config.update(key, clean, target);
+  };
+
+  /** Asks for a link or text setting in an input box: the panel edits every setting without the settings editor. */
+  const editSetting = async (key: string) => {
+    const config = vscode.workspace.getConfiguration('pokeAgents');
+    if (key === 'launchCommand') {
+      const typed = await vscode.window.showInputBox({
+        title: tr('Agent command'),
+        prompt: tr('Command that starts an agent in a terminal. Saved in your user settings as Poke Agents: Launch Command.'),
+        value: launchCommand(),
+        ignoreFocusOut: true,
+      });
+      // the command runs in a shell: the user settings only, like when it is read
+      if (typed !== undefined) await config.update(key, typed.trim() || undefined, vscode.ConfigurationTarget.Global);
+      return;
+    }
+    const ask = {
+      sessionRoots: [tr('Extra session folders'), tr('Folders holding agent session transcripts, separated by ;')],
+      speciesByAgentType: [tr('Species by agent type'), tr('Species per agent type, as type = species pairs separated by commas. Use orchestrator for top-level agents.')],
+    }[key];
+    if (!ask) return;
+    const typed = await vscode.window.showInputBox({
+      title: ask[0],
+      prompt: ask[1],
+      value: settingText(key, config.get(key)),
+      placeHolder: key === 'speciesByAgentType' ? 'orchestrator = Pikachu, Explore = Abra, Plan = 65' : undefined,
+      validateInput: (text) => (parseSettingText(key, text) === undefined ? tr('Write each pair as type = species.') : undefined),
+      ignoreFocusOut: true,
+    });
+    const value = typed === undefined ? undefined : parseSettingText(key, typed);
+    if (value === undefined) return;
+    const target = config.inspect(key)?.workspaceValue !== undefined ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
+    await config.update(key, value, target);
   };
 
   /** Replaces one agent's override; re-inserting keeps the most recent last so the cap drops old ones. */
@@ -303,10 +336,8 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     else if (m.type === 'override' && typeof m.id === 'string') void saveOverride(m.id, m.override);
     else if (m.type === 'rename' && typeof m.id === 'string') void rename(m.id, String(m.title ?? ''));
     else if (m.type === 'setting' && typeof m.key === 'string') void writeSetting(m.key, m.value);
-    else if (m.type === 'openSettings') {
-      const one = SETTINGS.find((s) => s.key === m.key);
-      void vscode.commands.executeCommand('workbench.action.openSettings', one ? `pokeAgents.${one.key}` : `@ext:${context.extension.id}`);
-    }
+    else if (m.type === 'editSetting' && typeof m.key === 'string') void editSetting(m.key);
+    else if (m.type === 'runTool' && TOOLS.some((t) => t.command === m.command)) void vscode.commands.executeCommand(`pokeAgents.${m.command}`);
     else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
       const file = m.path;
       vscode.window.showTextDocument(vscode.Uri.file(file), { preview: true }).then(undefined, () => {
