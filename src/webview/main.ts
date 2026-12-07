@@ -14,7 +14,7 @@ import { el, TeamPanel } from './panel.ts';
 import { SpeciesPicker } from './picker.ts';
 import { SettingsPanel } from './settings.ts';
 import { StatsPanel } from './stats.ts';
-import { play, sound } from './sound.ts';
+import { play, sound, unlockSound } from './sound.ts';
 import { SpriteBank } from './sprites.ts';
 
 const roster = pokedex.species as Species[];
@@ -74,7 +74,8 @@ function configure(next: ViewConfig): void {
 lab.onSelect = select;
 lab.onOpen = (id) => host.post({ type: 'focusTerminal', id });
 lab.onDex = () => dexView.open(dex);
-lab.onSound = (on) => host.post({ type: 'setting', key: 'sound', value: on });
+// browsers only start audio after a user gesture
+addEventListener('pointerdown', unlockSound, { once: true, capture: true });
 const settings = new SettingsPanel();
 lab.onSettings = () => settings.open();
 const stats = new StatsPanel();
