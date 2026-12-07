@@ -18,7 +18,7 @@ const roster = [
 const evolve = (id: number, level: number, seed = 0) => evolveTo(roster, roster.find((s) => s.id === id)!, level, seed).id;
 
 test('levels grow with experience and stop at 100', () => {
-  assert.deepEqual([0, 1, 2, 7, 8, 50, 241, 242].map(levelOf), [1, 1, 2, 2, 3, 6, 11, 12]);
+  assert.deepEqual([0, 1, 2, 4, 5, 112, 113, 612, 613].map(levelOf), [1, 2, 3, 3, 4, 15, 16, 35, 36]);
   for (let level = 2; level <= 100; level++) {
     assert.equal(levelOf(xpFor(level)), level);
     assert.equal(levelOf(xpFor(level) - 1), level - 1);
