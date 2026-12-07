@@ -128,8 +128,6 @@ export interface ViewConfig {
   names: boolean;
   bubbles: boolean;
   links: boolean;
-  /** Cue sounds are played. */
-  sound: boolean;
   reducedMotion: boolean;
   timeOfDay: 'clock' | 'day' | 'night';
   /** Rain, sunshine or a sandstorm in the windows, from the workload. */
@@ -153,7 +151,6 @@ export const DEFAULT_CONFIG: ViewConfig = {
   names: true,
   bubbles: true,
   links: true,
-  sound: false,
   reducedMotion: false,
   timeOfDay: 'clock',
   weather: true,
@@ -195,7 +192,7 @@ export type HostMessage =
 
 export type ViewMessage =
   | { type: 'ready' }
-  /** Writes a setting from the ⚙ panel or the sound button; the host checks the value first. */
+  /** Writes a setting from the ⚙ panel; the host checks the value first. */
   | { type: 'setting'; key: string; value: unknown }
   /** Opens the settings editor on the extension's settings, or on one of them. */
   /** Asks the host to edit a link or text setting in an input box. */

@@ -39,7 +39,6 @@ export const SETTINGS: readonly Setting[] = [
   { key: 'showNames', label: 'Names', group: 'Display', type: 'boolean' },
   { key: 'showBubbles', label: 'Activity bubbles', group: 'Display', type: 'boolean' },
   { key: 'showTeamLinks', label: 'Team links', group: 'Display', type: 'boolean' },
-  { key: 'sound', label: 'Sound effects', group: 'Display', type: 'boolean' },
   { key: 'reducedMotion', label: 'Reduced motion', group: 'Display', type: 'boolean' },
   { key: 'timeOfDay', label: 'Lighting', group: 'Display', type: 'enum', values: ['clock', 'day', 'night'] },
   { key: 'weather', label: 'Weather', group: 'Display', type: 'boolean' },

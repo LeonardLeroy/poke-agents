@@ -3,7 +3,7 @@
  * transcript parser and agent store, so the preview shows what VS Code would show.
  * Sprites come straight from Sprite Collab; overrides and the lab layout live in localStorage. Settings start from the URL,
  * then the ⚙ panel changes them in memory:
- * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`, `sound=1`,
+ * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`,
  * `reduced`, `time=day|night`, `biome=lab|forest|beach|cave|snow`, `season=spring|summer|autumn|winter`, `weather=0`, `fps=60`, `lang=fr|es` (French or Spanish interface and species names), `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
  * seconds in, with every Pokémon already at its spot. `sky=rain|sun|sand|clear` forces the weather.
@@ -196,7 +196,6 @@ const settings: Record<string, unknown> = {
   showNames: flag('names'),
   showBubbles: flag('bubbles'),
   showTeamLinks: flag('links'),
-  sound: params.get('sound') === '1',
   reducedMotion: params.has('reduced'),
   timeOfDay: pick('time', ['clock', 'day', 'night'], 'clock'),
   weather: flag('weather'),
@@ -217,7 +216,6 @@ function config(): ViewConfig {
     names: s.showNames,
     bubbles: s.showBubbles,
     links: s.showTeamLinks,
-    sound: s.sound,
     reducedMotion: s.reducedMotion,
     timeOfDay: s.timeOfDay,
     weather: s.weather,

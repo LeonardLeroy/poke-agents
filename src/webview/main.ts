@@ -14,7 +14,6 @@ import { el, TeamPanel } from './panel.ts';
 import { SpeciesPicker } from './picker.ts';
 import { SettingsPanel } from './settings.ts';
 import { StatsPanel } from './stats.ts';
-import { play, sound, unlockSound } from './sound.ts';
 import { SpriteBank } from './sprites.ts';
 
 const roster = pokedex.species as Species[];
@@ -66,7 +65,6 @@ function select(id?: string): void {
 
 function configure(next: ViewConfig): void {
   config = next;
-  sound.on = next.sound;
   lab.configure({ ...next, reducedMotion: next.reducedMotion || reducedMotion.matches });
   panel.refresh();
 }
@@ -74,8 +72,6 @@ function configure(next: ViewConfig): void {
 lab.onSelect = select;
 lab.onOpen = (id) => host.post({ type: 'focusTerminal', id });
 lab.onDex = () => dexView.open(dex);
-// browsers only start audio after a user gesture
-addEventListener('pointerdown', unlockSound, { once: true, capture: true });
 const settings = new SettingsPanel();
 lab.onSettings = () => settings.open();
 const stats = new StatsPanel();
@@ -86,7 +82,6 @@ stats.onExport = () => host.post({ type: 'exportStats' });
 settings.onChange = (key, value) => host.post({ type: 'setting', key, value });
 settings.onEdit = (key) => host.post({ type: 'editSetting', key });
 settings.onTool = (command) => host.post({ type: 'runTool', command });
-lab.actors.onCue = (cue) => play(cue, performance.now());
 lab.actors.onSeen = (agent, species, shiny) => host.post({ type: 'seen', id: agent.id, kind: agent.kind, species: species.id, shiny });
 const editor = new Editor(lab);
 lab.onEdit = () => editor.toggle();

@@ -79,7 +79,6 @@ function viewConfig(overrides: Record<string, Override>): ViewConfig {
     names: config.get<boolean>('showNames', true),
     bubbles: config.get<boolean>('showBubbles', true),
     links: config.get<boolean>('showTeamLinks', true),
-    sound: config.get<boolean>('sound', false),
     reducedMotion: config.get<boolean>('reducedMotion', false),
     timeOfDay: config.get<'clock' | 'day' | 'night'>('timeOfDay', 'clock'),
     weather: config.get<boolean>('weather', true),

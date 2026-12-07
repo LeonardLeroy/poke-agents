@@ -70,13 +70,13 @@ the **workbench** for other tools, the **help desk** when an agent waits for you
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/editor.png" alt="The layout editor">
 
-**Every setting one click away.** The ⚙ panel changes spawn effects, generations, types, lighting, weather, sounds, language (English, French or Spanish) and more, live.
+**Every setting one click away.** The ⚙ panel changes spawn effects, generations, types, lighting, weather, language (English, French or Spanish) and more, live.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/settings.png" alt="The settings panel">
 
 Also: **session statistics** you can export, a **+** button to
-launch a new agent in a terminal, activity bubbles and held items,
-chiptune sounds (off by default) and opt-in CLI hooks for exact "waiting for you" alerts.
+launch a new agent in a terminal, activity bubbles, held items
+and opt-in CLI hooks for exact "waiting for you" alerts.
 Everything is in the [usage guide](docs/USAGE.md).
 
 ## Scenes

@@ -31,7 +31,6 @@
   "config.showNames.description": "Afficher le nom de chaque orchestrateur sous son Pokémon. Les noms des sous-agents apparaissent au survol ou à la sélection de leur équipe.",
   "config.showBubbles.description": "Afficher les bulles d'activité au-dessus des Pokémon.",
   "config.showTeamLinks.description": "Tracer des liens pointillés entre un agent et ses sous-agents quand il est survolé ou sélectionné.",
-  "config.sound.description": "Jouer de courts effets sonores chiptune originaux quand un sous-agent apparaît ou revient, qu'un agent attend une réponse ou qu'un Pokémon monte de niveau.",
   "config.reducedMotion.description": "Désactiver les effets d'apparition, les étincelles, les déambulations et les balancements. La préférence de réduction des animations du système est aussi suivie.",
   "config.timeOfDay.description": "Éclairage du labo.",
   "config.timeOfDay.enumDescriptions.clock": "Suivre l'horloge locale.",
