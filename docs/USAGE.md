@@ -26,7 +26,8 @@ language. The VS Code settings editor and command titles always follow VS Code i
 | See session statistics | The `Σ` button: tool calls, time per activity, tokens, errors and sub-agents per session, the selected agent's first; `Export JSON` saves them |
 | Go down to the basement | Click the hatch in the floor, or the `▼` button (it shows how many tasks run) |
 | Back up to the lab | Click the ladder, or the `▼` button again |
-| Change a setting | The ⚙ button opens every setting; changes apply at once |
+| Change a setting | The ⚙ button opens every setting; changes apply at once. The command, extra session folders and species by agent type open an input box |
+| Download sprites, clear the cache, reset or install hooks | The Tools section at the bottom of ⚙ |
 | Edit the layout | The `✎` button opens the editor; `Done` saves, `Cancel` drops the changes |
 | Move a piece | Drag it while editing |
 | Turn or remove a piece | Click it, then `F` or `Delete` (or the `Flip` and `Remove` buttons) |
