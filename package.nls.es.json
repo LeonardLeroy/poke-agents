@@ -31,7 +31,6 @@
   "config.showNames.description": "Mostrar el nombre de cada orquestador bajo su Pokémon. Los nombres de los subagentes aparecen al pasar el ratón o seleccionar su equipo.",
   "config.showBubbles.description": "Mostrar burbujas de actividad sobre los Pokémon.",
   "config.showTeamLinks.description": "Dibujar enlaces punteados entre un agente y sus subagentes al pasar el ratón o seleccionarlo.",
-  "config.sound.description": "Reproducir cortos efectos de sonido chiptune originales cuando un subagente aparece o vuelve, un agente espera tu respuesta o un Pokémon sube de nivel.",
   "config.reducedMotion.description": "Desactivar los efectos de aparición, chispas, paseos y balanceos. También se respeta la preferencia de movimiento reducido del sistema.",
   "config.timeOfDay.description": "Iluminación del laboratorio.",
   "config.timeOfDay.enumDescriptions.clock": "Seguir el reloj local.",

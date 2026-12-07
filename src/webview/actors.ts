@@ -5,7 +5,6 @@ import { type Boost, nextBoost, runningTeam } from '../core/boost.ts';
 import { DOOR } from '../core/layout.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
 import { evolveTo } from '../core/progress.ts';
-import { type Cue, isWaiting, startedWaiting } from '../core/sound.ts';
 import { findSpecies, type Fx, nocturnal, ofGenerations, ofTypes, pickSpecies, type Species, spriteKey, TYPE_FX, withForm } from '../core/species.ts';
 import { type Activity, type AgentView, DEFAULT_CONFIG, type SpawnEffect, type ViewConfig } from '../shared/protocol.ts';
 import { drawBubble, drawIcon, type IconName, label } from './font.ts';
@@ -137,8 +136,6 @@ interface Actor {
   hurtAt: number;
   hurtUntil: number;
   popped?: boolean;
-  /** The agent was waiting at the last update, so the chime plays once per episode. */
-  waiting: boolean;
   /** Species and shiny state last reported to the Pokédex. */
   shown?: string;
   /** The agent's last background task call already handled. */
@@ -182,8 +179,6 @@ export class Actors {
   selected?: string;
   /** Each species and shiny state a Pokémon shows, once per actor, for the Pokédex. */
   onSeen?: (agent: AgentView, species: Species, shiny: boolean) => void;
-  /** Sound cues for sub-agents appearing or leaving, waiting episodes and level ups; none for the first load or idle exits. */
-  onCue?: (cue: Cue) => void;
   /** Opacity of the Pokémon, lowered while the layout is edited. */
   dim = 1;
   private scene: Scene;
@@ -244,9 +239,6 @@ export class Actors {
         continue;
       }
       const actor = this.actors.get(agent.id) ?? this.spawn(agent, now);
-      if (this.config.evolution && agent.level > actor.agent.level) this.onCue?.('levelUp');
-      if (startedWaiting(actor.waiting, agent)) this.onCue?.('waiting');
-      actor.waiting = isWaiting(agent);
       actor.agent = agent;
       if (agent.kind === 'orchestrator') actor.crew = runningTeam(agents, agent.sessionId);
       if ((agent.bgAt ?? 0) > actor.bgSeen) {
@@ -507,13 +499,11 @@ export class Actors {
       from,
       hurtAt: agent.lastErrorAt ?? 0,
       hurtUntil: 0,
-      waiting: isWaiting(agent),
       bgSeen: agent.bgAt ?? 0,
       crew: 0,
       look: { x: at.x, y: at.y, alpha: 0, white: 0, tint: C.white, hidden: true },
     };
     if (parent && (entry === 'split' || entry === 'ball')) parent.flashAt = now;
-    if (parent && entry !== 'instant') this.onCue?.('spawn');
     this.actors.set(agent.id, actor);
     return actor;
   }
@@ -598,7 +588,6 @@ export class Actors {
 
   private leave(actor: Actor, now: number, kind: 'recall' | 'done' | 'exit'): void {
     actor.leaving = { start: now, kind };
-    if (kind !== 'exit') this.onCue?.('recall');
     actor.path = [];
     this.release(actor);
     this.retired.add(actor.id);
@@ -833,13 +822,11 @@ export class Actors {
     }
   }
 
-  /** Starts or ends the mega boost from the team size; starting it bursts crystal shards and plays the level up blip. */
+  /** Starts or ends the mega boost from the team size; starting it bursts crystal shards. */
   private boostStep(actor: Actor, now: number): void {
     const next = nextBoost(actor.boost, actor.crew, now);
     if (next && !actor.boost) {
       this.shards(actor, now);
-      // no blip for a team already running when the lab loads
-      if (actor.entry !== 'instant' || now > actor.born + SPAWN_MS) this.onCue?.('levelUp');
     }
     if (!next && actor.boost) actor.boostEnd = now;
     actor.boost = next;

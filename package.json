@@ -244,11 +244,6 @@
           "default": true,
           "description": "%config.showTeamLinks.description%"
         },
-        "pokeAgents.sound": {
-          "type": "boolean",
-          "default": false,
-          "description": "%config.sound.description%"
-        },
         "pokeAgents.reducedMotion": {
           "type": "boolean",
           "default": false,

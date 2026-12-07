@@ -31,7 +31,6 @@
   "config.showNames.description": "Show the name of each orchestrator under its Pokémon. Sub-agent names appear when you hover or select their team.",
   "config.showBubbles.description": "Show activity bubbles above the Pokémon.",
   "config.showTeamLinks.description": "Draw dotted links between an agent and its sub-agents when it is hovered or selected.",
-  "config.sound.description": "Play short original chiptune sound effects when a sub-agent appears or returns, an agent waits for you, or a Pokémon levels up.",
   "config.reducedMotion.description": "Turn off spawn effects, sparks, wandering and bobbing. The reduced motion preference of the system is also followed.",
   "config.timeOfDay.description": "Lighting of the lab.",
   "config.timeOfDay.enumDescriptions.clock": "Follow the local clock.",
