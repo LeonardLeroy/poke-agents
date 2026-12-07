@@ -78,5 +78,5 @@ test('a long transcript seen for the first time counts in full, in one poll', as
   const [agent] = watcher.store.snapshot(now);
   assert.equal(agent?.task, 'ship it', 'the first prompt is read');
   assert.equal(agent?.toolCount, 2000);
-  assert.equal(agent?.level, 32);
+  assert.equal(agent?.level, 64);
 });

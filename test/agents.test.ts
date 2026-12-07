@@ -96,7 +96,7 @@ test('experience comes from tools, finished todos and finished sub-agents, and n
   assert.equal(get(id, T + 20)?.xp, 3 + 10, 'a new list takes nothing back');
   feed(id, toolLine('a1', 'Agent', { description: 'Explore', prompt: 'Look' }, T + 30), resultLine('a1', T + 40));
   assert.equal(get(id, T + 40)?.xp, 4 + 10 + 10);
-  assert.equal(get(id, T + 40)?.level, 4);
+  assert.equal(get(id, T + 40)?.level, 7);
   assert.equal(get(id, T + 40 + LINGER_MS + 1)?.xp, 24, 'the sub-agent left the lab, its experience stays');
   assert.equal(get('s1/a1', T + 40)?.xp, 0);
 });

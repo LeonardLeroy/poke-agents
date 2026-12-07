@@ -7,11 +7,11 @@ export const DEFAULT_EVOLVE_AT = 20;
 /** One point per tool call, five per finished todo, ten per finished sub-agent. */
 export const xpOf = (a: { toolCount: number; todosDone: number; kidsDone: number }): number => a.toolCount + a.todosDone * 5 + a.kidsDone * 10;
 
-/** Level `n` needs `2 × (n − 1)²` experience points, up to level 100. */
-export const levelOf = (xp: number): number => Math.min(100, 1 + Math.floor(Math.sqrt(Math.max(0, xp) / 2)));
+/** Level `n` needs `(n − 1)² / 2` experience points rounded up, up to level 100: about 110 tool calls for level 16, 610 for 36. */
+export const levelOf = (xp: number): number => Math.min(100, 1 + Math.floor(Math.sqrt(2 * Math.max(0, xp))));
 
 /** Experience points needed for `level`. */
-export const xpFor = (level: number): number => 2 * (level - 1) ** 2;
+export const xpFor = (level: number): number => Math.ceil((level - 1) ** 2 / 2);
 
 /**
  * The family member `base` grows into at `level`: each next stage once `level` reaches the level that stage evolves

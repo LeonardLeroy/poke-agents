@@ -287,10 +287,11 @@ export class Actors {
   }
 
   /** Species, shiny state, sprites and level of an agent's Pokémon, for the panel. */
-  info(id: string): { species: Species; shiny: boolean; set: SpriteSet; nickname?: string; level?: number } | undefined {
+  info(id: string): { species: Species; shiny: boolean; set: SpriteSet; nickname?: string; level?: number; stopped?: boolean } | undefined {
     const actor = this.actors.get(id);
     const level = this.config.evolution ? actor?.agent.level : undefined;
-    return actor && { species: actor.species, shiny: actor.shiny, set: this.setOf(actor), nickname: this.config.overrides[id]?.nickname, level };
+    const own = this.config.overrides[id];
+    return actor && { species: actor.species, shiny: actor.shiny, set: this.setOf(actor), nickname: own?.nickname, level, stopped: own?.stopAt !== undefined };
   }
 
   /** The color of an agent's team, once its Pokémon is in the lab. */
@@ -530,7 +531,7 @@ export class Actors {
     const species =
       usable(picked && withForm(picked, own?.form)) ??
       usable(typed === undefined ? undefined : findSpecies(this.roster, typed)) ??
-      (auto && evolve ? evolveTo(pool, auto, agent.level, seed >>> 12) : auto) ??
+      (auto && evolve ? evolveTo(pool, auto, Math.min(agent.level, own?.stopAt ?? Infinity), seed >>> 12) : auto) ??
       this.roster[0]!;
     const rate = this.config.shinyRate;
     const shiny = own?.shiny ?? (rate > 0 && (seed >>> 9) % rate === 0);
