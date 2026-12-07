@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- Pokémon evolve at their level from the games instead of levels 6 and 12: Charmeleon at 16, Charizard at 36, Dragonite at 55. Stone, trade and friendship evolutions happen at level 20, or 16 levels after the previous one.
+- A softer experience curve: level 16 takes about 110 tool calls, level 36 about 610.
+- **Stop evolving** in the details card keeps a Pokémon at its stage while it keeps levelling up.
+
 ## 1.4.1
 
 - Pokémon already downloaded show at once again: since 1.4.0 they waited for their refresh behind a spinning Poké Ball. The refresh now runs in the background and is used from the next time.
