@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0
+
+- **Language** in the settings (⚙, Display) switches the lab, the extension messages and the Pokémon names between English, French and Spanish at once. `auto` follows the VS Code display language. It replaces `pokeAgents.speciesNames`: pick your language again if you had set it.
+- Spanish joins English and French everywhere, Pokémon names included.
+- The ♪ button is gone from the toolbar: sound effects stay in the settings.
+
 ## 1.5.0
 
 - Pokémon evolve at their level from the games instead of levels 6 and 12: Charmeleon at 16, Charizard at 36, Dragonite at 55. Stone, trade and friendship evolutions happen at level 20, or 16 levels after the previous one.
