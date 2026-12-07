@@ -13,7 +13,6 @@ import { activityLabel } from './panel.ts';
 import { tr } from '../core/i18n.ts';
 import { C, makeCanvas, Pix } from './pix.ts';
 import { darkness, H, type Piece, Scene, W } from './scene.ts';
-import { unlockSound } from './sound.ts';
 import type { SpriteBank } from './sprites.ts';
 
 const MAX_SCALE = 12;
@@ -41,8 +40,6 @@ export class Lab {
   onOpen?: (id: string) => void;
   /** The Pokédex button was pressed. */
   onDex?: () => void;
-  /** Asked to turn sound effects on or off. */
-  onSound?: (on: boolean) => void;
   /** The ✎ button was pressed. */
   onEdit?: () => void;
   /** The ⚙ button was pressed. */
@@ -51,7 +48,6 @@ export class Lab {
   onStats?: () => void;
   /** While set, the layout editor gets the pointer on the lab and draws over it. */
   edit?: EditHooks;
-  private soundButton!: HTMLButtonElement;
   private basementButton!: HTMLButtonElement;
   private readonly basement = new Basement();
   /** The basement is shown instead of the lab. */
@@ -134,7 +130,6 @@ export class Lab {
   }
 
   configure(config: ViewConfig): void {
-    this.soundButton.setAttribute('aria-pressed', String(config.sound));
     this.actors.configure(config, performance.now());
     this.timeOfDay = config.timeOfDay;
     this.pace.rate(config.frameRate);
@@ -393,17 +388,6 @@ export class Lab {
         button.setAttribute('aria-pressed', 'false');
       }
     }
-    this.soundButton = document.createElement('button');
-    this.soundButton.className = 'sound';
-    this.soundButton.textContent = '♪';
-    this.soundButton.title = tr('Sound effects');
-    this.soundButton.setAttribute('aria-label', tr('Sound effects'));
-    this.soundButton.setAttribute('aria-pressed', 'false');
-    this.soundButton.addEventListener('click', () => {
-      unlockSound();
-      this.onSound?.(this.soundButton.getAttribute('aria-pressed') !== 'true');
-    });
-    bar.append(this.soundButton);
     return bar;
   }
 

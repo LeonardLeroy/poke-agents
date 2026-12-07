@@ -7,8 +7,9 @@ Back to the [README](../README.md).
 Open the **Poke Agents** panel (command `Poke Agents: Show Lab`). Sessions found in
 the open workspace appear on their own.
 
-The interface follows the VS Code display language: French when VS Code runs in French,
-English otherwise. Pokémon names follow `pokeAgents.speciesNames`.
+The lab, the extension messages and the Pokémon names are in English, French or Spanish:
+`pokeAgents.language` (⚙, Display) switches them at once. `auto` follows the VS Code display
+language. The VS Code settings editor and command titles always follow VS Code itself.
 
 | Action | How |
 | --- | --- |
@@ -25,7 +26,6 @@ English otherwise. Pokémon names follow `pokeAgents.speciesNames`.
 | See session statistics | The `Σ` button: tool calls, time per activity, tokens, errors and sub-agents per session, the selected agent's first; `Export JSON` saves them |
 | Go down to the basement | Click the hatch in the floor, or the `▼` button (it shows how many tasks run) |
 | Back up to the lab | Click the ladder, or the `▼` button again |
-| Turn sound on or off | The ♪ button |
 | Change a setting | The ⚙ button opens every setting; changes apply at once |
 | Edit the layout | The `✎` button opens the editor; `Done` saves, `Cancel` drops the changes |
 | Move a piece | Drag it while editing |
@@ -111,11 +111,11 @@ without letting the lab change it. Edit it in the settings editor.
 | `pokeAgents.showNames` | `true` | Orchestrator names under their Pokémon |
 | `pokeAgents.showBubbles` | `true` | Activity bubbles |
 | `pokeAgents.showTeamLinks` | `true` | Links between an agent and its sub-agents on hover or selection |
-| `pokeAgents.sound` | `false` | Short original chiptune sound effects (also the ♪ button of the lab) |
+| `pokeAgents.sound` | `false` | Short original chiptune sound effects |
 | `pokeAgents.reducedMotion` | `false` | No spawn effects, sparks, wandering or bobbing (the system preference is followed too) |
 | `pokeAgents.timeOfDay` | `clock` | `clock`, `day` or `night` |
 | `pokeAgents.weather` | `true` | Weather in the windows follows the workload: rain while errors pile up, sunshine after green tests, a sandstorm during big searches |
-| `pokeAgents.speciesNames` | `auto` | `auto`, `english` or `french` |
+| `pokeAgents.language` | `auto` | `auto`, `english`, `french` or `spanish` |
 | `pokeAgents.frameRate` | `30` | Frames per second of the lab animation, `30` or `60`; the lab draws nothing while hidden |
 
 Commands: `Show Lab`, `Download Sprites for Offline Use`, `Clear Sprite Cache`, `Reset Customizations`,

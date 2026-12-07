@@ -4,7 +4,7 @@ import { evolveTo, levelOf, xpFor, xpOf } from '../src/core/progress.ts';
 import type { Species } from '../src/core/species.ts';
 
 const sp = (id: number, chain: number, stage: number, extra: Partial<Species> = {}): Species => ({
-  id, name: `S${id}`, fr: `S${id}`, types: [], gen: 1, chain, stage, sprite: true, shiny: true, credit: 'A', ...extra,
+  id, name: `S${id}`, fr: `S${id}`, es: `S${id}`, types: [], gen: 1, chain, stage, sprite: true, shiny: true, credit: 'A', ...extra,
 });
 const roster = [
   sp(4, 2, 0), sp(5, 2, 1, { evolveAt: 16 }), sp(6, 2, 2, { evolveAt: 36 }),

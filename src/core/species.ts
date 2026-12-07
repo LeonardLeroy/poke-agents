@@ -15,6 +15,7 @@ export interface Species {
   id: number;
   name: string;
   fr: string;
+  es: string;
   types: string[];
   gen: number;
   /** Evolution chain id: members of a family share it. */
@@ -157,7 +158,7 @@ export function findSpecies(roster: readonly Species[], query: string | number):
   const text = String(query).trim().replace(/^#/, '');
   if (/^\d+$/.test(text)) return roster.find((s) => s.id === Number(text));
   const q = fold(text);
-  return q ? roster.find((s) => fold(s.name) === q || fold(s.fr) === q) : undefined;
+  return q ? roster.find((s) => fold(s.name) === q || fold(s.fr) === q || fold(s.es) === q) : undefined;
 }
 
 /** Picker search: a number matches by prefix, text matches either name. */
@@ -165,5 +166,5 @@ export function matchSpecies(s: Species, query: string): boolean {
   const text = query.trim().replace(/^#/, '');
   if (/^\d+$/.test(text)) return String(s.id).startsWith(String(Number(text)));
   const q = fold(text);
-  return !q || fold(s.name).includes(q) || fold(s.fr).includes(q);
+  return !q || fold(s.name).includes(q) || fold(s.fr).includes(q) || fold(s.es).includes(q);
 }

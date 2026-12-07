@@ -274,20 +274,22 @@
           "default": true,
           "description": "%config.weather.description%"
         },
-        "pokeAgents.speciesNames": {
+        "pokeAgents.language": {
           "type": "string",
           "enum": [
             "auto",
             "english",
-            "french"
+            "french",
+            "spanish"
           ],
           "enumDescriptions": [
-            "%config.speciesNames.enumDescriptions.auto%",
-            "%config.speciesNames.enumDescriptions.english%",
-            "%config.speciesNames.enumDescriptions.french%"
+            "%config.language.enumDescriptions.auto%",
+            "%config.language.enumDescriptions.english%",
+            "%config.language.enumDescriptions.french%",
+            "%config.language.enumDescriptions.spanish%"
           ],
           "default": "auto",
-          "description": "%config.speciesNames.description%"
+          "description": "%config.language.description%"
         },
         "pokeAgents.frameRate": {
           "type": "number",

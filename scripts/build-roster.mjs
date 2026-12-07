@@ -12,7 +12,7 @@ const revsOut = path.join(root, 'data', 'sprite-revs.json');
 const POKEAPI = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/';
 // Sprite Collab first for the freshest tracker, our mirror if it is unreachable.
 const COLLAB = ['https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/', 'https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/'];
-const LANG = { fr: '5', en: '9' };
+const LANG = { fr: '5', es: '7', en: '9' };
 const ULTRA_BEASTS = new Set([793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]);
 const PARADOX = new Set([984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 1005, 1006, 1009, 1010, 1020, 1021, 1022, 1023]);
 /** Sprite Collab form names kept as selectable forms: regional forms only (no cosmetic forms, megas or gigantamax). Tauros' breeds are `Paldea` (Combat), `Paldea_Blaze` and `Paldea_Aqua`. */
@@ -101,7 +101,7 @@ for (const t of types) {
   list[Number(t.slot) - 1] = typeName.get(t.type_id);
   typesOf.set(t.pokemon_id, list);
 }
-const nameOf = new Map(names.filter((n) => n.local_language_id === LANG.en || n.local_language_id === LANG.fr).map((n) => [`${n.pokemon_species_id}/${n.local_language_id}`, n.name]));
+const nameOf = new Map(names.filter((n) => Object.values(LANG).includes(n.local_language_id)).map((n) => [`${n.pokemon_species_id}/${n.local_language_id}`, n.name]));
 const byId = new Map(species.map((s) => [s.id, s]));
 const pokemonId = new Map(pokemon.map((p) => [p.identifier, p.id]));
 
@@ -157,6 +157,7 @@ const entries = species
       id: Number(s.id),
       name: nameOf.get(`${s.id}/${LANG.en}`) ?? s.identifier,
       fr: nameOf.get(`${s.id}/${LANG.fr}`) ?? nameOf.get(`${s.id}/${LANG.en}`) ?? s.identifier,
+      es: nameOf.get(`${s.id}/${LANG.es}`) ?? nameOf.get(`${s.id}/${LANG.en}`) ?? s.identifier,
       types: (typesOf.get(s.id) ?? []).filter(Boolean),
       gen: Number(s.generation_id),
       chain: Number(s.evolution_chain_id),

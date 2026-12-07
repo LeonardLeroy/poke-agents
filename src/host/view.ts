@@ -9,11 +9,14 @@ export class LabViewProvider implements vscode.WebviewViewProvider {
   private readonly extensionUri: vscode.Uri;
   private readonly onMessage: (message: ViewMessage) => void;
   private readonly roots: () => vscode.Uri[];
+  /** Locale code of the page, such as `fr`. */
+  private readonly language: () => string;
 
-  constructor(extensionUri: vscode.Uri, onMessage: (message: ViewMessage) => void, roots: () => vscode.Uri[] = () => []) {
+  constructor(extensionUri: vscode.Uri, onMessage: (message: ViewMessage) => void, roots: () => vscode.Uri[] = () => [], language: () => string = () => vscode.env.language) {
     this.extensionUri = extensionUri;
     this.onMessage = onMessage;
     this.roots = roots;
+    this.language = language;
   }
 
   resolveWebviewView(view: vscode.WebviewView): void {
@@ -27,6 +30,11 @@ export class LabViewProvider implements vscode.WebviewViewProvider {
     };
     view.webview.onDidReceiveMessage((m: ViewMessage) => this.onMessage(m));
     view.webview.html = this.html(view.webview);
+  }
+
+  /** Builds the page again, for a new language; the webview then asks for everything as on its first load. */
+  reload(): void {
+    if (this.view) this.view.webview.html = this.html(this.view.webview);
   }
 
   get webview(): vscode.Webview | undefined {
@@ -52,7 +60,7 @@ export class LabViewProvider implements vscode.WebviewViewProvider {
       `script-src 'nonce-${nonce}'`,
     ].join('; ');
     return `<!doctype html>
-<html lang="${vscode.env.language.replace(/[^\w-]/g, '')}">
+<html lang="${this.language().replace(/[^\w-]/g, '')}">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${csp}">

@@ -1,5 +1,6 @@
 /** Types shared by the extension host and the webview. */
 import type { SpriteInfo } from '../core/animdata.ts';
+import type { Lang } from '../core/i18n.ts';
 import type { Biome } from '../core/biome.ts';
 import type { SeasonChoice } from '../core/season.ts';
 import type { Layout } from '../core/layout.ts';
@@ -133,7 +134,7 @@ export interface ViewConfig {
   timeOfDay: 'clock' | 'day' | 'night';
   /** Rain, sunshine or a sandstorm in the windows, from the workload. */
   weather: boolean;
-  language: 'en' | 'fr';
+  language: Lang;
   /** Levels are shown and automatic picks start at the first stage, then evolve. */
   evolution: boolean;
   /** Frames per second of the lab while it is on screen. */

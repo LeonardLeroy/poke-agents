@@ -4,7 +4,7 @@
  * Sprites come straight from Sprite Collab; overrides and the lab layout live in localStorage. Settings start from the URL,
  * then the ⚙ panel changes them in memory:
  * `effect=ball|split|none`, `mode=family|random|parent`, `shiny=<n>`, `names=0`, `bubbles=0`, `links=0`, `sound=1`,
- * `reduced`, `time=day|night`, `biome=lab|forest|beach|cave|snow`, `season=spring|summer|autumn|winter`, `weather=0`, `fps=60`, `lang=fr` (French interface and species names), `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
+ * `reduced`, `time=day|night`, `biome=lab|forest|beach|cave|snow`, `season=spring|summer|autumn|winter`, `weather=0`, `fps=60`, `lang=fr|es` (French or Spanish interface and species names), `type=<agent type>:<species>`, `gen=<n>` and `types=<type>` (all repeatable).
  * `?sheet` overlays the bitmap font and bubble icons for visual checks; `at=<s>` starts the session that many
  * seconds in, with every Pokémon already at its spot. `sky=rain|sun|sand|clear` forces the weather.
  * The + button logs the terminal it would open; a new session appears in it a few seconds later (until the loop restarts).
@@ -20,6 +20,7 @@ import { cleanBiome, layoutKey } from '../core/biome.ts';
 import { cleanSeason } from '../core/season.ts';
 import { cleanLayout, type Layout, survey } from '../core/layout.ts';
 import { type Dex, recordSeen } from '../core/pokedex.ts';
+import { langOf } from '../core/i18n.ts';
 import { cleanSetting } from '../core/settings.ts';
 import { sessionStats, statsJson } from '../core/stats.ts';
 import { parseLine } from '../core/transcript.ts';
@@ -32,7 +33,8 @@ const OVERRIDES_KEY = 'poke-agents.overrides';
 const DEX_KEY = 'poke-agents.dex';
 const params = new URLSearchParams(location.search);
 // the interface language, read by the webview from the page as VS Code sets it
-if (params.get('lang') === 'fr') document.documentElement.lang = 'fr';
+const lang = params.get('lang');
+if (lang === 'fr' || lang === 'es') document.documentElement.lang = lang;
 const MAIN = 'dev-main';
 const DOCS = 'dev-docs';
 const REVIEW = 'dev-review';
@@ -198,7 +200,7 @@ const settings: Record<string, unknown> = {
   reducedMotion: params.has('reduced'),
   timeOfDay: pick('time', ['clock', 'day', 'night'], 'clock'),
   weather: flag('weather'),
-  speciesNames: params.get('lang') === 'fr' ? 'french' : 'auto',
+  language: lang === 'fr' ? 'french' : lang === 'es' ? 'spanish' : 'auto',
   frameRate: params.get('fps') === '60' ? 60 : 30,
 };
 
@@ -219,7 +221,7 @@ function config(): ViewConfig {
     reducedMotion: s.reducedMotion,
     timeOfDay: s.timeOfDay,
     weather: s.weather,
-    language: settings.speciesNames === 'french' ? 'fr' : 'en',
+    language: settings.language === 'french' ? 'fr' : settings.language === 'spanish' ? 'es' : settings.language === 'english' ? 'en' : langOf(document.documentElement.lang),
     evolution: s.evolution,
     frameRate: s.frameRate,
     overrides: overrides(),
@@ -350,6 +352,14 @@ window.mockHost = {
       const value = cleanSetting(m.key, m.value);
       if (value === undefined) return;
       settings[m.key] = value;
+      // the host reloads the view on a language change, as the page language is read once
+      if (m.key === 'language') {
+        const short = { french: 'fr', spanish: 'es', english: 'en' }[value as string];
+        if (short) params.set('lang', short);
+        else params.delete('lang');
+        location.search = params.toString();
+        return;
+      }
       send({ type: 'config', config: config() });
       send({ type: 'settings', values: { ...settings } });
     } else if (m.type === 'openSettings') console.info('open the settings editor', m.key ?? '');
