@@ -7,7 +7,7 @@ import { findSpecies, matchSpecies, nocturnal, ofGenerations, ofTypes, pickSpeci
 import { cleanOverride } from '../src/shared/protocol.ts';
 
 const sp = (id: number, chain: number, stage: number, extra: Partial<Species> = {}): Species => ({
-  id, name: `S${id}`, fr: `S${id}`, types: [], gen: 1, chain, stage, sprite: true, shiny: true, credit: 'A', ...extra,
+  id, name: `S${id}`, fr: `S${id}`, es: `S${id}`, types: [], gen: 1, chain, stage, sprite: true, shiny: true, credit: 'A', ...extra,
 });
 const roster = [
   sp(1, 1, 0), sp(2, 1, 1), sp(3, 1, 2),

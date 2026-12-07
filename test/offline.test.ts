@@ -4,7 +4,7 @@ import { eachLimit, formatBytes, spriteKeys } from '../src/core/offline.ts';
 import type { Species } from '../src/core/species.ts';
 
 const sp = (id: number, gen: number, extra: Partial<Species> = {}): Species => ({
-  id, name: `S${id}`, fr: `S${id}`, types: [], gen, chain: id, stage: 0, sprite: true, shiny: true, credit: 'A', ...extra,
+  id, name: `S${id}`, fr: `S${id}`, es: `S${id}`, types: [], gen, chain: id, stage: 0, sprite: true, shiny: true, credit: 'A', ...extra,
 });
 
 test('sprite keys cover normal, shiny and forms of the chosen generations', () => {
