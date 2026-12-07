@@ -43,7 +43,7 @@ export const SETTINGS: readonly Setting[] = [
   { key: 'reducedMotion', label: 'Reduced motion', group: 'Display', type: 'boolean' },
   { key: 'timeOfDay', label: 'Lighting', group: 'Display', type: 'enum', values: ['clock', 'day', 'night'] },
   { key: 'weather', label: 'Weather', group: 'Display', type: 'boolean' },
-  { key: 'speciesNames', label: 'Species names', group: 'Display', type: 'enum', values: ['auto', 'english', 'french'] },
+  { key: 'language', label: 'Language', group: 'Display', type: 'enum', values: ['auto', 'english', 'french', 'spanish'] },
   { key: 'frameRate', label: 'Frames per second', group: 'Display', type: 'enum', values: [30, 60] },
 ];
 

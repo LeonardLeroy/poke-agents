@@ -4,6 +4,9 @@ import { SpriteCache } from './host/sprites.ts';
 import { LabViewProvider } from './host/view.ts';
 import pokedex from '../data/pokedex.json';
 import spriteRevs from '../data/sprite-revs.json';
+import hostFr from '../l10n/bundle.l10n.fr.json';
+import hostEs from '../l10n/bundle.l10n.es.json';
+import { type Lang, langOf } from './core/i18n.ts';
 import { Launches } from './core/launch.ts';
 import { hasHooksIn, hookPaths, installHooks, settingsFiles, uninstallHooks } from './host/hooks.ts';
 import { discoverRoots, SessionWatcher, type WatchOptions } from './host/watcher.ts';
@@ -31,7 +34,15 @@ const SEASON = 'season';
 /** Layout files bigger than this are not read. */
 const MAX_LAYOUT_BYTES = 256 * 1024;
 const roster = pokedex.species as Species[];
-const tr = vscode.l10n.t;
+/** The `pokeAgents.language` setting, or the VS Code display language for `auto`. */
+const uiLanguage = (): Lang => {
+  const picked = vscode.workspace.getConfiguration('pokeAgents').get<string>('language', 'auto');
+  return picked === 'english' ? 'en' : picked === 'french' ? 'fr' : picked === 'spanish' ? 'es' : langOf(vscode.env.language);
+};
+const HOST_TEXT: Record<Lang, Record<string, string>> = { en: {}, fr: hostFr, es: hostEs };
+/** Messages of the extension in the language of the setting; `{0}` and on are filled from `args`. */
+const tr = (message: string, ...args: (string | number)[]): string =>
+  (HOST_TEXT[uiLanguage()][message] ?? message).replace(/\{(\d+)\}/g, (m, i: string) => (Number(i) < args.length ? String(args[Number(i)]) : m));
 
 /** The launch command from the user settings only: it runs in a shell, so a workspace must not set it. */
 const launchCommand = (): string => {
@@ -51,7 +62,6 @@ function watchOptions(): WatchOptions {
 
 function viewConfig(overrides: Record<string, Override>): ViewConfig {
   const config = vscode.workspace.getConfiguration('pokeAgents');
-  const names = config.get<'auto' | 'english' | 'french'>('speciesNames', 'auto');
   const byType = config.get<Record<string, unknown>>('speciesByAgentType', {});
   const gens = config.get<unknown>('generations', []);
   const types = config.get<unknown>('types', []);
@@ -73,7 +83,7 @@ function viewConfig(overrides: Record<string, Override>): ViewConfig {
     reducedMotion: config.get<boolean>('reducedMotion', false),
     timeOfDay: config.get<'clock' | 'day' | 'night'>('timeOfDay', 'clock'),
     weather: config.get<boolean>('weather', true),
-    language: names === 'french' || (names === 'auto' && vscode.env.language.startsWith('fr')) ? 'fr' : 'en',
+    language: uiLanguage(),
     evolution: config.get<boolean>('evolution', true),
     frameRate: config.get<number>('frameRate', 30) === 60 ? 60 : 30,
     overrides,
@@ -398,7 +408,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     else void vscode.window.showInformationMessage(tr('Poke Agents: {0} sprites ready for offline use.', keys.length));
   };
 
-  const view = new LabViewProvider(context.extensionUri, onMessage, () => [vscode.Uri.file(sprites.dir)]);
+  const view = new LabViewProvider(context.extensionUri, onMessage, () => [vscode.Uri.file(sprites.dir)], uiLanguage);
   const watcher = new SessionWatcher(() => ({ ...watchOptions(), spool }), (next) => {
     agents = next;
     for (const { sessionId, launch } of launches.update(next, Date.now())) {
@@ -447,6 +457,8 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (!e.affectsConfiguration('pokeAgents')) return;
+      // the page is built in its language: draw it again
+      if (e.affectsConfiguration('pokeAgents.language')) view.reload();
       watcher.refresh();
       postConfig();
       postSettings();

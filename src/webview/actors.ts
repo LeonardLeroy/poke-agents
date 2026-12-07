@@ -306,7 +306,7 @@ export class Actors {
   }
 
   speciesName(s: Species): string {
-    return this.config.language === 'fr' ? s.fr : s.name;
+    return this.config.language === 'fr' ? s.fr : this.config.language === 'es' ? s.es : s.name;
   }
 
   /** Workstations with an agent at work. */

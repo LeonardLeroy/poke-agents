@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ACTIVITY_LABEL } from '../src/core/activity.ts';
-import { FR, setLanguage, tr, trn } from '../src/core/i18n.ts';
+import { ES, FR, setLanguage, tr, trn } from '../src/core/i18n.ts';
 import { KINDS, MATERIALS } from '../src/core/layout.ts';
 import { SETTINGS } from '../src/core/settings.ts';
 
@@ -25,11 +25,15 @@ test('every interface text of the webview has a French entry with the same place
     ...SETTINGS.flatMap((s) => [s.label, s.group, ...(s.hint ? [s.hint] : []), ...('values' in s ? s.values.filter((v) => typeof v === 'string') : [])]),
     ...Object.values(KINDS).map((k) => k.name),
     ...Object.values(MATERIALS),
+    // names of the lab pieces, shown in the editor
+    ...[...readFileSync(new URL('../src/webview/scene.ts', import.meta.url), 'utf8').matchAll(/\bname: '([^']+)'/g)].map((m) => m[1]!),
   ]);
   assert.ok(keys.size > 150, `${keys.size} texts found`);
   const missing = [...keys].filter((k) => !(k in FR));
   assert.deepEqual(missing, []);
   for (const [en, fr] of Object.entries(FR)) assert.deepEqual(holes(fr), holes(en), en);
+  assert.deepEqual(Object.keys(ES).sort(), Object.keys(FR).sort(), 'Spanish has the same texts as French');
+  for (const [en, es] of Object.entries(ES)) assert.deepEqual(holes(es), holes(en), en);
 });
 
 test('every host text has a French entry with the same placeholders', () => {
@@ -39,6 +43,9 @@ test('every host text has a French entry with the same placeholders', () => {
   assert.deepEqual([...keys].filter((k) => !(k in bundle)), []);
   assert.deepEqual(Object.keys(bundle).filter((k) => !keys.has(k)), [], 'unused entries');
   for (const [en, fr] of Object.entries(bundle)) assert.deepEqual(holes(fr), holes(en), en);
+  const es: Record<string, string> = JSON.parse(readFileSync(new URL('../l10n/bundle.l10n.es.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(es).sort(), Object.keys(bundle).sort(), 'Spanish has the same texts as French');
+  for (const [en, text] of Object.entries(es)) assert.deepEqual(holes(text), holes(en), en);
 });
 
 test('texts follow the language, English for anything missing', () => {
@@ -48,6 +55,9 @@ test('texts follow the language, English for anything missing', () => {
     assert.equal(tr('{name} is done', { name: 'Pikachu' }), 'Pikachu a terminé');
     assert.equal(tr('not a known text'), 'not a known text');
     assert.equal(trn(0, '{n} error', '{n} errors'), '0 erreur');
+    setLanguage('es-MX');
+    assert.equal(tr('Settings'), 'Ajustes');
+    assert.equal(trn(1, '{n} error', '{n} errors'), '1 error');
     setLanguage('de');
     assert.equal(tr('Settings'), 'Settings');
     assert.equal(trn(0, '{n} error', '{n} errors'), '0 errors');
