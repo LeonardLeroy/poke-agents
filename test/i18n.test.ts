@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { ACTIVITY_LABEL } from '../src/core/activity.ts';
 import { ES, FR, setLanguage, tr, trn } from '../src/core/i18n.ts';
 import { KINDS, MATERIALS } from '../src/core/layout.ts';
-import { SETTINGS } from '../src/core/settings.ts';
+import { SETTINGS, TOOLS } from '../src/core/settings.ts';
 
 const source = (dir: string) => readdirSync(new URL(`../src/${dir}/`, import.meta.url)).filter((f) => f.endsWith('.ts')).map((f) => readFileSync(new URL(`../src/${dir}/${f}`, import.meta.url), 'utf8'));
 const literal = String.raw`'((?:[^'\\]|\\.)*)'`;
@@ -25,6 +25,7 @@ test('every interface text of the webview has a French entry with the same place
     ...SETTINGS.flatMap((s) => [s.label, s.group, ...(s.hint ? [s.hint] : []), ...('values' in s ? s.values.filter((v) => typeof v === 'string') : [])]),
     ...Object.values(KINDS).map((k) => k.name),
     ...Object.values(MATERIALS),
+    ...TOOLS.map((t) => t.label),
     // names of the lab pieces, shown in the editor
     ...[...readFileSync(new URL('../src/webview/scene.ts', import.meta.url), 'utf8').matchAll(/\bname: '([^']+)'/g)].map((m) => m[1]!),
   ]);

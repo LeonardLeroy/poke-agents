@@ -1,5 +1,5 @@
 /** The ⚙ panel: every setting of the extension, written to the configuration as soon as it changes. */
-import { type Setting, SETTINGS } from '../core/settings.ts';
+import { type Setting, SETTINGS, settingText, TOOLS } from '../core/settings.ts';
 import { el } from './panel.ts';
 import { tr } from '../core/i18n.ts';
 import { ROMAN } from './picker.ts';
@@ -9,8 +9,10 @@ const label = (v: string | number) => (typeof v === 'number' ? tr('Gen {n}', { n
 export class SettingsPanel {
   readonly el = el('div', 'picker');
   onChange?: (key: string, value: unknown) => void;
-  /** Opens the settings editor, on one setting when given. */
-  onOpenEditor?: (key?: string) => void;
+  /** Edits a link or text setting in an input box of the host. */
+  onEdit?: (key: string) => void;
+  /** Runs one of the tools. */
+  onTool?: (command: string) => void;
   private readonly closer = Object.assign(el('button', 'btn', '×'), { title: tr('Close'), type: 'button' });
   /** Shows a value in the control of its setting. */
   private readonly show = new Map<string, (value: unknown) => void>();
@@ -28,11 +30,15 @@ export class SettingsPanel {
       body.append(el('h3', undefined, tr(group)));
       for (const s of SETTINGS.filter((s) => s.group === group)) body.append(this.row(s));
     }
-    const foot = el('div', 'picker-foot');
-    const all = Object.assign(el('button', 'btn', tr('All settings')), { type: 'button', title: tr('Open the settings editor') });
-    all.addEventListener('click', () => this.onOpenEditor?.());
-    foot.append(all);
-    box.append(head, body, foot);
+    body.append(el('h3', undefined, tr('Tools')));
+    const tools = el('div', 'tools-list');
+    for (const t of TOOLS) {
+      const run = Object.assign(el('button', 'btn', tr(t.label)), { type: 'button' });
+      run.addEventListener('click', () => this.onTool?.(t.command));
+      tools.append(run);
+    }
+    body.append(tools);
+    box.append(head, body);
     this.el.append(box);
     this.el.addEventListener('click', (e) => {
       if (e.target === this.el || e.target === this.closer) this.close();
@@ -94,17 +100,13 @@ export class SettingsPanel {
         for (const [i, chip] of [...chips.children].entries()) chip.setAttribute('aria-pressed', String(picked.includes(s.values[i])));
       });
       row.append(el('span', 'setting-name', tr(s.label)), chips);
-    } else if (s.type === 'text') {
+    } else {
       row.classList.add('wide');
       const value = el('code', 'setting-text');
-      const open = Object.assign(el('button', 'btn', tr('Edit…')), { type: 'button', id, title: tr('Open the settings editor on this setting') });
-      open.addEventListener('click', () => this.onOpenEditor?.(s.key));
-      this.show.set(s.key, (v) => (value.textContent = typeof v === 'string' && v.trim() ? v : tr('not set')));
+      const open = Object.assign(el('button', 'btn', tr('Edit…')), { type: 'button', id });
+      open.addEventListener('click', () => this.onEdit?.(s.key));
+      this.show.set(s.key, (v) => (value.textContent = settingText(s.key, v).trim() || tr('not set')));
       row.append(name, open, value);
-    } else {
-      const open = Object.assign(el('button', 'btn', tr('Edit…')), { type: 'button', id, title: tr('Open the settings editor') });
-      open.addEventListener('click', () => this.onOpenEditor?.());
-      row.append(name, open);
     }
     if (s.hint) row.append(el('p', 'dim', tr(s.hint)));
     return row;

@@ -47,5 +47,10 @@
   "Poke Agents: {0} sprites ready for offline use.": "Poke Agents : {0} sprites prêts pour un usage hors ligne.",
   "Sprites to download for offline use": "Sprites à télécharger pour un usage hors ligne",
   "Sprites will download again when needed, so the lab needs the network until then.": "Les sprites seront de nouveau téléchargés si nécessaire : le labo aura besoin du réseau d'ici là.",
-  "{0} sprites": "{0} sprites"
+  "{0} sprites": "{0} sprites",
+  "Extra session folders": "Dossiers de sessions supplémentaires",
+  "Species by agent type": "Espèce par type d'agent",
+  "Folders holding agent session transcripts, separated by ;": "Dossiers contenant des transcripts de sessions d'agent, séparés par ;",
+  "Species per agent type, as type = species pairs separated by commas. Use orchestrator for top-level agents.": "Espèce par type d'agent, en paires type = espèce séparées par des virgules. orchestrator désigne les agents de premier niveau.",
+  "Write each pair as type = species.": "Écris chaque paire sous la forme type = espèce."
 }

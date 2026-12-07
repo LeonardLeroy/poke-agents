@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { cleanSetting, SETTINGS } from '../src/core/settings.ts';
+import { cleanSetting, SETTINGS, parseSettingText, settingText } from '../src/core/settings.ts';
 
 type Schema = { type: string; scope?: string; enum?: unknown[]; minimum?: number; items?: { enum?: unknown[] } };
 const properties: Record<string, Schema> = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).contributes.configuration.properties;
@@ -45,4 +45,16 @@ test('values from the view are checked before they are written', () => {
   assert.equal(cleanSetting('speciesByAgentType', {}), undefined);
   assert.equal(cleanSetting('__proto__', true), undefined);
   assert.equal(cleanSetting('unknown', true), undefined);
+});
+
+test('folders and species by agent type round-trip through one line of text', () => {
+  const byType = { orchestrator: 'Type: Null', 'plugin:Explore': 'Abra', Plan: 65 };
+  const line = settingText('speciesByAgentType', byType);
+  assert.equal(line, 'orchestrator = Type: Null, plugin:Explore = Abra, Plan = 65');
+  assert.deepEqual(parseSettingText('speciesByAgentType', line), byType);
+  assert.deepEqual(parseSettingText('speciesByAgentType', ''), {});
+  assert.equal(parseSettingText('speciesByAgentType', 'Pikachu'), undefined, 'a pair needs =');
+  assert.deepEqual(parseSettingText('sessionRoots', ' C:\a ; /b/c ;'), ['C:\a', '/b/c']);
+  assert.equal(settingText('sessionRoots', ['C:\a', '/b/c']), 'C:\a; /b/c');
+  assert.equal(parseSettingText('launchCommand', 'rm -rf /'), undefined, 'the command never comes from the view');
 });

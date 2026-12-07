@@ -157,9 +157,8 @@ export class SpeciesPicker {
       ...this.shown.map((s) => {
         const item = el('li');
         item.dataset.id = String(s.id);
-        // the English name next to a translated one, the French one next to the English one
-        const other = this.name(s) === s.name ? s.fr : s.name;
-        item.append(el('span', 'num', `#${String(s.id).padStart(3, '0')}`), el('span', 'nm', this.name(s)), el('span', 'dim', other === this.name(s) ? '' : other), typeChips(s));
+        // the English name next to a translated one that differs, to recognize it
+        item.append(el('span', 'num', `#${String(s.id).padStart(3, '0')}`), el('span', 'nm', this.name(s)), el('span', 'dim', this.name(s) === s.name ? '' : s.name), typeChips(s));
         return item;
       }),
     );

@@ -21,7 +21,7 @@ import { cleanSeason } from '../core/season.ts';
 import { cleanLayout, type Layout, survey } from '../core/layout.ts';
 import { type Dex, recordSeen } from '../core/pokedex.ts';
 import { langOf } from '../core/i18n.ts';
-import { cleanSetting } from '../core/settings.ts';
+import { cleanSetting, parseSettingText, settingText } from '../core/settings.ts';
 import { sessionStats, statsJson } from '../core/stats.ts';
 import { parseLine } from '../core/transcript.ts';
 import { cleanOverride, DEFAULT_CONFIG, type HostMessage, type Override, type ViewConfig, type ViewMessage } from '../shared/protocol.ts';
@@ -362,7 +362,15 @@ window.mockHost = {
       }
       send({ type: 'config', config: config() });
       send({ type: 'settings', values: { ...settings } });
-    } else if (m.type === 'openSettings') console.info('open the settings editor', m.key ?? '');
+    } else if (m.type === 'editSetting') {
+      // the host asks in an input box
+      const typed = prompt(m.key, settingText(m.key, settings[m.key]));
+      const value = typed === null ? undefined : m.key === 'launchCommand' ? typed.trim() : parseSettingText(m.key, typed);
+      if (value === undefined) return;
+      settings[m.key] = value;
+      send({ type: 'config', config: config() });
+      send({ type: 'settings', values: { ...settings } });
+    } else if (m.type === 'runTool') console.info('run', m.command);
     else if (m.type === 'override') saveOverride(m.id, m.override);
     else if (m.type === 'rename') {
       const nickname = prompt(`Nickname for "${m.title}"`, overrides()[m.id]?.nickname ?? '');

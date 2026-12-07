@@ -739,6 +739,12 @@ canvas.dragging {
   margin: 0;
 }
 
+.tools-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
