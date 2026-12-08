@@ -101,6 +101,11 @@ own saved layout. The lab also follows the real season, or the one you pick righ
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-snow.png?v=2" alt="The snowy lodge">
 
+## Help
+
+Something looks wrong? The [troubleshooting guide](docs/TROUBLESHOOTING.md) lists the known
+problems and their fixes. Nothing there? Ask on the [Discord](https://discord.gg/rjkrThThhT).
+
 ## Community
 
 Join the [Poke Agents Discord](https://discord.gg/rjkrThThhT) to show your lab, share your shinies,

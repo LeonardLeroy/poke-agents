@@ -40,17 +40,6 @@ Sprites are downloaded on first use and cached, so the first Pokémon can take a
 
 ## Nothing shows up?
 
-- **Another folder.** By default the lab shows sessions of the open workspace. Set
-  `pokeAgents.scope` to `all` (⚙ button) to see every session on this machine.
-- **Transcripts elsewhere.** The lab looks for `~/.<tool>/projects/<project>/<session>.jsonl`.
-  If your tool keeps them somewhere else, add that folder to `pokeAgents.sessionRoots`.
-- **WSL, SSH or containers.** The lab reads the home folder of the machine the extension runs
-  on. With a Remote window it runs on the remote side, next to agents started there. With a
-  local window and an agent inside WSL, add the WSL folder, for example
-  `\\wsl$\Ubuntu\home\<you>\.<tool>\projects`, to `pokeAgents.sessionRoots`.
-- **Offline or behind a proxy.** Sprites come from `raw.githubusercontent.com`; without it, the
-  lab shows placeholders.
-- **Hooks.** The optional CLI hooks need `node` on the `PATH` of the agent CLI.
-
-Still stuck? [Open an issue](https://github.com/LeonardLeroy/poke-agents/issues/new/choose) with
-your OS, editor and agent tool.
+See the [troubleshooting guide](TROUBLESHOOTING.md#nothing-shows-up): other folders, transcripts kept
+elsewhere, WSL, SSH or containers. It also covers hooks, Remote windows and the other known
+problems, and where to ask when none of it helps.
