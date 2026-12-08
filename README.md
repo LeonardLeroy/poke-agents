@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/LeonardLeroy/poke-agents/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/LeonardLeroy/poke-agents/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/LeonardLeroy/poke-agents/releases"><img alt="Release" src="https://img.shields.io/github/v/release/LeonardLeroy/poke-agents"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=LeonardLeroy.poke-agents"><img alt="VS Marketplace version" src="https://badgen.net/vs-marketplace/v/LeonardLeroy.poke-agents"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <a href="https://discord.gg/rjkrThThhT"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20the%20lab-5865F2?logo=discord&logoColor=white"></a>
 </p>
