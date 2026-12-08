@@ -65,6 +65,8 @@ export class SessionWatcher {
   private readonly tails = new Map<string, Tail>();
   /** Spool files of the hook script, read like transcripts. */
   private readonly spools = new Map<string, Tail>();
+  /** Idle sessions loaded anyway because a live one continues them: a resumed agent keeps its whole experience. */
+  private readonly chained = new Set<string>();
   private roots: string[] = [];
   private rootsAt = 0;
   private timers: ReturnType<typeof setInterval>[] = [];
@@ -84,6 +86,7 @@ export class SessionWatcher {
       try {
         if (scan) await this.scan();
         await this.poll();
+        if (scan) await this.follow();
       } finally {
         this.busy = false;
       }
@@ -111,6 +114,8 @@ export class SessionWatcher {
     }
     const keys = opts.scope === 'workspace' && opts.workspaceFolders.length ? opts.workspaceFolders.map(projectKey) : null;
     const live = new Set<string>();
+    /** The agents live transcripts belong to, once resumed sessions are handed over. */
+    const anchors = new Set<string>();
 
     for (const root of this.roots) {
       for (const project of await readdir(root)) {
@@ -120,8 +125,9 @@ export class SessionWatcher {
           if (!f.isFile() || !f.name.endsWith('.jsonl')) continue;
           const file = path.join(projectDir, f.name);
           const stat = await fs.stat(file).catch(() => undefined);
-          if (!stat || now - stat.mtimeMs > opts.activeMs) continue;
           const sessionId = f.name.slice(0, -'.jsonl'.length);
+          if (!stat || (now - stat.mtimeMs > opts.activeMs && !this.chained.has(sessionId))) continue;
+          if (now - stat.mtimeMs <= opts.activeMs) anchors.add(this.store.resolve(sessionId));
           live.add(sessionId);
           live.add(this.store.resolve(sessionId));
           this.track(file, sessionId, this.store.ensureSession(sessionId, stat.mtimeMs));
@@ -132,6 +138,8 @@ export class SessionWatcher {
     for (const [file, tail] of this.tails) {
       if (!live.has(tail.sessionId)) this.tails.delete(file);
     }
+    const awaited = new Set(this.store.awaited());
+    for (const id of this.chained) if (!anchors.has(this.store.resolve(id)) && !awaited.has(id)) this.chained.delete(id);
     for (const sessionId of this.store.sessions()) if (!live.has(sessionId)) this.store.removeSession(sessionId);
     if (opts.spool) await this.scanSpool(opts.spool, now, opts.activeMs);
   }
@@ -182,6 +190,17 @@ export class SessionWatcher {
       this.tails.set(file, tail);
     }
     return tail;
+  }
+
+  /** Loads the idle sessions that live resumed ones continue, back along the chain, before the next snapshot. */
+  async follow(now = Date.now()): Promise<void> {
+    for (let round = 0; round < 50; round++) {
+      const next = this.store.awaited().filter((id) => !this.chained.has(id));
+      if (!next.length) return;
+      for (const id of next) this.chained.add(id);
+      await this.scan(now);
+      await this.poll();
+    }
   }
 
   async poll(): Promise<void> {

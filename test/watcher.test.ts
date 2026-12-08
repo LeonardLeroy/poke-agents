@@ -80,3 +80,26 @@ test('a long transcript seen for the first time counts in full, in one poll', as
   assert.equal(agent?.toolCount, 2000);
   assert.equal(agent?.level, 64);
 });
+
+test('a resumed session keeps the experience of the idle sessions it continues after a reload', async () => {
+  const { home, project } = await tempHome();
+  const now = Date.now();
+  const derived = (session: string, from: string) => JSON.stringify({ type: 'derived-from', v: 1, sessionId: session, sessions: [{ id: from, via: 'compact' }] });
+  const reads = (prefix: string, n: number, t: number) => Array.from({ length: n }, (_, i) => toolLine(`${prefix}${i}`, 'Read', { file_path: '/w/a.ts' }, t + i));
+  const old = new Date(now - 3_000_000);
+  // first <- second <- third: the two first ones idle for 50 minutes, the third one live
+  for (const [id, from, n] of [['first', '', 30], ['second', 'first', 20], ['third', 'second', 5]] as const) {
+    const file = path.join(project, `${id}.jsonl`);
+    await fs.writeFile(file, [...(from ? [derived(id, from)] : []), promptLine('go', now - 3_100_000), ...reads(id, n, now - 3_050_000)].join('\n') + '\n');
+    if (id !== 'third') await fs.utimes(file, old, old);
+  }
+  const watcher = new SessionWatcher(() => ({ roots: [path.join(home, '.agentcli', 'projects')], activeMs: 60_000, scope: 'workspace', workspaceFolders: ['/work/app'] }), () => {});
+  await watcher.scan(now);
+  await watcher.poll();
+  await watcher.follow(now);
+  const agents = watcher.store.all(now);
+  assert.deepEqual(agents.map((a) => [a.id, a.xp]), [['first', 55]], 'one agent with the tool calls of the whole chain');
+  await watcher.scan(now + 5000);
+  await watcher.poll();
+  assert.deepEqual(watcher.store.all(now + 5000).map((a) => [a.id, a.xp]), [['first', 55]], 'still loaded on the next scans');
+});
