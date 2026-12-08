@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.2
+
+- A resumed session keeps its level after a reload: the lab now reads every earlier transcript it continues, not only the recent ones, so the Pokémon shows the experience of the whole conversation.
+- It also keeps the choices made in the lab (species, shiny, nickname, stop evolving), even those made before it was resumed.
+
 ## 1.7.1
 
 - The species list keeps the English name first, with the name in your language in small beside it when it differs.
