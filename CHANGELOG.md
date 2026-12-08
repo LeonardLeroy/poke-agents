@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.4
+
+- Finished background tasks leave the basement: those ending while the agent is busy were missed, and so were tasks of the earlier transcripts a resumed session continues, which ended with the process that started them.
+- A [troubleshooting guide](docs/TROUBLESHOOTING.md) lists known problems, their fixes, and where to ask when none helps.
+
 ## 1.7.3
 
 - A Pokémon whose agent seems to wait for an approval ("Waiting?") walks to the help desk instead of staying at its tool station.
