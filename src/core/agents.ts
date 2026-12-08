@@ -389,6 +389,8 @@ export class AgentStore {
   }
 
   removeSession(sessionId: string): void {
+    // its resumed transcripts forget it too: coming back, the newest one waits for the chain to be read again
+    for (const k of this.formerIds(sessionId)) this.aliases.delete(k);
     for (const [id, a] of this.agents) if (a.sessionId === sessionId) this.agents.delete(id);
     this.hooked.delete(sessionId);
     this.waiting.delete(sessionId);

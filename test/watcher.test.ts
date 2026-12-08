@@ -111,4 +111,17 @@ test('a resumed session keeps the experience of the idle sessions it continues a
   assert.deepEqual(inheritedOverride(chosen, 'first', watcher.store.formerIds('first')), eevee);
   assert.equal(inheritedOverride({ ...chosen, first: { species: 4 } }, 'first', ['second', 'third']), undefined, 'its own choice wins');
   assert.equal(inheritedOverride({ other: { species: 1 } }, 'first', ['second']), undefined);
+
+  // quiet past activeMinutes, it leaves the lab; its next message brings the whole chain back
+  const later = now + 120_000;
+  await watcher.scan(later);
+  await watcher.scan(later);
+  assert.deepEqual(watcher.store.all(later), [], 'gone while idle');
+  const third = path.join(project, 'third.jsonl');
+  await fs.appendFile(third, toolLine('back', 'Read', { file_path: '/w/a.ts' }, later) + '\n');
+  await fs.utimes(third, new Date(later), new Date(later));
+  await watcher.scan(later);
+  await watcher.poll();
+  await watcher.follow(later);
+  assert.deepEqual(watcher.store.all(later).map((a) => [a.id, a.xp]), [['first', 56]], 'back with the experience of the whole chain');
 });
