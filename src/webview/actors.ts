@@ -356,7 +356,7 @@ export class Actors {
         if (spot && spot !== actor.goal) this.go(actor, spot, now);
       }
       if (!actor.path.length) this.behave(actor, now);
-      const working = !actor.path.length && actor.goal?.piece?.activity === actor.agent.activity && WORKING.has(actor.agent.activity);
+      const working = !actor.path.length && actor.goal?.piece?.activity === this.doing(actor) && WORKING.has(this.doing(actor));
       if (working && !this.config.reducedMotion) this.emit(actor, now, dt);
     }
     this.sparks = this.sparks.filter((s) => now - s.born < s.life);
@@ -542,8 +542,10 @@ export class Actors {
     } else actor.evolution = { start: now, species, shiny };
   }
 
-  /** What the Pokémon does: its agent's activity, except that nocturnal species stay up at night when their agent sleeps. */
+  /** What the Pokémon does: its agent's activity, except that an agent seemingly waiting for an approval goes to the
+   * help desk, and nocturnal species stay up at night when their agent sleeps. */
   private doing(actor: Actor): Activity {
+    if (actor.agent.maybeWaiting) return 'waiting';
     const activity = actor.agent.activity;
     return activity === 'sleeping' && this.night && nocturnal(actor.species) ? 'idle' : activity;
   }
@@ -807,7 +809,7 @@ export class Actors {
     if (now < actor.hurtUntil) return 'cross';
     if (actor.visit && !actor.path.length) return 'terminal';
     if (actor.agent.maybeWaiting) return 'maybe';
-    if (actor.path.length && actor.agent.activity !== 'waiting') return undefined;
+    if (actor.path.length && this.doing(actor) !== 'waiting') return undefined;
     return BUBBLE[this.doing(actor)];
   }
 
