@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.5
+
+- A resumed session that leaves the lab while idle comes back with the level of the whole conversation on its next message, not only the experience of its current transcript.
+
 ## 1.7.4
 
 - Finished background tasks leave the basement: those ending while the agent is busy were missed, and so were tasks of the earlier transcripts a resumed session continues, which ended with the process that started them.
