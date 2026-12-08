@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.3
+
+- A Pokémon whose agent seems to wait for an approval ("Waiting?") walks to the help desk instead of staying at its tool station.
+- The CLI hooks work for an agent CLI running inside WSL: the hook command uses the distro's paths and its `node`.
+
 ## 1.7.2
 
 - A resumed session keeps its level after a reload: the lab now reads every earlier transcript it continues, not only the recent ones, so the Pokémon shows the experience of the whole conversation.
