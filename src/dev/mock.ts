@@ -388,7 +388,7 @@ window.mockHost = {
     else if (m.type === 'focusTerminal') {
       const sessionId = store.snapshot().find((a) => a.id === m.id)?.sessionId;
       console.info('show terminal', (sessionId && launches.terminalOf(sessionId)) ?? `none: ${m.id} was not launched from the lab`);
-    }
+    } else if (m.type === 'watch') window.open(`live.html?name=${encodeURIComponent(m.name)}${m.key ? `&key=${encodeURIComponent(m.key)}` : ''}${m.level ? `&level=${m.level}` : ''}`, '_blank');
     else console.info('open', m.path);
   },
 };

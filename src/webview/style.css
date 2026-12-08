@@ -283,6 +283,32 @@ canvas.dragging {
 .t-steel { background: #a0a0c0; }
 .t-fairy { background: #e890a8; }
 
+.btn.watch {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 3px 6px;
+}
+
+.btn.watch .rec {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  vertical-align: 1px;
+  background: #e03c3c;
+  box-shadow: 0 0 0 1px #7a1010;
+  animation: rec 1.6s steps(2) infinite;
+}
+
+@keyframes rec {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn.watch .rec { animation: none; }
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

@@ -52,6 +52,10 @@ const panel = new TeamPanel({
     picker.open({ title: tr('the new agent'), current, shiny: false, apply: (species, shiny, form) => host.post({ type: 'launch', species, shiny, form }) });
   },
   focus: (agent) => host.post({ type: 'focusTerminal', id: agent.id }),
+  watch: (agent) => {
+    const mon = lab.actors.info(agent.id);
+    host.post({ type: 'watch', id: agent.id, name: mon ? (mon.nickname ?? name(mon.species)) : agent.title, key: mon?.set.key, level: mon?.level });
+  },
   describe: (id) => lab.actors.info(id),
   speciesName: name,
 });

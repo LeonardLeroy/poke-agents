@@ -4,6 +4,7 @@ import type { Lang } from '../core/i18n.ts';
 import type { Biome } from '../core/biome.ts';
 import type { SeasonChoice } from '../core/season.ts';
 import type { Layout } from '../core/layout.ts';
+import type { LiveItem } from '../core/live.ts';
 import type { Dex, Sighting } from '../core/pokedex.ts';
 import type { SpeciesMode } from '../core/species.ts';
 import type { SessionStats } from '../core/stats.ts';
@@ -232,4 +233,36 @@ export type ViewMessage =
   /** Asks for the statistics of every session. */
   | { type: 'stats' }
   /** Asks where to write the statistics of every session as JSON. */
-  | { type: 'exportStats' };
+  | { type: 'exportStats' }
+  /** Opens the live view of an agent, shown as `name` with the sprite of folder `key`. */
+  | { type: 'watch'; id: string; name: string; key?: string; level?: number };
+
+/** The agent a live view follows, as its header shows it. */
+export interface LiveAgent {
+  id: string;
+  name: string;
+  /** Sprite folder of its Pokémon. */
+  key?: string;
+  level?: number;
+  /** Activity label key, see `ACTIVITY_LABEL`. */
+  activity: AgentView['activity'];
+  maybeWaiting: boolean;
+  tool?: string;
+  detail?: string;
+  /** Its session left the lab. */
+  gone?: boolean;
+}
+
+export type LiveHostMessage =
+  | { type: 'agent'; agent: LiveAgent }
+  /** Items added or changed, matched by id; `reset` replaces the whole list. */
+  | { type: 'items'; items: LiveItem[]; reset?: boolean }
+  | SpriteMessage;
+
+export type LiveViewMessage =
+  | { type: 'ready' }
+  | { type: 'sprite'; key: string }
+  /** Opens a file of the agent, at a line when given. */
+  | { type: 'open'; path: string; line?: number }
+  /** Opens a web page the agent searched or read. */
+  | { type: 'url'; url: string };

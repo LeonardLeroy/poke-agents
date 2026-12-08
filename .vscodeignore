@@ -3,6 +3,8 @@
 !dist/hook.cjs
 !dist/webview.js
 !dist/webview.css
+!dist/live.js
+!dist/live.css
 !media/**
 !package.json
 !README.md

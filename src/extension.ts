@@ -2,6 +2,7 @@ import path from 'node:path';
 import * as vscode from 'vscode';
 import { SpriteCache } from './host/sprites.ts';
 import { LabViewProvider } from './host/view.ts';
+import { LivePanel } from './host/live.ts';
 import pokedex from '../data/pokedex.json';
 import spriteRevs from '../data/sprite-revs.json';
 import hostFr from '../l10n/bundle.l10n.fr.json';
@@ -360,6 +361,11 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     else if (m.type === 'focusTerminal' && typeof m.id === 'string') focusTerminal(m.id);
     else if (m.type === 'stats') view.post({ type: 'stats', sessions: sessionStats(watcher.store.all()) });
     else if (m.type === 'exportStats') void exportStats();
+    else if (m.type === 'watch' && typeof m.id === 'string' && typeof m.name === 'string') {
+      const key = typeof m.key === 'string' ? m.key : undefined;
+      const level = Number.isInteger(m.level) ? m.level : undefined;
+      void live.watch({ id: m.id, name: m.name.slice(0, 60), key, level }, agents);
+    }
   };
 
   const storage = context.globalStorageUri.fsPath;
@@ -451,8 +457,17 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
   const view = new LabViewProvider(context.extensionUri, onMessage, () => [vscode.Uri.file(sprites.dir)], uiLanguage);
   /** Agents whose choices are being copied from a former id. */
   const inheriting = new Set<string>();
+  const live = new LivePanel({
+    extensionUri: context.extensionUri,
+    roots: () => [vscode.Uri.file(sprites.dir)],
+    language: uiLanguage,
+    transcripts: (id) => watcher.transcripts(id),
+    sprite: (key) => sprites.ensure(key).then((info) => ({ folder: sprites.folder(key), info })),
+    tr,
+  });
   const watcher = new SessionWatcher(() => ({ ...watchOptions(), spool }), (next) => {
     agents = next;
+    live.agents(next);
     // a resumed session loaded along another chain of transcripts gets another id: it keeps its lab choices
     for (const a of next) {
       const inherited = a.kind === 'orchestrator' && !inheriting.has(a.id) ? inheritedOverride(overrides(), a.id, watcher.store.formerIds(a.id)) : undefined;
@@ -467,7 +482,9 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     publish();
     notifyWaiting(Date.now());
   });
+  watcher.onLines = (id, lines) => live.lines(id, lines);
   watcher.start();
+  context.subscriptions.push({ dispose: () => live.dispose() });
 
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(LabViewProvider.id, view, {

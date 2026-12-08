@@ -21,7 +21,7 @@ const contexts = await Promise.all([
   }),
   esbuild.context({
     ...common,
-    entryPoints: { webview: 'src/webview/main.ts', mock: 'src/dev/mock.ts' },
+    entryPoints: { webview: 'src/webview/main.ts', live: 'src/webview/live.ts', mock: 'src/dev/mock.ts', 'live-mock': 'src/dev/live-mock.ts' },
     outdir: 'dist',
     platform: 'browser',
     format: 'iife',
