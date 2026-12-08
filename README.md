@@ -54,6 +54,10 @@ the **workbench** for other tools, the **help desk** when an agent waits for you
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/details.png?v=2" alt="Details card of a selected agent">
 
+**Watch it live.** The **Watch live** button opens a tab beside your code that follows the agent as it works: the files it reads, its edits as diffs, its commands in a terminal with their output, its web searches with their results and the pages it reads.
+
+<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="The live view following an agent: a web search, a file edit shown as a diff, then a failing test run in a terminal" width="860">
+
 **A living lab.** Day and night follow your clock, lamps glow after dark, rain falls while errors pile up and the sun comes out after green tests.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/day.png?v=2" alt="The lab by day, sub-agents at work">

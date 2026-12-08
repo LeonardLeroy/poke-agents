@@ -22,6 +22,7 @@ language. The VS Code settings editor and command titles always follow VS Code i
 | Clear the selection | Escape, or click the empty floor |
 | Change species, form, shiny, nickname | Buttons of the details card |
 | Open a touched file | Click it in the details card |
+| Watch an agent live | `Watch live` in the details card; see below |
 | Open the Pokédex | The `Dex` button |
 | See session statistics | The `Σ` button: tool calls, time per activity, tokens, errors and sub-agents per session, the selected agent's first; `Export JSON` saves them |
 | Go down to the basement | Click the hatch in the floor, or the `▼` button (it shows how many tasks run) |
@@ -85,6 +86,25 @@ seconds, when an agent waits for you (with its question), when a session or sub-
 finishes and when a sub-agent appears; the lab itself reads as a short summary such as
 "Lab with 3 agents: 1 waiting". Reduced motion (the setting or the system preference)
 also stills the furniture animations.
+
+## Live view
+
+`Watch live` opens a tab beside the editor that follows one agent as it works. Its steps are
+listed on the left, newest last; the right side shows the step in full:
+
+| Step | Shown as |
+| --- | --- |
+| Read a file | The lines read, numbered and colored; double-click a line to open the file there |
+| Edit or write a file | The change as a diff, old lines in red and new ones in green |
+| Run a command | A terminal with the command, its output in color and its errors; background commands point to the basement |
+| Search the web | The query, then the results as links |
+| Read a web page | The address and what was read from the page |
+| Search the code | The matches |
+| Plan, delegate, use another tool | The todo list, the sub-agent's brief and report, the tool's input and result |
+
+The view follows the newest step. Click a step to keep it on screen; `Back to live`, Escape or End
+follows again, and the arrow keys move between steps. The tab fills from the end of the current
+session when it opens, then updates as the agent works. Watching another agent reuses the tab.
 
 ## Settings
 
