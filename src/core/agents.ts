@@ -133,6 +133,11 @@ export class AgentStore {
     return a;
   }
 
+  /** Sessions that resumed ones continue but that are not loaded yet. */
+  awaited(): string[] {
+    return [...new Set(this.waiting.values())];
+  }
+
   ensureSession(sessionId: string, t = Date.now()): string {
     const id = this.resolve(sessionId);
     if (this.agents.has(id)) return id;
