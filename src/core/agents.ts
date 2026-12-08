@@ -58,6 +58,11 @@ interface Agent extends Omit<AgentView, 'activity' | 'maybeWaiting' | 'tool' | '
   stoppedAt?: number;
   /** Permission mode of the session, from its transcript (sub-agent transcripts do not carry it). */
   mode?: string;
+  /** Transcript each background task was started from. */
+  taskFrom: Map<string, string>;
+  /** Transcript of the newest event read, and its time: a resumed session writes to a new one. */
+  liveFrom?: string;
+  liveAt?: number;
 }
 
 /** Transcript events from before a hook's stop event do not reopen the turn. */
@@ -123,6 +128,7 @@ export class AgentStore {
       activityMs: {},
       todosDone: 0,
       tasks: [],
+      taskFrom: new Map(),
       pending: new Map(),
       turnEnded: false,
       background: false,
@@ -228,12 +234,20 @@ export class AgentStore {
         continue;
       }
       const a = this.agents.get(this.resolve(agentId));
-      if (a) this.applyOne(a, e);
+      if (a) this.applyOne(a, e, agentId);
     }
   }
 
-  private applyOne(a: Agent, e: TranscriptEvent): void {
+  /** `source` is the transcript the event comes from. */
+  private applyOne(a: Agent, e: TranscriptEvent, source: string): void {
     if ('t' in e && e.t) {
+      if (e.t >= (a.liveAt ?? 0) && source !== a.liveFrom) {
+        // a task left running in an older transcript died with the process that wrote it, unreported.
+        // ponytail: also ends one that survived a compaction in the same process; its later notice is then a no-op
+        if (a.liveFrom) for (const task of a.tasks) if (a.taskFrom.get(task.id) !== source) endTask(a, task.id, e.t, false);
+        a.liveFrom = source;
+      }
+      if (source === a.liveFrom) a.liveAt = Math.max(a.liveAt ?? 0, e.t);
       track(a, e.t);
       a.lastEventAt = Math.max(a.lastEventAt, e.t);
       a.heardAt = Math.max(a.heardAt ?? 0, e.t);
@@ -284,7 +298,7 @@ export class AgentStore {
         this.onTool(a, e);
         return;
       case 'result':
-        this.onResult(a, e);
+        this.onResult(a, e, source);
         return;
       case 'notice':
         if (e.status) endTask(a, e.task, e.t, e.status === 'failed');
@@ -348,7 +362,7 @@ export class AgentStore {
     }
   }
 
-  private onResult(a: Agent, e: Extract<TranscriptEvent, { kind: 'result' }>): void {
+  private onResult(a: Agent, e: Extract<TranscriptEvent, { kind: 'result' }>, source: string): void {
     const p = a.pending.get(e.id);
     if (p) {
       a.pending.delete(e.id);
@@ -357,6 +371,9 @@ export class AgentStore {
       if (p.stops && !e.error) endTask(a, p.stops, e.t, false);
       if (e.task && !isSpawnTool(p.name) && !a.tasks.some((task) => task.id === e.task)) {
         a.tasks.push({ id: e.task, label: p.action.detail || p.name, kind: /monitor/i.test(p.name) ? 'monitor' : 'shell', startedAt: e.t });
+        a.taskFrom.set(e.task, source);
+        // read after the newer transcript that continues it: already over
+        if (a.liveFrom !== source) endTask(a, e.task, a.liveAt ?? e.t, false);
         a.bgAt = e.t;
         // ended tasks make room first, then the oldest running ones
         while (a.tasks.length > MAX_TASKS) a.tasks.splice(Math.max(0, a.tasks.findIndex((task) => task.endedAt !== undefined)), 1);
@@ -451,7 +468,7 @@ export class AgentStore {
 
 /** With hooks, `hooked` is set: permission prompts are known exactly and the timing guess is left out. */
 function view(a: Agent, now: number, kidsDone: number, hooked: boolean): AgentView {
-  const { pending, turnEnded, lastUsageId, background, promptSeen, todosDone, fileId, askedAt, askedText, stoppedAt, heardAt, mode, ...rest } = a;
+  const { pending, turnEnded, lastUsageId, background, promptSeen, todosDone, fileId, askedAt, askedText, stoppedAt, heardAt, mode, taskFrom, liveFrom, liveAt, ...rest } = a;
   const xp = xpOf({ toolCount: a.toolCount, todosDone, kidsDone });
   let activity: Activity = 'thinking';
   let maybeWaiting = false;

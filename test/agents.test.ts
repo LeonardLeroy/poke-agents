@@ -259,3 +259,20 @@ test('a resumed session keeps its own Pokémon while the session it continues is
   assert.deepEqual(store.snapshot(T + 20).map((a) => a.id), ['new']);
   assert.equal(store.resolve('new'), 'new');
 });
+
+test('tasks left running in the transcript a resumed session continues are over', () => {
+  const launched = (task: string) => ({ toolUseResult: { stdout: '', backgroundTaskId: task } });
+  for (const order of ['old file first', 'new file first'] as const) {
+    const store = new AgentStore();
+    const feed = (agentId: string, ...lines: string[]) => store.apply(agentId, lines.flatMap(parseLine));
+    const loadOld = () =>
+      feed(store.ensureSession('old', T + 30), promptLine('watch', T), toolLine('w1', 'Bash', { command: 'npm run watch', run_in_background: true }, T + 10), resultLine('w1', T + 20, false, launched('gone')));
+    if (order === 'old file first') loadOld();
+    const resumed = store.ensureSession('new', T + 3000);
+    feed(resumed, derivedLine('new', 'old'), promptLine('go on', T + 2000), toolLine('s1', 'Bash', { command: 'npm run serve', run_in_background: true }, T + 2100), resultLine('s1', T + 2110, false, launched('live')));
+    if (order === 'new file first') loadOld();
+
+    const tasks = store.snapshot(T + 2200)[0]!.tasks;
+    assert.deepEqual(tasks.map((t) => [t.id, t.endedAt !== undefined]).sort(), [['gone', true], ['live', false]], order);
+  }
+});

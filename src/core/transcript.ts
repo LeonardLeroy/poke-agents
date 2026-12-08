@@ -18,7 +18,7 @@ export type TranscriptEvent =
   | { kind: 'turnEnd'; t: number };
 
 /** Cheap pre-filter so huge request dumps are not parsed for nothing. */
-export const RELEVANT_LINE = /"type":"(assistant|user|custom-title|agent-name|summary|derived-from)"/;
+export const RELEVANT_LINE = /"type":"(assistant|user|custom-title|agent-name|summary|derived-from|queued_command)"/;
 
 const TAG_BLOCKS = /<(system-reminder|local-command-stdout|local-command-stderr|command-message|command-args)>[\s\S]*?<\/\1>/g;
 
@@ -57,6 +57,13 @@ export function parseLine(line: string): TranscriptEvent[] {
     const ids = o.sessions.filter((s: Json) => typeof s?.id === 'string' && s.id !== o.sessionId);
     const parent = ids.filter((s: Json) => s.via !== 'launch').at(-1) ?? ids.at(-1);
     return parent ? [{ kind: 'derived', from: parent.id }] : [];
+  }
+  // a background task that ends while the agent is busy is reported as a queued command attached to its turn
+  if (o.type === 'attachment') {
+    const prompt = o.attachment?.type === 'queued_command' && typeof o.attachment.prompt === 'string' ? o.attachment.prompt : '';
+    const id = NOTICE.test(prompt) ? tagOf(prompt, 'task-id') : undefined;
+    const status = id && tagOf(prompt, 'status');
+    return id ? [{ kind: 'notice', task: id, ...(status ? { status } : {}), t }] : [];
   }
   if ((o.type !== 'assistant' && o.type !== 'user') || o.isMeta) return [];
 

@@ -90,3 +90,12 @@ test('derived-from names the session continued directly', () => {
   assert.ok(RELEVANT_LINE.test(line));
   assert.deepEqual(parseLine(JSON.stringify({ type: 'derived-from', sessionId: 'c', sessions: [{ id: 'c', via: 'compact' }] })), []);
 });
+
+test('a task that ends while the agent is busy is read from its queued command', () => {
+  const attachment = (prompt: string) => JSON.stringify({ type: 'attachment', timestamp: new Date(30).toISOString(), attachment: { type: 'queued_command', prompt } });
+  const line = attachment('<task-notification>\n<task-id>bg2</task-id>\n<status>completed</status>\n</task-notification>');
+  assert.ok(RELEVANT_LINE.test(line));
+  assert.deepEqual(parseLine(line), [{ kind: 'notice', task: 'bg2', status: 'completed', t: 30 }]);
+  assert.deepEqual(parseLine(attachment('a message typed while the agent works')), []);
+  assert.deepEqual(parseLine(JSON.stringify({ type: 'attachment', attachment: { type: 'file', prompt: '<task-notification><task-id>x</task-id>' } })), []);
+});
