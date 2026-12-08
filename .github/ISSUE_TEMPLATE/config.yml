@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Install help
-    url: https://github.com/LeonardLeroy/poke-agents/blob/main/docs/INSTALL.md
-    about: Most "nothing shows up" questions are answered here.
+  - name: Troubleshooting guide
+    url: https://github.com/LeonardLeroy/poke-agents/blob/main/docs/TROUBLESHOOTING.md
+    about: Known problems and their fixes, "nothing shows up" included.
+  - name: Ask on the Discord
+    url: https://discord.gg/rjkrThThhT
+    about: Questions and help, in English or French.
