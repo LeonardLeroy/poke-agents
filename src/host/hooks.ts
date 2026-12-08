@@ -1,7 +1,7 @@
 /** Installs and removes our hook entries in the settings file of the agent CLI. Free of `vscode` for the tests. */
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { addHooks, HOOK_SCRIPT, hasOurHooks, hookCommand, removeHooks } from '../core/hooks.ts';
+import { addHooks, HOOK_SCRIPT, hasOurHooks, hookCommand, inWsl, removeHooks, wslPath } from '../core/hooks.ts';
 
 /** Settings files bigger than this are not touched. */
 const MAX_SETTINGS_BYTES = 1024 * 1024;
@@ -12,6 +12,15 @@ export const settingsFiles = (roots: string[]): string[] =>
 
 /** Where the script lives and the spool it writes, under the extension's own storage. */
 export const hookPaths = (storage: string) => ({ script: path.join(storage, 'hooks', HOOK_SCRIPT), spool: path.join(storage, 'hooks', 'spool') });
+
+/** The script and spool paths as the CLI that reads this settings file sees them: Linux paths for a WSL distro. */
+export function cliPaths(file: string, storage: string): { script: string; spool: string } | undefined {
+  const { script, spool } = hookPaths(storage);
+  if (!inWsl(file)) return { script, spool };
+  const s = wslPath(script);
+  const d = wslPath(spool);
+  return s && d ? { script: s, spool: d } : undefined;
+}
 
 /** The parsed settings, `{}` when the file does not exist yet; throws on a file we must not rewrite. */
 export async function readSettings(file: string): Promise<{ settings: unknown; exists: boolean }> {
@@ -60,8 +69,10 @@ async function writeAtomic(file: string, value: unknown): Promise<void> {
  */
 export async function installHooks(file: string, bundledScript: string, storage: string): Promise<string | undefined> {
   const { settings, exists } = await readSettings(file);
-  const { script, spool } = hookPaths(storage);
-  const command = hookCommand(script, spool);
+  const { script } = hookPaths(storage);
+  const seen = cliPaths(file, storage);
+  if (!seen) throw new Error(`the storage path ${storage} cannot be reached from the WSL distro of ${file}.`);
+  const command = hookCommand(seen.script, seen.spool);
   if (!command) throw new Error(`the storage path ${storage} has characters a hook command cannot quote safely.`);
   const next = addHooks(settings, command);
   await fs.mkdir(path.dirname(script), { recursive: true });

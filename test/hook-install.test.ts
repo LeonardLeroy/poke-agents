@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { HOOK_EVENTS, HOOK_SCRIPT } from '../src/core/hooks.ts';
-import { hasHooksIn, hookPaths, installHooks, settingsFiles, uninstallHooks } from '../src/host/hooks.ts';
+import { cliPaths, hasHooksIn, hookPaths, installHooks, settingsFiles, uninstallHooks } from '../src/host/hooks.ts';
 import { projectKey, SessionWatcher } from '../src/host/watcher.ts';
 import { promptLine, toolLine } from './fixtures.ts';
 
@@ -23,6 +23,13 @@ const backups = async (dot: string) => (await fs.readdir(dot)).filter((f) => f.s
 
 test('settings files sit next to the projects folders only', () => {
   assert.deepEqual(settingsFiles([path.join('/h', '.a', 'projects'), path.join('/h', 'custom'), path.join('/h', '.a', 'projects')]), [path.join('/h', '.a', 'settings.json')]);
+});
+
+test('a WSL settings file gets the Linux paths of the script and spool', () => {
+  const wsl = String.raw`\\wsl$\Ubuntu\home\me\.agentcli\settings.json`;
+  assert.deepEqual(cliPaths(wsl, String.raw`C:\Users\me\store`), { script: `/mnt/c/Users/me/store/hooks/${HOOK_SCRIPT}`, spool: '/mnt/c/Users/me/store/hooks/spool' });
+  assert.equal(cliPaths(wsl, '/home/me/store'), undefined, 'a storage WSL cannot reach');
+  assert.deepEqual(cliPaths('/h/.agentcli/settings.json', '/s'), hookPaths('/s'));
 });
 
 test('install backs up, copies the script, keeps other keys; remove restores them', async () => {
