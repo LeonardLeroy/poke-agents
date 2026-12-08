@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { discoverRoots, projectKey, readNewLines, SessionWatcher } from '../src/host/watcher.ts';
+import { inheritedOverride } from '../src/shared/protocol.ts';
 import { promptLine, resultLine, toolLine } from './fixtures.ts';
 
 async function tempHome() {
@@ -102,4 +103,12 @@ test('a resumed session keeps the experience of the idle sessions it continues a
   await watcher.scan(now + 5000);
   await watcher.poll();
   assert.deepEqual(watcher.store.all(now + 5000).map((a) => [a.id, a.xp]), [['first', 55]], 'still loaded on the next scans');
+
+  // the lab choices made under any of its ids follow it, the latest saved first
+  assert.deepEqual(watcher.store.formerIds('first').sort(), ['second', 'third']);
+  const eevee = { species: 133, stopAt: 21 };
+  const chosen = { third: { species: 25 }, other: { species: 1 }, second: eevee };
+  assert.deepEqual(inheritedOverride(chosen, 'first', watcher.store.formerIds('first')), eevee);
+  assert.equal(inheritedOverride({ ...chosen, first: { species: 4 } }, 'first', ['second', 'third']), undefined, 'its own choice wins');
+  assert.equal(inheritedOverride({ other: { species: 1 } }, 'first', ['second']), undefined);
 });

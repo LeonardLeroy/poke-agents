@@ -161,6 +161,15 @@ export const DEFAULT_CONFIG: ViewConfig = {
 };
 
 /** Keeps the known fields with the right types; undefined when nothing is left. */
+/** The choices an agent made under another of its ids, the latest saved, when it has none under its own id. */
+export function inheritedOverride(overrides: Record<string, Override>, id: string, formerIds: readonly string[]): Override | undefined {
+  if (overrides[id]) return undefined;
+  const former = new Set(formerIds);
+  // saving puts an override last
+  const key = Object.keys(overrides).findLast((k) => former.has(k));
+  return key === undefined ? undefined : overrides[key];
+}
+
 export function cleanOverride(o: unknown): Override | undefined {
   if (!o || typeof o !== 'object') return undefined;
   const { species, shiny, nickname, form, stopAt } = o as Record<string, unknown>;
