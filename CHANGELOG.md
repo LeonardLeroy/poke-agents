@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0
+
+- **Watch live**: a new button in the details card opens a tab beside the editor that follows the agent as it works. It shows the files it reads, its edits as diffs, its commands in a terminal with their output, its web searches with their results and the pages it reads, along with its plans and sub-agents. See the [usage guide](docs/USAGE.md#live-view).
+
 ## 1.7.5
 
 - A resumed session that leaves the lab while idle comes back with the level of the whole conversation on its next message, not only the experience of its current transcript.
