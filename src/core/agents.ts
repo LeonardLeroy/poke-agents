@@ -153,6 +153,11 @@ export class AgentStore {
     return id;
   }
 
+  /** The other ids of an agent: the sessions merged into it, resumed ones and those they continue. */
+  formerIds(id: string): string[] {
+    return [...this.aliases.keys()].filter((k) => k !== id && this.resolve(k) === id);
+  }
+
   /** The session a resumed session continues, or the session itself. */
   resolve(sessionId: string): string {
     const seen = new Set<string>();

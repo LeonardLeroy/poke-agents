@@ -20,7 +20,7 @@ import { sessionStats, statsJson } from './core/stats.ts';
 import { eachLimit, formatBytes, spriteKeys } from './core/offline.ts';
 import { type Dex, recordSeen, type Sighting } from './core/pokedex.ts';
 import type { Species, SpeciesMode } from './core/species.ts';
-import { type AgentView, cleanOverride, NICKNAME_MAX, type Override, type SpawnEffect, type ViewConfig, type ViewMessage } from './shared/protocol.ts';
+import { type AgentView, cleanOverride, inheritedOverride, NICKNAME_MAX, type Override, type SpawnEffect, type ViewConfig, type ViewMessage } from './shared/protocol.ts';
 
 const OVERRIDES = 'overrides';
 /** Oldest overrides are dropped past this many agents. */
@@ -448,8 +448,18 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
   };
 
   const view = new LabViewProvider(context.extensionUri, onMessage, () => [vscode.Uri.file(sprites.dir)], uiLanguage);
+  /** Agents whose choices are being copied from a former id. */
+  const inheriting = new Set<string>();
   const watcher = new SessionWatcher(() => ({ ...watchOptions(), spool }), (next) => {
     agents = next;
+    // a resumed session loaded along another chain of transcripts gets another id: it keeps its lab choices
+    for (const a of next) {
+      const inherited = a.kind === 'orchestrator' && !inheriting.has(a.id) ? inheritedOverride(overrides(), a.id, watcher.store.formerIds(a.id)) : undefined;
+      if (inherited) {
+        inheriting.add(a.id);
+        void saveOverride(a.id, inherited);
+      }
+    }
     for (const { sessionId, launch } of launches.update(next, Date.now())) {
       if (launch.species) void saveOverride(sessionId, { ...overrides()[sessionId], species: launch.species, shiny: launch.shiny, form: launch.form });
     }
