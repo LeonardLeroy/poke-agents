@@ -72,6 +72,8 @@ export interface PanelHooks {
   launch(): void;
   /** A row pressed twice: show the terminal of its session. */
   focus(agent: AgentView): void;
+  /** Opens the live view of what the agent does. */
+  watch(agent: AgentView): void;
   /** The agent's Pokémon while it is in the lab. */
   describe(id: string): Pokemon | undefined;
   speciesName(s: Species): string;
@@ -172,6 +174,7 @@ export class TeamPanel {
     else if (action === 'shiny') this.hooks.shiny(agent, !this.hooks.describe(agent.id)?.shiny);
     else if (action === 'evolve') this.hooks.stopEvolving(agent, !this.hooks.describe(agent.id)?.stopped);
     else if (action === 'reset') this.hooks.reset(agent);
+    else if (action === 'watch') this.hooks.watch(agent);
   }
 
   private render(): void {
@@ -241,6 +244,10 @@ export class TeamPanel {
     const head = el('div', 'card-head');
     head.append(this.portrait, who, button('×', 'close', tr('Close the details')));
     card.append(head);
+    const watch = button(tr('Watch live'), 'watch', tr('See the files, commands and searches of this agent as it works'));
+    watch.classList.add('primary', 'watch');
+    watch.prepend(el('span', 'rec'));
+    card.append(watch);
 
     if (mon) {
       const actions = el('div', 'actions');

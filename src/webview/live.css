@@ -1,0 +1,967 @@
+/* The live view. Colors come from the VS Code theme, with dark fallbacks for the browser harness. */
+:root {
+  --bg: var(--vscode-editor-background, #1e1e1e);
+  --fg: var(--vscode-editor-foreground, #d4d4d4);
+  --dim: var(--vscode-descriptionForeground, #9d9d9d);
+  --line: var(--vscode-editorWidget-border, var(--vscode-panel-border, #3c3c3c));
+  --panel: var(--vscode-sideBar-background, #181818);
+  --hover: var(--vscode-list-hoverBackground, #2a2d2e);
+  --active: var(--vscode-list-activeSelectionBackground, #04395e);
+  --accent: var(--vscode-focusBorder, #0078d4);
+  --mono: var(--vscode-editor-font-family, Consolas, 'Courier New', monospace);
+  --mono-size: var(--vscode-editor-font-size, 13px);
+  --add-bg: var(--vscode-diffEditor-insertedLineBackground, rgba(155, 185, 85, 0.2));
+  --del-bg: var(--vscode-diffEditor-removedLineBackground, rgba(255, 0, 0, 0.2));
+  --add-fg: var(--vscode-gitDecoration-addedResourceForeground, #81b88b);
+  --del-fg: var(--vscode-gitDecoration-deletedResourceForeground, #c74e39);
+  --term-bg: var(--vscode-terminal-background, #0f0f0f);
+  --term-fg: var(--vscode-terminal-foreground, #cccccc);
+  --red: var(--vscode-terminal-ansiRed, #f14c4c);
+  --green: var(--vscode-terminal-ansiGreen, #23d18b);
+  --yellow: var(--vscode-terminal-ansiYellow, #f5f543);
+  --blue: var(--vscode-terminal-ansiBlue, #3b8eea);
+  --magenta: var(--vscode-terminal-ansiMagenta, #d670d6);
+  --cyan: var(--vscode-terminal-ansiCyan, #29b8db);
+  --warn: var(--vscode-editorWarning-foreground, #cca700);
+  --err: var(--vscode-errorForeground, #f48771);
+  --link: var(--vscode-textLink-foreground, #3794ff);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: var(--vscode-font-size, 13px);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ------------------------------------------------------------ header */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  flex: none;
+}
+
+.portrait {
+  width: 72px;
+  height: 72px;
+  margin: -10px -4px -10px -8px;
+  image-rendering: pixelated;
+  flex: none;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.who .name {
+  font-weight: 600;
+  font-size: 1.15em;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.who .level {
+  font-weight: 400;
+  font-size: 0.8em;
+  color: var(--dim);
+}
+
+.who .status {
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.dim {
+  color: var(--dim);
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: 1px;
+  background: var(--green);
+}
+
+.dot.wait {
+  background: var(--warn);
+  animation: blink 1s steps(2) infinite;
+}
+
+.dot.idle {
+  background: var(--dim);
+}
+
+.dot.off {
+  background: transparent;
+  border: 1px solid var(--dim);
+}
+
+.live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  flex: none;
+}
+
+.live .rec {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.live.paused {
+  background: var(--vscode-button-background, #0e639c);
+  color: var(--vscode-button-foreground, #fff);
+  border-color: transparent;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.live.paused .rec {
+  animation: none;
+  background: currentColor;
+  border-radius: 1px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* ------------------------------------------------------------ layout */
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) 1fr;
+}
+
+@media (max-width: 640px) {
+  .body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 120px 1fr;
+  }
+
+  .timeline {
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+/* ------------------------------------------------------------ timeline */
+
+.timeline {
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.timeline ol {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.step button {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 10px;
+  line-height: 18px;
+}
+
+.step button:hover {
+  background: var(--hover);
+}
+
+.step.on button {
+  background: var(--active);
+  color: var(--vscode-list-activeSelectionForeground, inherit);
+}
+
+.step .icon {
+  text-align: center;
+  color: var(--dim);
+}
+
+.step.kind-edit .icon,
+.step.kind-write .icon {
+  color: var(--add-fg);
+}
+
+.step.kind-shell .icon {
+  color: var(--cyan);
+}
+
+.step.kind-search .icon,
+.step.kind-fetch .icon {
+  color: var(--blue);
+}
+
+.step.kind-delegate .icon {
+  color: var(--magenta);
+}
+
+.step.kind-prompt .icon {
+  color: var(--yellow);
+}
+
+.step.state-error .icon,
+.step.state-error .label {
+  color: var(--err);
+}
+
+.step .label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step.kind-say .label,
+.step.kind-prompt .label {
+  color: var(--dim);
+  font-style: italic;
+}
+
+.step .when {
+  color: var(--dim);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.step .spinner {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* ------------------------------------------------------------ stage */
+
+.stage {
+  overflow: hidden;
+  display: flex;
+  min-width: 0;
+}
+
+.card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  gap: 10px;
+}
+
+.card.enter {
+  animation: enter 180ms ease-out;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.card-head .icon {
+  font-size: 1.2em;
+  width: 22px;
+  text-align: center;
+}
+
+.card-head .verb {
+  font-weight: 600;
+}
+
+.card-head .meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip {
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: var(--vscode-badge-background, #4d4d4d);
+  color: var(--vscode-badge-foreground, #fff);
+  font-size: 0.85em;
+}
+
+.badge.error {
+  color: var(--err);
+  font-weight: 600;
+}
+
+.sub {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: none;
+}
+
+.path {
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path .dir {
+  color: var(--dim);
+}
+
+.path .base {
+  font-weight: 600;
+}
+
+.path:hover .base {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.stat {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.stat.add {
+  color: var(--add-fg);
+}
+
+.stat.del {
+  color: var(--del-fg);
+}
+
+.loading {
+  color: var(--dim);
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+.more {
+  color: var(--dim);
+  font-style: italic;
+  padding: 6px 0 2px 64px;
+}
+
+.spinner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--dim);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ------------------------------------------------------------ code */
+
+.code {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  line-height: 1.5;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 52px 16px 1fr;
+  white-space: pre;
+  min-width: max-content;
+}
+
+.row .ln {
+  color: var(--vscode-editorLineNumber-foreground, #6e7681);
+  text-align: right;
+  padding-right: 4px;
+  user-select: none;
+}
+
+.row .sign {
+  text-align: center;
+  user-select: none;
+}
+
+.row .tx {
+  padding-right: 16px;
+}
+
+.row.add {
+  background: var(--add-bg);
+}
+
+.row.add .sign {
+  color: var(--add-fg);
+}
+
+.row.del {
+  background: var(--del-bg);
+}
+
+.row.del .sign {
+  color: var(--del-fg);
+}
+
+.row.hunk {
+  color: var(--dim);
+  background: var(--vscode-editorGutter-background, transparent);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.row.hunk:first-child {
+  border-top: 0;
+}
+
+.code.reveal .row {
+  animation: type 120ms ease-out backwards;
+}
+
+.tk-comment {
+  color: var(--vscode-editorCodeLens-foreground, #6a9955);
+  font-style: italic;
+}
+
+.tk-string {
+  color: var(--vscode-debugTokenExpression-string, #ce9178);
+}
+
+.tk-number {
+  color: var(--vscode-debugTokenExpression-number, #b5cea8);
+}
+
+.tk-literal {
+  color: var(--vscode-debugTokenExpression-boolean, #569cd6);
+}
+
+.tk-keyword {
+  color: var(--vscode-symbolIcon-keywordForeground, #c586c0);
+}
+
+.tk-call {
+  color: var(--vscode-symbolIcon-functionForeground, #dcdcaa);
+}
+
+.tk-type {
+  color: var(--vscode-symbolIcon-classForeground, #4ec9b0);
+}
+
+/* ------------------------------------------------------------ terminal */
+
+.term {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font-family: var(--vscode-terminal-font-family, var(--mono));
+  font-size: var(--mono-size);
+  line-height: 1.45;
+  padding: 10px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+}
+
+.term .comment {
+  color: var(--dim);
+}
+
+.term .cmd {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-weight: 600;
+}
+
+.term .prompt {
+  color: var(--green);
+}
+
+.term .out {
+  margin: 6px 0 0;
+  font: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.term .stderr {
+  color: var(--red);
+}
+
+.term .note {
+  color: var(--dim);
+  margin-top: 6px;
+}
+
+.cursor-line {
+  margin-top: 4px;
+  color: var(--dim);
+}
+
+.cursor-line::after {
+  content: '▌';
+  color: var(--term-fg);
+  animation: blink 1s steps(2) infinite;
+  margin-left: 2px;
+}
+
+.ansi-bold {
+  font-weight: 700;
+}
+
+.ansi-red,
+.ansi-bright-red {
+  color: var(--red);
+}
+
+.ansi-green,
+.ansi-bright-green {
+  color: var(--green);
+}
+
+.ansi-yellow,
+.ansi-bright-yellow {
+  color: var(--yellow);
+}
+
+.ansi-blue,
+.ansi-bright-blue {
+  color: var(--blue);
+}
+
+.ansi-magenta,
+.ansi-bright-magenta {
+  color: var(--magenta);
+}
+
+.ansi-cyan,
+.ansi-bright-cyan {
+  color: var(--cyan);
+}
+
+.ansi-black,
+.ansi-bright-black {
+  color: var(--dim);
+}
+
+/* ------------------------------------------------------------ web */
+
+.searchbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--vscode-input-background, #313131);
+  max-width: 720px;
+  flex: none;
+}
+
+.searchbox .glass {
+  color: var(--dim);
+  font-size: 1.2em;
+}
+
+.searchbox .query {
+  font-size: 1.05em;
+}
+
+.state-running .searchbox .query::after {
+  content: '▌';
+  animation: blink 1s steps(2) infinite;
+}
+
+.results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: none;
+  max-height: 55%;
+}
+
+.results li {
+  animation: enter 200ms ease-out backwards;
+}
+
+.result {
+  display: grid;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.result:hover {
+  background: var(--hover);
+}
+
+.result .host {
+  color: var(--dim);
+  font-size: 0.85em;
+}
+
+.result .title {
+  color: var(--link);
+  font-size: 1.08em;
+}
+
+.result .url {
+  color: var(--dim);
+  font-size: 0.8em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.browser {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.urlbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.92em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.urlbar .lock {
+  margin-right: 6px;
+  font-size: 0.85em;
+}
+
+.urlbar .host {
+  font-weight: 600;
+}
+
+.urlbar .rest {
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.urlbar:hover .host {
+  color: var(--link);
+}
+
+.progress {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: progress 1.2s linear infinite;
+}
+
+.ask {
+  padding: 8px 14px;
+  color: var(--dim);
+  font-style: italic;
+  border-bottom: 1px dashed var(--line);
+}
+
+.browser .prose {
+  padding: 4px 16px 12px;
+  overflow-y: auto;
+}
+
+/* ------------------------------------------------------------ prose */
+
+.prose {
+  overflow-y: auto;
+  line-height: 1.55;
+  max-width: 820px;
+}
+
+.card.kind-say .prose,
+.card.kind-delegate .prose {
+  flex: 1;
+  min-height: 0;
+}
+
+.prose p {
+  margin: 0.45em 0;
+}
+
+.prose .h {
+  font-weight: 600;
+  margin: 0.8em 0 0.3em;
+}
+
+.prose .h1 {
+  font-size: 1.3em;
+}
+
+.prose .h2 {
+  font-size: 1.15em;
+}
+
+.prose ul {
+  margin: 0.3em 0;
+  padding-left: 1.4em;
+}
+
+.prose code,
+.pattern {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--vscode-textCodeBlock-background, rgba(255, 255, 255, 0.08));
+}
+
+.prose .fence {
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  background: var(--vscode-textCodeBlock-background, rgba(255, 255, 255, 0.06));
+  padding: 8px 10px;
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.prose a {
+  color: var(--link);
+}
+
+.bubble {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--vscode-button-background, #0e639c);
+  color: var(--vscode-button-foreground, #fff);
+  white-space: pre-wrap;
+  line-height: 1.5;
+  overflow-y: auto;
+}
+
+.card.kind-prompt .card-head .icon {
+  color: var(--yellow);
+}
+
+/* ------------------------------------------------------------ search in code, todos, tools */
+
+.matches {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  line-height: 1.6;
+}
+
+.match {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.match .ln {
+  color: var(--dim);
+}
+
+.match .tx {
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.todos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  line-height: 1.8;
+  font-size: 1.05em;
+}
+
+.todo.completed {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+
+.todo.in_progress {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.brief summary {
+  cursor: pointer;
+  color: var(--dim);
+  margin-bottom: 6px;
+}
+
+.json,
+.card.kind-tool .out {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.card.kind-tool .out {
+  flex: 1;
+  min-height: 0;
+}
+
+.errorbox {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--err);
+  background: var(--vscode-inputValidation-errorBackground, rgba(255, 0, 0, 0.08));
+  color: var(--err);
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: auto;
+  max-height: 50%;
+}
+
+/* ------------------------------------------------------------ empty */
+
+.empty {
+  margin: auto;
+  text-align: center;
+  color: var(--dim);
+}
+
+.empty-dot {
+  width: 10px;
+  height: 10px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--dim);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------ motion */
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes type {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+@keyframes progress {
+  from {
+    background-position: -50% 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}

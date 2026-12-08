@@ -73,6 +73,8 @@ export class SessionWatcher {
   private busy = false;
   private readonly options: () => WatchOptions;
   private readonly onChange: (agents: AgentView[]) => void;
+  /** Gets every new transcript line, with the agent it belongs to; the live view uses it. */
+  onLines?: (agentId: string, lines: string[]) => void;
 
   constructor(options: () => WatchOptions, onChange: (agents: AgentView[]) => void) {
     this.options = options;
@@ -203,6 +205,11 @@ export class SessionWatcher {
     }
   }
 
+  /** The transcripts of an agent, with how far they have been read. */
+  transcripts(agentId: string): { file: string; offset: number }[] {
+    return [...this.tails.values()].filter((t) => this.store.resolve(t.agentId) === agentId).map(({ file, offset }) => ({ file, offset }));
+  }
+
   async poll(): Promise<void> {
     for (const tail of this.tails.values()) {
       // Every transcript is read to its end before the next snapshot: a long session seen for the first
@@ -212,6 +219,7 @@ export class SessionWatcher {
         const from = tail.offset;
         const lines = await readNewLines(tail).catch(() => []);
         read = tail.offset - from;
+        if (lines.length) this.onLines?.(this.store.resolve(tail.agentId), lines);
         this.store.apply(tail.agentId, lines.filter((l) => RELEVANT_LINE.test(l)).flatMap(parseLine));
       } while (read === MAX_READ);
     }
