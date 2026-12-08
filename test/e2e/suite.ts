@@ -59,4 +59,14 @@ export async function run(): Promise<void> {
   await fs.appendFile(sub, [resultLine('g1', Date.now()), toolLine('r1', 'Read', { file_path: path.join(root, 'a.ts') }, Date.now())].join('\n') + '\n');
   await eventually(() => assert.equal(agents().find(([id]) => id === `${SESSION}/sp1`)?.[3], 'reading'), 30_000);
   console.log('e2e: lab opened, agents posted, transcript update received');
+
+  // the language picked in the ⚙ panel is saved and the lab loads again in it
+  const loads = api.readies();
+  for (const [value, lang] of [['spanish', 'es'], ['french', 'fr']] as const) {
+    api.receive({ type: 'setting', key: 'language', value });
+    await eventually(() => assert.equal(vscode.workspace.getConfiguration('pokeAgents').get('language'), value), 10_000);
+    await eventually(() => assert.match(api.html() ?? '', new RegExp(`<html lang="${lang}">`)), 10_000);
+  }
+  await eventually(() => assert.ok(api.readies() >= loads + 2, `${api.readies()} loads`), 30_000);
+  console.log('e2e: language switched at runtime');
 }

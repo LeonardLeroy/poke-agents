@@ -89,9 +89,16 @@ function viewConfig(overrides: Record<string, Override>): ViewConfig {
   };
 }
 
-/** Read by the end-to-end tests only: the agents last posted to a loaded lab. */
+/** Read by the end-to-end tests only. */
 export interface TestApi {
+  /** The agents last posted to a loaded lab. */
   posted(): AgentView[] | undefined;
+  /** The page of the lab, as last built. */
+  html(): string | undefined;
+  /** How many times the lab said it is ready, once per load. */
+  readies(): number;
+  /** Handles a message as if the lab sent it. */
+  receive(message: ViewMessage): void;
 }
 
 export function activate(context: vscode.ExtensionContext): TestApi | undefined {
@@ -302,6 +309,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
   /** The webview said it is ready; from then on posted agents reach it. */
   let ready = false;
   let posted: AgentView[] | undefined;
+  let readies = 0;
   const publish = (force = false) => {
     const json = JSON.stringify(agents);
     if (!force && json === sent) return;
@@ -323,6 +331,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     if (!m || typeof m !== 'object') return;
     if (m.type === 'ready') {
       ready = true;
+      readies++;
       postConfig();
       postSettings();
       publish(true);
@@ -505,7 +514,9 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
       postLayout();
     }),
   );
-  return context.extensionMode === vscode.ExtensionMode.Test ? { posted: () => posted } : undefined;
+  return context.extensionMode === vscode.ExtensionMode.Test
+    ? { posted: () => posted, html: () => view.webview?.html, readies: () => readies, receive: onMessage }
+    : undefined;
 }
 
 export function deactivate(): void {}
