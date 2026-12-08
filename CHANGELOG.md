@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1
+
+- The species list keeps the English name first, with the name in your language in small beside it when it differs.
+
 ## 1.7.0
 
 - Every setting is edited from the ⚙ panel: the agent command, extra session folders and species by agent type open an input box instead of the VS Code settings editor, and the All settings button is gone.
