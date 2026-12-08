@@ -8,7 +8,7 @@ import hostFr from '../l10n/bundle.l10n.fr.json';
 import hostEs from '../l10n/bundle.l10n.es.json';
 import { type Lang, langOf } from './core/i18n.ts';
 import { Launches } from './core/launch.ts';
-import { hasHooksIn, hookPaths, installHooks, settingsFiles, uninstallHooks } from './host/hooks.ts';
+import { cliPaths, hasHooksIn, hookPaths, installHooks, settingsFiles, uninstallHooks } from './host/hooks.ts';
 import { discoverRoots, SessionWatcher, type WatchOptions } from './host/watcher.ts';
 import { HOOK_EVENTS } from './core/hooks.ts';
 import { type Biome, cleanBiome, layoutKey } from './core/biome.ts';
@@ -377,15 +377,16 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     const install = tr('Install');
     const file = await pickSettings(async () => true, tr('Poke Agents: no agent CLI folder with a projects folder was found.'));
     if (!file) return;
+    const shown = cliPaths(file, storage) ?? { script, spool };
     const answer = await vscode.window.showWarningMessage(
       tr('Add Poke Agents hooks to {0}?', file),
       {
         modal: true,
         detail: tr(
           'The agent CLI will run "node {0}" on these events: {1}. The script only appends small JSON lines (session id, event name, notification text) under {2}. Your other settings and hooks are kept, and the file is backed up next to itself first. Undo it with "Poke Agents: Remove Agent CLI Hooks".',
-          script,
+          shown.script,
           HOOK_EVENTS.join(', '),
-          spool,
+          shown.spool,
         ),
       },
       install,

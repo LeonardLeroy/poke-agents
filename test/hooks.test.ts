@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { addHooks, HOOK_EVENTS, HOOK_SCRIPT, hasOurHooks, hookCommand, isPermissionPrompt, parseHookLine, removeHooks } from '../src/core/hooks.ts';
+import { addHooks, HOOK_EVENTS, HOOK_SCRIPT, hasOurHooks, hookCommand, inWsl, isPermissionPrompt, parseHookLine, removeHooks, wslPath } from '../src/core/hooks.ts';
 
 const CMD = hookCommand(`/store/${HOOK_SCRIPT}`, '/store/spool')!;
 
@@ -109,4 +109,14 @@ test('the hook script appends a trimmed line per event, stays silent and always 
       ['SubagentStop', '../s/1', undefined, 'abc'],
     ],
   );
+});
+
+test('WSL settings files are told apart and drive paths moved under /mnt', () => {
+  assert.ok(inWsl(String.raw`\\wsl$\Ubuntu\home\me\.agentcli\settings.json`));
+  assert.ok(inWsl('//wsl.localhost/Ubuntu-24.04/home/me/.agentcli/settings.json'));
+  assert.ok(!inWsl(String.raw`C:\Users\me\.agentcli\settings.json`));
+  assert.ok(!inWsl(String.raw`\\server\share\settings.json`));
+  assert.equal(wslPath(String.raw`C:\Users\me\store\hooks\h.cjs`), '/mnt/c/Users/me/store/hooks/h.cjs');
+  assert.equal(wslPath('D:/data/spool'), '/mnt/d/data/spool');
+  assert.equal(wslPath('/home/me/store'), undefined);
 });

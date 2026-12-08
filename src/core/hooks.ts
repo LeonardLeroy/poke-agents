@@ -30,6 +30,18 @@ export function hookCommand(script: string, spool: string): string | undefined {
   return s && d ? `node ${s} ${d}` : undefined;
 }
 
+/** True for a file inside a WSL distro seen from Windows, like `\\wsl$\Ubuntu\home\me\.agentcli\settings.json`. */
+export const inWsl = (file: string): boolean => /^[\\/]{2}wsl(\$|\.localhost)[\\/]/i.test(file);
+
+/**
+ * A Windows drive path as seen from inside WSL, under its default `/mnt` mount; undefined for any other path.
+ * ponytail: assumes the default automount root, read `/etc/wsl.conf` if someone moves it.
+ */
+export function wslPath(p: string): string | undefined {
+  const m = /^([A-Za-z]):[\\/](.*)$/.exec(p);
+  return m ? `/mnt/${m[1]!.toLowerCase()}/${m[2]!.replace(/\\/g, '/')}` : undefined;
+}
+
 /** Throws when the settings do not have the shape the CLI documents, so we never rewrite what we do not understand. */
 function hooksOf(settings: unknown): Json | undefined {
   if (!isObject(settings)) throw new Error('the settings are not a JSON object');
