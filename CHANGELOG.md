@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0
+
+- **Pokémon of new sessions**: a new setting picks the Pokémon every new session gets. Use `Choose…` in the ⚙ panel to pick its species, form and shiny with the species picker, and `Random` to go back to a random Pokémon per session, the default. Sub-agents follow the sub-agent species setting from it, and agents you customized in the lab keep their own choice.
+- The live view shows the agent's current Pokémon: a new species, shiny, nickname, evolution or level shows in its header as soon as the lab shows it.
+
 ## 1.8.0
 
 - **Watch live**: a new button in the details card opens a tab beside the editor that follows the agent as it works. It shows the files it reads, its edits as diffs, its commands in a terminal with their output, its web searches with their results and the pages it reads, along with its plans and sub-agents. See the [usage guide](docs/USAGE.md#live-view).
