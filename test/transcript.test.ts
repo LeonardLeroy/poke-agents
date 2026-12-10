@@ -99,3 +99,13 @@ test('a task that ends while the agent is busy is read from its queued command',
   assert.deepEqual(parseLine(attachment('a message typed while the agent works')), []);
   assert.deepEqual(parseLine(JSON.stringify({ type: 'attachment', attachment: { type: 'file', prompt: '<task-notification><task-id>x</task-id>' } })), []);
 });
+
+test('who sent a turn: a person or a program', () => {
+  const origin = (extra: Record<string, unknown>) => parseLine(promptLine('hi', 0, extra)).filter((e) => e.kind === 'origin');
+  assert.deepEqual(origin({ turnOrigin: 'human', entrypoint: 'sdk-ts' }), [{ kind: 'origin', human: true }]);
+  assert.deepEqual(origin({ turnOrigin: 'sdk', entrypoint: 'desktop' }), [{ kind: 'origin', human: false }]);
+  assert.deepEqual(origin({ entrypoint: 'sdk-py' }), [{ kind: 'origin', human: false }], 'versions without turnOrigin');
+  assert.deepEqual(origin({ entrypoint: 'cli' }), [{ kind: 'origin', human: true }]);
+  assert.deepEqual(origin({ turnOrigin: 'task_notification' }), [], 'a notice says nothing about who drives the session');
+  assert.deepEqual(origin({}), []);
+});

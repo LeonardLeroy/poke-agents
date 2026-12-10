@@ -6,6 +6,8 @@ export type TranscriptEvent =
   | { kind: 'derived'; from: string }
   | { kind: 'context'; cwd?: string; branch?: string; mode?: string }
   | { kind: 'prompt'; text: string; t: number }
+  /** Who sent a turn: a person, or a program driving the agent CLI (a plugin's background session, a script). */
+  | { kind: 'origin'; human: boolean }
   | { kind: 'interrupt'; t: number }
   | { kind: 'thinking'; t: number }
   | { kind: 'text'; text: string; t: number }
@@ -99,6 +101,10 @@ export function parseLine(line: string): TranscriptEvent[] {
     if (msg.stop_reason && msg.stop_reason !== 'tool_use') out.push({ kind: 'turnEnd', t });
     return out;
   }
+
+  // a person or a program: told by the turn's origin, or by the entry point on versions that do not write it
+  if (o.turnOrigin === 'human' || o.turnOrigin === 'sdk') out.push({ kind: 'origin', human: o.turnOrigin === 'human' });
+  else if (o.turnOrigin === undefined && typeof o.entrypoint === 'string' && typeof content === 'string') out.push({ kind: 'origin', human: !o.entrypoint.startsWith('sdk-') });
 
   // user line: tool results or typed prompts
   let typed = '';

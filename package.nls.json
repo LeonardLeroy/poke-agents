@@ -13,6 +13,7 @@
   "config.scope.enumDescriptions.workspace": "Only sessions started in the open workspace folders.",
   "config.scope.enumDescriptions.all": "Every session found on this machine.",
   "config.activeMinutes.description": "Hide sessions whose transcript has not changed for this many minutes.",
+  "config.showToolSessions.description": "Also show the sessions other tools run in the background without you, such as a plugin's memory agent or a script calling the agent SDK. Off by default: only sessions you talk to appear.",
   "config.notifyWaiting.description": "Show a notification with the agent and its question when an agent waits for you, unless the lab is already in view. Guessed waits (without the agent CLI hooks) are notified after about 20 seconds.",
   "config.launchCommand.markdownDescription": "Command the **+** button of the team panel runs in a new terminal to start an agent. It runs in a shell, so it is only read from your user settings: a workspace cannot set it. Asked for on the first launch when empty.",
   "config.spawnEffect.description": "How sub-agents appear when an agent delegates work.",

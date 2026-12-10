@@ -13,6 +13,7 @@
   "config.scope.enumDescriptions.workspace": "Uniquement les sessions lancées dans les dossiers de l'espace de travail ouvert.",
   "config.scope.enumDescriptions.all": "Toutes les sessions trouvées sur cette machine.",
   "config.activeMinutes.description": "Masquer les sessions dont le transcript n'a pas changé depuis ce nombre de minutes.",
+  "config.showToolSessions.description": "Afficher aussi les sessions que d'autres outils lancent en arrière-plan sans vous, comme l'agent mémoire d'un plugin ou un script qui appelle le SDK d'agent. Désactivé par défaut : seules les sessions avec lesquelles vous parlez apparaissent.",
   "config.notifyWaiting.description": "Afficher une notification avec l'agent et sa question quand un agent attend une réponse, sauf si le labo est déjà visible. Les attentes supposées (sans les hooks de la CLI d'agent) sont signalées après environ 20 secondes.",
   "config.launchCommand.markdownDescription": "Commande que le bouton **+** du panneau d'équipe exécute dans un nouveau terminal pour démarrer un agent. Elle s'exécute dans un shell : elle n'est donc lue que dans les paramètres utilisateur, un espace de travail ne peut pas la définir. Demandée au premier lancement si elle est vide.",
   "config.spawnEffect.description": "Apparition des sous-agents quand un agent délègue du travail.",

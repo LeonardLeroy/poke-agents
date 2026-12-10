@@ -45,6 +45,9 @@ const HOST_TEXT: Record<Lang, Record<string, string>> = { en: {}, fr: hostFr, es
 const tr = (message: string, ...args: (string | number)[]): string =>
   (HOST_TEXT[uiLanguage()][message] ?? message).replace(/\{(\d+)\}/g, (m, i: string) => (Number(i) < args.length ? String(args[Number(i)]) : m));
 
+/** Sessions only a program drives are shown too. */
+const showToolSessions = (): boolean => vscode.workspace.getConfiguration('pokeAgents').get<boolean>('showToolSessions', false);
+
 /** The launch command from the user settings only: it runs in a shell, so a workspace must not set it. */
 const launchCommand = (): string => {
   const value = vscode.workspace.getConfiguration('pokeAgents').inspect<string>('launchCommand')?.globalValue;
@@ -485,6 +488,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     publish();
     notifyWaiting(Date.now());
   });
+  watcher.store.showPrograms = showToolSessions();
   watcher.onLines = (id, lines) => live.lines(id, lines);
   watcher.start();
   context.subscriptions.push({ dispose: () => live.dispose() });
@@ -530,6 +534,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
       // the page is built in its language: draw it again
       if (e.affectsConfiguration('pokeAgents.language')) view.reload();
       watcher.refresh();
+      watcher.store.showPrograms = showToolSessions();
       postConfig();
       postSettings();
     }),

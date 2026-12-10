@@ -60,6 +60,8 @@ interface Agent extends Omit<AgentView, 'activity' | 'maybeWaiting' | 'tool' | '
   mode?: string;
   /** Transcript each background task was started from. */
   taskFrom: Map<string, string>;
+  /** A person sent one of its turns (true), or only a program did (false), as far as the transcript tells. */
+  human?: boolean;
   /** Transcript of the newest event read, and its time: a resumed session writes to a new one. */
   liveFrom?: string;
   liveAt?: number;
@@ -99,6 +101,8 @@ function todoStatus(s: unknown): Todo['status'] {
 }
 
 export class AgentStore {
+  /** Also show the sessions only a program drives. */
+  showPrograms = false;
   private readonly agents = new Map<string, Agent>();
   /** Spawning tool id to the id of the agent that issued it. */
   private readonly spawners = new Map<string, string>();
@@ -258,6 +262,9 @@ export class AgentStore {
       case 'title':
         if (a.kind === 'orchestrator' && e.title.trim()) a.title = clip(e.title.trim(), 60);
         return;
+      case 'origin':
+        if (a.kind === 'orchestrator' && a.human !== true) a.human = e.human;
+        return;
       case 'context':
         if (e.cwd) a.cwd = e.cwd;
         if (e.branch) a.branch = e.branch;
@@ -414,8 +421,12 @@ export class AgentStore {
     // finished sub-agents stay in the map after they leave the lab, so their parents keep the experience
     const kids = new Map<string, number>();
     for (const a of this.agents.values()) if (a.parentId && a.doneAt !== undefined) kids.set(a.parentId, (kids.get(a.parentId) ?? 0) + 1);
+    // sessions only a program drives (a plugin's background agent, a script) are not the user's agents
+    const programs = new Set<string>();
+    if (!this.showPrograms) for (const a of this.agents.values()) if (a.kind === 'orchestrator' && a.human === false) programs.add(a.id);
     const out: AgentView[] = [];
     for (const a of this.agents.values()) {
+      if (programs.has(a.sessionId) || programs.has(a.id)) continue;
       if (a.kind === 'subagent' && a.doneAt === undefined && now - a.lastEventAt > ORPHAN_MS) a.doneAt = a.lastEventAt;
       if (!all && a.doneAt !== undefined && now - a.doneAt > LINGER_MS) continue;
       a.tasks = a.tasks.filter((task) => task.endedAt === undefined || now - task.endedAt <= TASK_LINGER_MS);
