@@ -112,6 +112,8 @@ export interface Override {
   form?: string;
   /** Level its evolution was stopped at: it keeps the stage it had then and still levels up. */
   stopAt?: number;
+  /** Level the agent had when its species was picked: the Pokémon evolves with the levels gained since. */
+  pickedAt?: number;
 }
 
 export const NICKNAME_MAX = 24;
@@ -176,12 +178,13 @@ export function inheritedOverride(overrides: Record<string, Override>, id: strin
 
 export function cleanOverride(o: unknown): Override | undefined {
   if (!o || typeof o !== 'object') return undefined;
-  const { species, shiny, nickname, form, stopAt } = o as Record<string, unknown>;
+  const { species, shiny, nickname, form, stopAt, pickedAt } = o as Record<string, unknown>;
   const out: Override = {};
   if (Number.isInteger(species) && (species as number) > 0) out.species = species as number;
   if (typeof shiny === 'boolean') out.shiny = shiny;
   if (typeof nickname === 'string' && nickname.trim()) out.nickname = nickname.trim().slice(0, NICKNAME_MAX);
   if (Number.isInteger(stopAt) && (stopAt as number) >= 1 && (stopAt as number) <= 100) out.stopAt = stopAt as number;
+  if (out.species && Number.isInteger(pickedAt) && (pickedAt as number) >= 1 && (pickedAt as number) <= 100) out.pickedAt = pickedAt as number;
   if (out.species && typeof form === 'string' && /^\d{4}$/.test(form)) out.form = form;
   return Object.keys(out).length ? out : undefined;
 }

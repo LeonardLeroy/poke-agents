@@ -38,7 +38,7 @@ const panel = new TeamPanel({
   open: (path) => host.post({ type: 'open', path }),
   pick: (agent) => {
     const mon = lab.actors.info(agent.id);
-    if (mon) picker.open({ title: agent.title, current: mon.species, shiny: mon.shiny, apply: (species, shiny, form) => override(agent.id, { species, shiny, form }) });
+    if (mon) picker.open({ title: agent.title, current: mon.species, shiny: mon.shiny, apply: (species, shiny, form) => override(agent.id, { species, shiny, form, pickedAt: species === undefined ? undefined : agent.level }) });
   },
   rename: (agent) => host.post({ type: 'rename', id: agent.id, title: agent.title }),
   shiny: (agent, on) => override(agent.id, { shiny: on }),

@@ -520,11 +520,15 @@ export class Actors {
     const evolve = this.config.evolution;
     const pool = ofTypes(ofGenerations(this.roster, this.config.generations), this.config.types);
     const auto = pickSpecies(pool, seed, parent, this.config.speciesMode, evolve, agent.depth >= 2);
+    const level = Math.min(agent.level, own?.stopAt ?? Infinity);
+    // a pick evolves like any Pokémon, from its stage; a regional form stays as picked, as the next stage may not have it
+    const grown = (s: Species | undefined, form?: string, after = 0) =>
+      s && (form || !evolve ? withForm(s, form) : evolveTo(this.roster, s, level, seed >>> 12, after));
     const species =
-      usable(picked && withForm(picked, own?.form)) ??
-      usable(typed === undefined ? undefined : findSpecies(this.roster, typed)) ??
-      (fixed && withForm(fixed, fallback?.form)) ??
-      (auto && evolve ? evolveTo(pool, auto, Math.min(agent.level, own?.stopAt ?? Infinity), seed >>> 12) : auto) ??
+      usable(grown(picked, own?.form, own?.pickedAt)) ??
+      usable(grown(typed === undefined ? undefined : findSpecies(this.roster, typed))) ??
+      usable(grown(fixed, fallback?.form)) ??
+      (auto && evolve ? evolveTo(pool, auto, level, seed >>> 12) : auto) ??
       this.roster[0]!;
     const rate = this.config.shinyRate;
     const chosen = fixed && typed === undefined && own?.species === undefined ? fallback?.shiny : undefined;
