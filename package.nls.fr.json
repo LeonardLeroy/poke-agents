@@ -19,6 +19,8 @@
   "config.spawnEffect.enumDescriptions.split": "L'orchestrateur se dédouble en une copie lumineuse qui devient le sous-agent.",
   "config.spawnEffect.enumDescriptions.ball": "L'orchestrateur lance une balle qui s'ouvre sur le nouveau sous-agent.",
   "config.spawnEffect.enumDescriptions.none": "Les sous-agents apparaissent simplement.",
+  "config.defaultPokemon.markdownDescription": "Pokémon de chaque nouvelle session, choisi depuis le panneau ⚙ du labo. Vide pour un Pokémon aléatoire par session, la valeur par défaut. À la main : `{ \"species\": \"Pikachu\" }` ou `{ \"species\": 25, \"shiny\": true }`. Les sous-agents suivent **Species Mode** à partir de lui, et les agents personnalisés dans le labo gardent leur propre choix.",
+  "config.defaultPokemon.species": "Numéro du Pokédex, ou nom anglais, français ou espagnol.",
   "config.speciesMode.description": "Choix de l'espèce des sous-agents.",
   "config.speciesMode.enumDescriptions.family": "Les sous-agents sont un stade antérieur de la famille d'évolution de leur orchestrateur, et leurs propres sous-agents son premier stade, un bébé s'il en a un.",
   "config.speciesMode.enumDescriptions.random": "Chaque sous-agent reçoit sa propre espèce.",

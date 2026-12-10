@@ -16,7 +16,7 @@ import { type Biome, cleanBiome, layoutKey } from './core/biome.ts';
 import { cleanSeason } from './core/season.ts';
 import { cleanLayout, survey } from './core/layout.ts';
 import { WaitNotifier } from './core/notify.ts';
-import { cleanSetting, parseSettingText, SETTINGS, settingText, TOOLS } from './core/settings.ts';
+import { cleanPokemon, cleanSetting, parseSettingText, SETTINGS, settingText, TOOLS } from './core/settings.ts';
 import { sessionStats, statsJson } from './core/stats.ts';
 import { eachLimit, formatBytes, spriteKeys } from './core/offline.ts';
 import { type Dex, recordSeen, type Sighting } from './core/pokedex.ts';
@@ -75,6 +75,7 @@ function viewConfig(overrides: Record<string, Override>): ViewConfig {
         .filter(([, v]) => typeof v === 'string' || typeof v === 'number')
         .map(([k, v]) => [k, String(v)]),
     ),
+    defaultPokemon: cleanPokemon(config.get('defaultPokemon')),
     generations: Array.isArray(gens) ? gens.filter((g): g is number => Number.isInteger(g)) : [],
     types: Array.isArray(types) ? types.filter((t): t is string => typeof t === 'string').map((t) => t.toLowerCase()) : [],
     names: config.get<boolean>('showNames', true),
@@ -361,10 +362,12 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     else if (m.type === 'focusTerminal' && typeof m.id === 'string') focusTerminal(m.id);
     else if (m.type === 'stats') view.post({ type: 'stats', sessions: sessionStats(watcher.store.all()) });
     else if (m.type === 'exportStats') void exportStats();
-    else if (m.type === 'watch' && typeof m.id === 'string' && typeof m.name === 'string') {
+    else if ((m.type === 'watch' || m.type === 'look') && typeof m.id === 'string' && typeof m.name === 'string') {
       const key = typeof m.key === 'string' ? m.key : undefined;
       const level = Number.isInteger(m.level) ? m.level : undefined;
-      void live.watch({ id: m.id, name: m.name.slice(0, 60), key, level }, agents);
+      const target = { id: m.id, name: m.name.slice(0, 60), key, level };
+      if (m.type === 'watch') void live.watch(target, agents);
+      else live.look(target);
     }
   };
 

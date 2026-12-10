@@ -4,7 +4,7 @@ import { announcements, summary } from '../core/announce.ts';
 import { FrameStats } from '../core/frame.ts';
 import { tr } from '../core/i18n.ts';
 import type { Dex } from '../core/pokedex.ts';
-import type { Species } from '../core/species.ts';
+import { findSpecies, type Species, withForm } from '../core/species.ts';
 import { type AgentView, DEFAULT_CONFIG, type Override, type ViewConfig } from '../shared/protocol.ts';
 import { Pokedex } from './dex.ts';
 import { Editor } from './editor.ts';
@@ -53,12 +53,29 @@ const panel = new TeamPanel({
   },
   focus: (agent) => host.post({ type: 'focusTerminal', id: agent.id }),
   watch: (agent) => {
-    const mon = lab.actors.info(agent.id);
-    host.post({ type: 'watch', id: agent.id, name: mon ? (mon.nickname ?? name(mon.species)) : agent.title, key: mon?.set.key, level: mon?.level });
+    watched = { id: agent.id, title: agent.title, sent: '' };
+    host.post({ type: 'watch', ...lookOf(watched) });
+    watched.sent = JSON.stringify(lookOf(watched));
   },
   describe: (id) => lab.actors.info(id),
   speciesName: name,
 });
+
+/** The agent last opened in the live view, and its look as last sent. */
+let watched: { id: string; title: string; sent: string } | undefined;
+const lookOf = (w: { id: string; title: string }) => {
+  const mon = lab.actors.info(w.id);
+  return { id: w.id, name: mon ? (mon.nickname ?? name(mon.species)) : w.title, key: mon?.set.key, level: mon?.level };
+};
+// a new species, shiny, nickname, evolution or level shows in the live view too
+setInterval(() => {
+  if (!watched || !lab.actors.info(watched.id)) return;
+  const look = lookOf(watched);
+  const json = JSON.stringify(look);
+  if (json === watched.sent) return;
+  watched.sent = json;
+  host.post({ type: 'look', ...look });
+}, 1000);
 
 function select(id?: string): void {
   selected = id;
@@ -86,6 +103,22 @@ stats.onExport = () => host.post({ type: 'exportStats' });
 settings.onChange = (key, value) => host.post({ type: 'setting', key, value });
 settings.onEdit = (key) => host.post({ type: 'editSetting', key });
 settings.onTool = (command) => host.post({ type: 'runTool', command });
+settings.describe = (p) => {
+  const s = findSpecies(roster, p.species);
+  return s ? `#${String(s.id).padStart(3, '0')} ${name(s)}${p.shiny && s.shiny ? ' ★' : ''}` : String(p.species);
+};
+settings.onPick = (key, current) => {
+  const found = current && findSpecies(roster, current.species);
+  const choices = roster.filter((s) => s.sprite);
+  settings.close(); // the picker shows over the lab, then the settings come back
+  picker.open({
+    title: tr('new sessions'),
+    current: found ? withForm(found, current.form) : choices[Math.floor(Math.random() * choices.length)]!,
+    shiny: current?.shiny === true,
+    apply: (species, shiny, form) => host.post({ type: 'setting', key, value: species === undefined ? {} : { species, shiny, form } }),
+    closed: () => settings.open(),
+  });
+};
 lab.actors.onSeen = (agent, species, shiny) => host.post({ type: 'seen', id: agent.id, kind: agent.kind, species: species.id, shiny });
 const editor = new Editor(lab);
 lab.onEdit = () => editor.toggle();

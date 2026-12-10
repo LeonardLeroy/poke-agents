@@ -181,6 +181,12 @@ async function play(): Promise<void> {
   } while (params.get('loop') !== '0');
 }
 
+// the lab window tells when the watched Pokémon changes
+new BroadcastChannel('poke-live').onmessage = (e: MessageEvent<{ name: string; key?: string; level?: number }>) => {
+  Object.assign(agent, { name: e.data.name, key: e.data.key, level: e.data.level });
+  send({ type: 'agent', agent });
+};
+
 window.mockLive = {
   postMessage(m) {
     if (m.type === 'ready') {

@@ -11,7 +11,9 @@ export type Control =
   /** A list of paths or a map, edited as one line of text in an input box of the host. */
   | { type: 'link' }
   /** A command run in a shell: the view never sends it, the host asks for it in an input box. */
-  | { type: 'text' };
+  | { type: 'text' }
+  /** A Pokémon picked in the species picker, none for a random one. */
+  | { type: 'species' };
 
 export type Setting = Control & {
   /** Name under `pokeAgents.`. */
@@ -30,6 +32,7 @@ export const SETTINGS: readonly Setting[] = [
   { key: 'sessionRoots', label: 'Extra session folders', group: 'Sessions', type: 'link' },
   { key: 'notifyWaiting', label: 'Notify when an agent waits', group: 'Sessions', type: 'boolean' },
   { key: 'spawnEffect', label: 'Sub-agents appear', group: 'Pokémon', type: 'enum', values: ['split', 'ball', 'none'] },
+  { key: 'defaultPokemon', label: 'Pokémon of new sessions', group: 'Pokémon', type: 'species', hint: 'None picked: a random one for each session.' },
   { key: 'speciesMode', label: 'Sub-agent species', group: 'Pokémon', type: 'enum', values: ['family', 'random', 'parent'] },
   { key: 'generations', label: 'Generations', group: 'Pokémon', type: 'list', values: [1, 2, 3, 4, 5, 6, 7, 8, 9], hint: 'None picked: all of them.' },
   { key: 'types', label: 'Types', group: 'Pokémon', type: 'list', values: TYPES, hint: 'None picked: all of them.' },
@@ -61,10 +64,33 @@ export function cleanSetting(key: unknown, value: unknown): unknown {
     case 'list':
       // in the schema's order, each once
       return Array.isArray(value) ? s.values.filter((v) => value.includes(v)) : undefined;
+    case 'species':
+      return value && typeof value === 'object' && !Array.isArray(value) ? (cleanPokemon(value, false) ?? {}) : undefined;
     case 'text': // never from the view: it runs in a shell
     default:
       return undefined;
   }
+}
+
+/** A Pokémon picked for new sessions. */
+export interface PickedPokemon {
+  /** Pokédex number, or a name when written by hand in the settings. */
+  species: number | string;
+  shiny?: boolean;
+  /** Sprite Collab form folder, `0001`. */
+  form?: string;
+}
+
+/** The `defaultPokemon` setting, or undefined for a random one; a name is only allowed when `names` is set. */
+export function cleanPokemon(value: unknown, names = true): PickedPokemon | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const { species, shiny, form } = value as Record<string, unknown>;
+  const ok = (Number.isInteger(species) && (species as number) > 0) || (names && typeof species === 'string' && species.trim() !== '');
+  if (!ok) return undefined;
+  const out: PickedPokemon = { species: typeof species === 'string' ? species.trim() : (species as number) };
+  if (typeof shiny === 'boolean') out.shiny = shiny;
+  if (typeof form === 'string' && /^\d{4}$/.test(form)) out.form = form;
+  return out;
 }
 
 /** Commands the ⚙ panel runs, under `pokeAgents.`: each asks before it changes anything. */

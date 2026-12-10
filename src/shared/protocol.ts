@@ -7,6 +7,7 @@ import type { Layout } from '../core/layout.ts';
 import type { LiveItem } from '../core/live.ts';
 import type { Dex, Sighting } from '../core/pokedex.ts';
 import type { SpeciesMode } from '../core/species.ts';
+import type { PickedPokemon } from '../core/settings.ts';
 import type { SessionStats } from '../core/stats.ts';
 
 export type Activity =
@@ -122,6 +123,8 @@ export interface ViewConfig {
   shinyRate: number;
   /** Species name or number per agent type, `orchestrator` for top-level agents. */
   typeSpecies: Record<string, string>;
+  /** Pokémon of every new session; none for a random one. */
+  defaultPokemon?: PickedPokemon;
   /** Generations automatic picks come from, every one when empty. */
   generations: number[];
   /** Types automatic picks come from, a Pokémon with any of them; every one when empty. */
@@ -235,7 +238,9 @@ export type ViewMessage =
   /** Asks where to write the statistics of every session as JSON. */
   | { type: 'exportStats' }
   /** Opens the live view of an agent, shown as `name` with the sprite of folder `key`. */
-  | { type: 'watch'; id: string; name: string; key?: string; level?: number };
+  | { type: 'watch'; id: string; name: string; key?: string; level?: number }
+  /** The watched agent's Pokémon changed (species, shiny, nickname, evolution, level): the live view shows it, if still open. */
+  | { type: 'look'; id: string; name: string; key?: string; level?: number };
 
 /** The agent a live view follows, as its header shows it. */
 export interface LiveAgent {

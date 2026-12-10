@@ -21,7 +21,7 @@ import { cleanSeason } from '../core/season.ts';
 import { cleanLayout, type Layout, survey } from '../core/layout.ts';
 import { type Dex, recordSeen } from '../core/pokedex.ts';
 import { langOf } from '../core/i18n.ts';
-import { cleanSetting, parseSettingText, settingText } from '../core/settings.ts';
+import { cleanPokemon, cleanSetting, parseSettingText, settingText } from '../core/settings.ts';
 import { sessionStats, statsJson } from '../core/stats.ts';
 import { parseLine } from '../core/transcript.ts';
 import { cleanOverride, DEFAULT_CONFIG, type HostMessage, type Override, type ViewConfig, type ViewMessage } from '../shared/protocol.ts';
@@ -187,6 +187,7 @@ const settings: Record<string, unknown> = {
   launchCommand: '',
   sessionRoots: [],
   spawnEffect: pick('effect', ['split', 'ball', 'none'], 'split'),
+  defaultPokemon: params.has('default') ? { species: params.get('default') } : {},
   speciesMode: pick('mode', ['family', 'random', 'parent'], 'family'),
   generations: params.getAll('gen').map(Number),
   types: params.getAll('types'),
@@ -211,6 +212,7 @@ function config(): ViewConfig {
     speciesMode: s.speciesMode,
     shinyRate: s.shinyRate,
     typeSpecies: s.speciesByAgentType,
+    defaultPokemon: cleanPokemon(settings.defaultPokemon),
     generations: s.generations,
     types: s.types,
     names: s.showNames,
@@ -388,7 +390,8 @@ window.mockHost = {
     else if (m.type === 'focusTerminal') {
       const sessionId = store.snapshot().find((a) => a.id === m.id)?.sessionId;
       console.info('show terminal', (sessionId && launches.terminalOf(sessionId)) ?? `none: ${m.id} was not launched from the lab`);
-    } else if (m.type === 'watch') window.open(`live.html?name=${encodeURIComponent(m.name)}${m.key ? `&key=${encodeURIComponent(m.key)}` : ''}${m.level ? `&level=${m.level}` : ''}`, '_blank');
+    } else if (m.type === 'look') new BroadcastChannel('poke-live').postMessage(m);
+    else if (m.type === 'watch') window.open(`live.html?name=${encodeURIComponent(m.name)}${m.key ? `&key=${encodeURIComponent(m.key)}` : ''}${m.level ? `&level=${m.level}` : ''}`, '_blank');
     else console.info('open', m.path);
   },
 };

@@ -15,6 +15,8 @@ export interface PickRequest {
   shiny: boolean;
   /** No species means back to the automatic choice; no form is the usual one. */
   apply(species?: number, shiny?: boolean, form?: string): void;
+  /** The picker closed, applied or not. */
+  closed?(): void;
 }
 
 export class SpeciesPicker {
@@ -138,8 +140,10 @@ export class SpeciesPicker {
   }
 
   close(): void {
+    const request = this.request;
     this.el.hidden = true;
     this.request = undefined;
+    request?.closed?.();
   }
 
   private apply(): void {
