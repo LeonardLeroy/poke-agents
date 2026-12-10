@@ -508,23 +508,27 @@ export class Actors {
     return actor;
   }
 
-  /** Override first, then the species set for the agent type, then the automatic pick among the allowed generations and types, grown to the agent's level. */
+  /** Override first, then the species set for the agent type, then the Pokémon of new sessions, then the automatic pick among the allowed generations and types, grown to the agent's level. */
   private choose(agent: AgentView, parent?: Species): [Species, boolean] {
     const seed = hash(agent.id);
     const usable = (s?: Species) => (s?.sprite ? s : undefined);
     const own = this.config.overrides[agent.id];
     const picked = own?.species === undefined ? undefined : findSpecies(this.roster, own.species);
     const typed = this.config.typeSpecies[agent.kind === 'orchestrator' ? 'orchestrator' : (agent.agentType ?? '')];
+    const fallback = agent.kind === 'orchestrator' ? this.config.defaultPokemon : undefined;
+    const fixed = fallback && usable(findSpecies(this.roster, fallback.species));
     const evolve = this.config.evolution;
     const pool = ofTypes(ofGenerations(this.roster, this.config.generations), this.config.types);
     const auto = pickSpecies(pool, seed, parent, this.config.speciesMode, evolve, agent.depth >= 2);
     const species =
       usable(picked && withForm(picked, own?.form)) ??
       usable(typed === undefined ? undefined : findSpecies(this.roster, typed)) ??
+      (fixed && withForm(fixed, fallback?.form)) ??
       (auto && evolve ? evolveTo(pool, auto, Math.min(agent.level, own?.stopAt ?? Infinity), seed >>> 12) : auto) ??
       this.roster[0]!;
     const rate = this.config.shinyRate;
-    const shiny = own?.shiny ?? (rate > 0 && (seed >>> 9) % rate === 0);
+    const chosen = fixed && typed === undefined && own?.species === undefined ? fallback?.shiny : undefined;
+    const shiny = own?.shiny ?? chosen ?? (rate > 0 && (seed >>> 9) % rate === 0);
     return [species, shiny && species.shiny];
   }
 

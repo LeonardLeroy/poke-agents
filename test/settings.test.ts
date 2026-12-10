@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { cleanSetting, SETTINGS, parseSettingText, settingText } from '../src/core/settings.ts';
+import { cleanPokemon, cleanSetting, SETTINGS, parseSettingText, settingText } from '../src/core/settings.ts';
 
 type Schema = { type: string; scope?: string; enum?: unknown[]; minimum?: number; items?: { enum?: unknown[] } };
 const properties: Record<string, Schema> = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).contributes.configuration.properties;
@@ -16,6 +16,7 @@ test('the panel shows every setting, with the schema of package.json', () => {
     if (s.type === 'list') assert.deepEqual(s.values, p.items?.enum, s.key);
     if (s.type === 'link') assert.ok(p.type === 'array' || p.type === 'object', s.key);
     if (s.type === 'text') assert.equal(p.type, 'string', s.key);
+    if (s.type === 'species') assert.equal(p.type, 'object', s.key);
   }
 });
 
@@ -57,4 +58,18 @@ test('folders and species by agent type round-trip through one line of text', ()
   assert.deepEqual(parseSettingText('sessionRoots', ' C:\a ; /b/c ;'), ['C:\a', '/b/c']);
   assert.equal(settingText('sessionRoots', ['C:\a', '/b/c']), 'C:\a; /b/c');
   assert.equal(parseSettingText('launchCommand', 'rm -rf /'), undefined, 'the command never comes from the view');
+});
+
+test('the Pokémon of new sessions comes from the picker, or by name from the settings file', () => {
+  assert.deepEqual(cleanSetting('defaultPokemon', { species: 25, shiny: true, form: '0001', nickname: 'x' }), { species: 25, shiny: true, form: '0001' });
+  assert.deepEqual(cleanSetting('defaultPokemon', {}), {}, 'random again');
+  assert.deepEqual(cleanSetting('defaultPokemon', { species: 'Pikachu' }), {}, 'the view sends numbers only');
+  assert.deepEqual(cleanSetting('defaultPokemon', { species: 25, form: '1' }), { species: 25 });
+  assert.equal(cleanSetting('defaultPokemon', 25), undefined);
+  assert.equal(cleanSetting('defaultPokemon', [25]), undefined);
+  assert.deepEqual(cleanPokemon({ species: ' Pikachu ' }), { species: 'Pikachu' });
+  assert.deepEqual(cleanPokemon({ species: 133, shiny: false }), { species: 133, shiny: false });
+  assert.equal(cleanPokemon({}), undefined);
+  assert.equal(cleanPokemon({ species: 0 }), undefined);
+  assert.equal(cleanPokemon(null), undefined);
 });

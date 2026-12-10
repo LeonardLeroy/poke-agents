@@ -123,6 +123,7 @@ without letting the lab change it. Edit it in the settings editor.
 | `pokeAgents.notifyWaiting` | `true` | A notification with the agent and its question when it waits for you, unless the lab is in view; `Show` selects it in the lab, `Terminal` brings back the terminal of agents started with `+`. Guessed waits (no hooks) are notified after about a minute |
 | `pokeAgents.launchCommand` | `""` | Command the `+` button runs in a new terminal to start an agent; user settings only |
 | `pokeAgents.spawnEffect` | `split` | `split`, `ball` or `none` |
+| `pokeAgents.defaultPokemon` | `{}` | Pokémon of every new session, picked with `Choose…` in the ⚙ panel (species, form, shiny); `Random` or `{}` for a random one per session. By hand: `{ "species": "Pikachu" }`. Agents customized in the lab and `speciesByAgentType` keep priority |
 | `pokeAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |
 | `pokeAgents.speciesByAgentType` | `{}` | For example `{ "orchestrator": "Pikachu", "Explore": "Abra", "Plan": 65 }` |
 | `pokeAgents.generations` | `[]` | Generations (1 to 7) the automatic picks come from, for example `[1]`; every one when empty |

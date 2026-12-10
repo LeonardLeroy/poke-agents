@@ -60,6 +60,14 @@ export async function run(): Promise<void> {
   await eventually(() => assert.equal(agents().find(([id]) => id === `${SESSION}/sp1`)?.[3], 'reading'), 30_000);
   console.log('e2e: lab opened, agents posted, transcript update received');
 
+  // the Pokémon of new sessions picked in the ⚙ panel is saved, and random again from its button
+  const picked = () => vscode.workspace.getConfiguration('pokeAgents').get('defaultPokemon');
+  api.receive({ type: 'setting', key: 'defaultPokemon', value: { species: 25, shiny: true, form: 'x' } });
+  await eventually(() => assert.deepEqual(picked(), { species: 25, shiny: true }), 10_000);
+  api.receive({ type: 'setting', key: 'defaultPokemon', value: {} });
+  await eventually(() => assert.deepEqual(picked(), {}), 10_000);
+  console.log('e2e: default Pokémon saved and cleared');
+
   // the language picked in the ⚙ panel is saved and the lab loads again in it
   const loads = api.readies();
   for (const [value, lang] of [['spanish', 'es'], ['french', 'fr']] as const) {

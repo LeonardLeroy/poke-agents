@@ -19,6 +19,8 @@
   "config.spawnEffect.enumDescriptions.split": "The orchestrator splits off a glowing copy that turns into the sub-agent.",
   "config.spawnEffect.enumDescriptions.ball": "The orchestrator throws a ball that opens on the new sub-agent.",
   "config.spawnEffect.enumDescriptions.none": "Sub-agents simply appear.",
+  "config.defaultPokemon.markdownDescription": "Pokémon every new session gets, picked from the ⚙ panel of the lab. Empty for a random one per session, the default. By hand: `{ \"species\": \"Pikachu\" }` or `{ \"species\": 25, \"shiny\": true }`. Sub-agents follow **Species Mode** from it, and agents you customized in the lab keep their own choice.",
+  "config.defaultPokemon.species": "Pokédex number, or English, French or Spanish name.",
   "config.speciesMode.description": "How sub-agents get their species.",
   "config.speciesMode.enumDescriptions.family": "Sub-agents are a younger stage of their orchestrator's evolution family, and their own sub-agents its first stage, a baby when it has one.",
   "config.speciesMode.enumDescriptions.random": "Every sub-agent gets its own species.",

@@ -1,5 +1,5 @@
 /** The ⚙ panel: every setting of the extension, written to the configuration as soon as it changes. */
-import { type Setting, SETTINGS, settingText, TOOLS } from '../core/settings.ts';
+import { cleanPokemon, type PickedPokemon, type Setting, SETTINGS, settingText, TOOLS } from '../core/settings.ts';
 import { el } from './panel.ts';
 import { tr } from '../core/i18n.ts';
 import { ROMAN } from './picker.ts';
@@ -13,6 +13,10 @@ export class SettingsPanel {
   onEdit?: (key: string) => void;
   /** Runs one of the tools. */
   onTool?: (command: string) => void;
+  /** Opens the species picker for a Pokémon setting, on its current value. */
+  onPick?: (key: string, current?: PickedPokemon) => void;
+  /** How a picked Pokémon reads, such as `#025 Pikachu ★`. */
+  describe: (p: PickedPokemon) => string = (p) => String(p.species);
   private readonly closer = Object.assign(el('button', 'btn', '×'), { title: tr('Close'), type: 'button' });
   /** Shows a value in the control of its setting. */
   private readonly show = new Map<string, (value: unknown) => void>();
@@ -100,6 +104,20 @@ export class SettingsPanel {
         for (const [i, chip] of [...chips.children].entries()) chip.setAttribute('aria-pressed', String(picked.includes(s.values[i])));
       });
       row.append(el('span', 'setting-name', tr(s.label)), chips);
+    } else if (s.type === 'species') {
+      row.classList.add('wide');
+      let current: PickedPokemon | undefined;
+      const value = el('span', 'setting-text');
+      const choose = Object.assign(el('button', 'btn', tr('Choose…')), { type: 'button', id });
+      const random = Object.assign(el('button', 'btn', tr('Random')), { type: 'button', title: tr('A random Pokémon for each session') });
+      choose.addEventListener('click', () => this.onPick?.(s.key, current));
+      random.addEventListener('click', () => set({}));
+      this.show.set(s.key, (v) => {
+        current = cleanPokemon(v);
+        value.textContent = current ? this.describe(current) : tr('Random');
+        random.disabled = !current;
+      });
+      row.append(name, choose, random, value);
     } else {
       row.classList.add('wide');
       const value = el('code', 'setting-text');

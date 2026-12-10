@@ -143,6 +143,27 @@
           "default": "split",
           "description": "%config.spawnEffect.description%"
         },
+        "pokeAgents.defaultPokemon": {
+          "type": "object",
+          "properties": {
+            "species": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "description": "%config.defaultPokemon.species%"
+            },
+            "shiny": {
+              "type": "boolean"
+            },
+            "form": {
+              "type": "string",
+              "pattern": "^\\d{4}$"
+            }
+          },
+          "default": {},
+          "markdownDescription": "%config.defaultPokemon.markdownDescription%"
+        },
         "pokeAgents.speciesMode": {
           "type": "string",
           "enum": [

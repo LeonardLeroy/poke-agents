@@ -19,6 +19,8 @@
   "config.spawnEffect.enumDescriptions.split": "El orquestador se divide en una copia brillante que se convierte en el subagente.",
   "config.spawnEffect.enumDescriptions.ball": "El orquestador lanza una ball que se abre sobre el nuevo subagente.",
   "config.spawnEffect.enumDescriptions.none": "Los subagentes simplemente aparecen.",
+  "config.defaultPokemon.markdownDescription": "Pokémon de cada nueva sesión, elegido desde el panel ⚙ del laboratorio. Vacío para un Pokémon aleatorio por sesión, el valor por defecto. A mano: `{ \"species\": \"Pikachu\" }` o `{ \"species\": 25, \"shiny\": true }`. Los subagentes siguen **Species Mode** a partir de él, y los agentes que personalizaste en el laboratorio conservan su propia elección.",
+  "config.defaultPokemon.species": "Número de la Pokédex, o nombre en inglés, francés o español.",
   "config.speciesMode.description": "Cómo obtienen su especie los subagentes.",
   "config.speciesMode.enumDescriptions.family": "Los subagentes son una fase anterior de la familia evolutiva de su orquestador, y sus propios subagentes su primera fase, un bebé si la tiene.",
   "config.speciesMode.enumDescriptions.random": "Cada subagente tiene su propia especie.",

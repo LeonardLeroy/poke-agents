@@ -79,6 +79,14 @@ export class LivePanel {
     }
   }
 
+  /** The followed agent's Pokémon as the lab now shows it; another agent's is ignored. */
+  look(target: LiveTarget): void {
+    if (!this.panel || target.id !== this.target?.id) return;
+    this.target = target;
+    this.panel.title = target.name;
+    if (this.ready) this.postAgent();
+  }
+
   /** New transcript lines of any agent; only the followed one's reach the view. */
   lines(agentId: string, lines: string[]): void {
     if (!this.panel || agentId !== this.target?.id) return;
