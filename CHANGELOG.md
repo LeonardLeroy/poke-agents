@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1
+
+- A Pokémon picked by hand (in the details card, for new sessions or by agent type) evolves like the others, from the picked stage: a picked Shinx becomes Luxio at 15. Picked at a level past its evolutions, it grows one stage per level gained since. **Stop evolving** still keeps it as it is, and a regional form stays as picked.
+
 ## 1.10.0
 
 - Sessions that other tools run in the background without you, such as a memory plugin's observer or a script calling the agent SDK, no longer show up as Pokémon that think for a second, then idle and keep coming back. A session counts as yours once a person sends it a turn.
