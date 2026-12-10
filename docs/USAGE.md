@@ -120,7 +120,7 @@ without letting the lab change it. Edit it in the settings editor.
 | --- | --- | --- |
 | `pokeAgents.scope` | `workspace` | Sessions of the open workspace, or every session on this machine |
 | `pokeAgents.sessionRoots` | `[]` | Extra transcript folders, laid out as `<root>/<project>/<session>.jsonl` |
-| `pokeAgents.activeMinutes` | `20` | Hide sessions idle for longer |
+| `pokeAgents.activeMinutes` | `20` | Hide sessions idle for longer; a session whose agent is still at work stays however long it is silent. `0`: never (**Never** in the ⚙ menu) |
 | `pokeAgents.showToolSessions` | `false` | Also show the sessions other tools run in the background without you, such as a plugin's memory agent or a script calling the agent SDK; told apart by their transcripts, whose turns come from a program |
 | `pokeAgents.notifyWaiting` | `true` | A notification with the agent and its question when it waits for you, unless the lab is in view; `Show` selects it in the lab, `Terminal` brings back the terminal of agents started with `+`. Guessed waits (no hooks) are notified after about a minute |
 | `pokeAgents.launchCommand` | `""` | Command the `+` button runs in a new terminal to start an agent; user settings only |

@@ -114,7 +114,7 @@
         "pokeAgents.activeMinutes": {
           "type": "number",
           "default": 20,
-          "minimum": 1,
+          "minimum": 0,
           "description": "%config.activeMinutes.description%"
         },
         "pokeAgents.notifyWaiting": {

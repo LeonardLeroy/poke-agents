@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { discoverRoots, projectKey, readNewLines, SessionWatcher } from '../src/host/watcher.ts';
 import { inheritedOverride } from '../src/shared/protocol.ts';
-import { promptLine, resultLine, toolLine } from './fixtures.ts';
+import { promptLine, resultLine, textLine, toolLine } from './fixtures.ts';
 
 async function tempHome() {
   const home = await fs.mkdtemp(path.join(os.tmpdir(), 'poke-agents-'));
@@ -86,7 +86,11 @@ test('a resumed session keeps the experience of the idle sessions it continues a
   const { home, project } = await tempHome();
   const now = Date.now();
   const derived = (session: string, from: string) => JSON.stringify({ type: 'derived-from', v: 1, sessionId: session, sessions: [{ id: from, via: 'compact' }] });
-  const reads = (prefix: string, n: number, t: number) => Array.from({ length: n }, (_, i) => toolLine(`${prefix}${i}`, 'Read', { file_path: '/w/a.ts' }, t + i));
+  // finished turns: a session still at work would stay however long it is silent
+  const reads = (prefix: string, n: number, t: number) => [
+    ...Array.from({ length: n }, (_, i) => [toolLine(`${prefix}${i}`, 'Read', { file_path: '/w/a.ts' }, t + i), resultLine(`${prefix}${i}`, t + i)]).flat(),
+    textLine('done', t + n),
+  ];
   const old = new Date(now - 3_000_000);
   // first <- second <- third: the two first ones idle for 50 minutes, the third one live
   for (const [id, from, n] of [['first', '', 30], ['second', 'first', 20], ['third', 'second', 5]] as const) {
@@ -124,4 +128,40 @@ test('a resumed session keeps the experience of the idle sessions it continues a
   await watcher.poll();
   await watcher.follow(later);
   assert.deepEqual(watcher.store.all(later).map((a) => [a.id, a.xp]), [['first', 56]], 'back with the experience of the whole chain');
+});
+
+test('a session still at work stays in the lab however long it is silent', async () => {
+  const { home, project } = await tempHome();
+  const now = Date.now();
+  const file = path.join(project, 'deep.jsonl');
+  await fs.writeFile(file, promptLine('think it through', now - 1000) + '\n');
+  const watcher = new SessionWatcher(() => ({ roots: [path.join(home, '.agentcli', 'projects')], activeMs: 60_000, scope: 'workspace', workspaceFolders: ['/work/app'] }), () => {});
+  await watcher.scan(now);
+  await watcher.poll();
+  const later = new Date(now - 3_600_000);
+  await fs.utimes(file, later, later);
+  await watcher.scan(now + 2 * 3_600_000);
+  assert.equal(watcher.store.snapshot(now + 2 * 3_600_000)[0]?.activity, 'thinking', 'two hours into its turn, still there');
+  // once its turn ends, the silence takes it away again
+  await fs.appendFile(file, textLine('done', now) + '\n');
+  await fs.utimes(file, later, later);
+  await watcher.poll();
+  await watcher.scan(now + 2 * 3_600_000);
+  assert.deepEqual(watcher.store.snapshot(now + 2 * 3_600_000).length, 0);
+});
+
+test('with activeMinutes at never, a session in the lab stays there', async () => {
+  const { home, project } = await tempHome();
+  const now = Date.now();
+  const file = path.join(project, 'kept.jsonl');
+  await fs.writeFile(file, [promptLine('hi', now - 1000), textLine('done', now - 500)].join('\n') + '\n');
+  const old = new Date(now - 3_600_000);
+  await fs.writeFile(path.join(project, 'old.jsonl'), promptLine('old', now - 3_600_000) + '\n');
+  await fs.utimes(path.join(project, 'old.jsonl'), old, old);
+  const watcher = new SessionWatcher(() => ({ roots: [path.join(home, '.agentcli', 'projects')], activeMs: 60_000, keep: true, scope: 'workspace', workspaceFolders: ['/work/app'] }), () => {});
+  await watcher.scan(now);
+  await watcher.poll();
+  await fs.utimes(file, old, old);
+  await watcher.scan(now + 24 * 3_600_000);
+  assert.deepEqual(watcher.store.sessions(), ['kept'], 'idle for a day, still there; the old one never came in');
 });

@@ -749,6 +749,15 @@ canvas.dragging {
   width: 64px;
 }
 
+.setting .pair {
+  display: flex;
+  gap: 4px;
+}
+
+.setting .pair [hidden] {
+  display: none;
+}
+
 .setting input[type='checkbox'] {
   margin: 0;
   accent-color: var(--accent);
