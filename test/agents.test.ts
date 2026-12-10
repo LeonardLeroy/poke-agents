@@ -292,3 +292,12 @@ test('sessions only a program drives stay out of the lab, unless asked for', () 
   store.showPrograms = true;
   assert.deepEqual(ids(T + 10), ['observer', 'old', 'person', 'plain', 'resumed']);
 });
+
+test('a long think stays thinking until the turn ends', () => {
+  const { id, feed, get } = setup();
+  feed(id, promptLine('plan the release', T));
+  assert.equal(get(id, T + 10 * 60_000)?.activity, 'thinking', 'ten minutes without a line is still a think');
+  feed(id, textLine('done', T + 11 * 60_000));
+  assert.equal(get(id, T + 11 * 60_000 + 1000)?.activity, 'idle');
+  assert.equal(get(id, T + 11 * 60_000 + SLEEP_MS + 1)?.activity, 'sleeping');
+});
