@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.2
+
+- A Pokémon whose agent thinks for a long time stays thinking: after 90 seconds without a new line in the transcript, it used to turn idle, then fall asleep, while the agent was still working. Only the end of the turn changes its state now.
+
 ## 1.10.1
 
 - A Pokémon picked by hand (in the details card, for new sessions or by agent type) evolves like the others, from the picked stage: a picked Shinx becomes Luxio at 15. Picked at a level past its evolutions, it grows one stage per level gained since. **Stop evolving** still keeps it as it is, and a regional form stays as picked.
