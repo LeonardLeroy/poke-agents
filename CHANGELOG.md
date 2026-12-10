@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0
+
+- Sessions that other tools run in the background without you, such as a memory plugin's observer or a script calling the agent SDK, no longer show up as Pokémon that think for a second, then idle and keep coming back. A session counts as yours once a person sends it a turn.
+- **Sessions other tools run** (⚙, Sessions) shows them again, for those who watch their own SDK agents.
+
 ## 1.9.0
 
 - **Pokémon of new sessions**: a new setting picks the Pokémon every new session gets. Use `Choose…` in the ⚙ panel to pick its species, form and shiny with the species picker, and `Random` to go back to a random Pokémon per session, the default. Sub-agents follow the sub-agent species setting from it, and agents you customized in the lab keep their own choice.
