@@ -30,6 +30,7 @@ export const SETTINGS: readonly Setting[] = [
   { key: 'activeMinutes', label: 'Hide idle sessions after (minutes)', group: 'Sessions', type: 'number', min: 1 },
   { key: 'launchCommand', label: 'Agent command of the + button', group: 'Sessions', type: 'text', hint: 'From your user settings only.' },
   { key: 'sessionRoots', label: 'Extra session folders', group: 'Sessions', type: 'link' },
+  { key: 'showToolSessions', label: 'Sessions other tools run', group: 'Sessions', type: 'boolean', hint: 'Background sessions of plugins and scripts, which nobody talks to.' },
   { key: 'notifyWaiting', label: 'Notify when an agent waits', group: 'Sessions', type: 'boolean' },
   { key: 'spawnEffect', label: 'Sub-agents appear', group: 'Pokémon', type: 'enum', values: ['split', 'ball', 'none'] },
   { key: 'defaultPokemon', label: 'Pokémon of new sessions', group: 'Pokémon', type: 'species', hint: 'None picked: a random one for each session.' },

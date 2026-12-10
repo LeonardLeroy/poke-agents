@@ -122,6 +122,11 @@
           "default": true,
           "description": "%config.notifyWaiting.description%"
         },
+        "pokeAgents.showToolSessions": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.showToolSessions.description%"
+        },
         "pokeAgents.launchCommand": {
           "type": "string",
           "default": "",

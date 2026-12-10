@@ -276,3 +276,19 @@ test('tasks left running in the transcript a resumed session continues are over'
     assert.deepEqual(tasks.map((t) => [t.id, t.endedAt !== undefined]).sort(), [['gone', true], ['live', false]], order);
   }
 });
+
+test('sessions only a program drives stay out of the lab, unless asked for', () => {
+  const store = new AgentStore();
+  const feed = (id: string, ...lines: string[]) => store.apply(id, lines.flatMap(parseLine));
+  const ids = (now: number) => store.snapshot(now).map((a) => a.id).sort();
+  for (const s of ['observer', 'old', 'person', 'resumed', 'plain']) store.ensureSession(s, T);
+  feed('observer', titleLine('tool observer'), promptLine('<observed_from_primary_session>Read</observed_from_primary_session>', T + 1, { turnOrigin: 'sdk', entrypoint: 'sdk-ts' }), textLine('ok', T + 2));
+  feed('old', promptLine('summarize', T + 1, { entrypoint: 'sdk-cli' }));
+  feed('person', promptLine('fix the bug', T + 1, { turnOrigin: 'human', entrypoint: 'desktop' }));
+  // a person talking to it once makes it theirs, whatever came before or after
+  feed('resumed', promptLine('run', T + 1, { turnOrigin: 'sdk' }), promptLine('now this', T + 2, { turnOrigin: 'human' }), promptLine('go on', T + 3, { turnOrigin: 'sdk' }));
+  feed('plain', promptLine('hello', T + 1));
+  assert.deepEqual(ids(T + 10), ['person', 'plain', 'resumed']);
+  store.showPrograms = true;
+  assert.deepEqual(ids(T + 10), ['observer', 'old', 'person', 'plain', 'resumed']);
+});

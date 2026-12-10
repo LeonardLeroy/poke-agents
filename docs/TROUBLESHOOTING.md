@@ -9,6 +9,7 @@ Known problems, what causes them and how to fix them. Check your version first
 - [The hooks do not seem to work](#the-hooks-do-not-seem-to-work)
 - [A Remote window behaves like an older version](#a-remote-window-behaves-like-an-older-version)
 - [A Pokémon lost its level or its species after a reload](#a-pokémon-lost-its-level-or-its-species-after-a-reload)
+- [Pokémon named after a plugin keep appearing](#pokémon-named-after-a-plugin-keep-appearing)
 - [Grey placeholders instead of Pokémon](#grey-placeholders-instead-of-pokémon)
 - [Part of the interface stays in another language](#part-of-the-interface-stays-in-another-language)
 - [Still stuck?](#still-stuck)
@@ -64,6 +65,16 @@ update Poke Agents there too.
 Fixed in 1.7.2. A resumed conversation is stored as a new transcript that continues older ones:
 earlier versions ignored the older part after a while, so the level dropped, and choices made in
 the lab (species, shiny, nickname) were keyed to the old session. Update, then reload the window.
+
+## Pokémon named after a plugin keep appearing
+
+Some plugins run their own agent sessions in the background, without you: a memory plugin's
+observer, for example, gets a short prompt after each of your tool calls. Before 1.10.0 each of
+those sessions showed up as a Pokémon that thinks for a second, then idles until the plugin stops
+writing to it. From 1.10.0 on, sessions whose turns all come from a program stay out of the lab.
+
+To watch them anyway (your own scripts on the agent SDK, say), turn on
+**Sessions other tools run** in the ⚙ panel (`pokeAgents.showToolSessions`).
 
 ## Grey placeholders instead of Pokémon
 

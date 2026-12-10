@@ -184,6 +184,7 @@ const flag = (name: string) => params.get(name) !== '0';
 const settings: Record<string, unknown> = {
   scope: 'workspace',
   activeMinutes: 20,
+  showToolSessions: false,
   launchCommand: '',
   sessionRoots: [],
   spawnEffect: pick('effect', ['split', 'ball', 'none'], 'split'),
