@@ -12,7 +12,7 @@
   "config.scope.description": "Qué sesiones de agente mostrar.",
   "config.scope.enumDescriptions.workspace": "Solo las sesiones iniciadas en las carpetas del espacio de trabajo abierto.",
   "config.scope.enumDescriptions.all": "Todas las sesiones encontradas en este equipo.",
-  "config.activeMinutes.description": "Ocultar las sesiones cuya transcripción no ha cambiado durante estos minutos.",
+  "config.activeMinutes.description": "Ocultar las sesiones cuya transcripción no ha cambiado durante estos minutos, salvo si su agente sigue trabajando. 0: nunca.",
   "config.showToolSessions.description": "Mostrar también las sesiones que otras herramientas ejecutan en segundo plano sin ti, como el agente de memoria de un plugin o un script que llama al SDK de agente. Desactivado por defecto: solo aparecen las sesiones con las que hablas.",
   "config.notifyWaiting.description": "Mostrar una notificación con el agente y su pregunta cuando un agente espera tu respuesta, salvo si el laboratorio ya está a la vista. Las esperas deducidas (sin los hooks de la CLI de agente) se notifican tras unos 20 segundos.",
   "config.launchCommand.markdownDescription": "Comando que el botón **+** del panel del equipo ejecuta en una nueva terminal para iniciar un agente. Se ejecuta en un shell, así que solo se lee de tus ajustes de usuario: un espacio de trabajo no puede definirlo. Se pide en el primer inicio si está vacío.",

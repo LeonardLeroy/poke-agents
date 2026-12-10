@@ -37,7 +37,8 @@ test('values from the view are checked before they are written', () => {
   assert.equal(cleanSetting('frameRate', 45), undefined);
   assert.equal(cleanSetting('shinyRate', 7.6), 8);
   assert.equal(cleanSetting('shinyRate', -1), undefined);
-  assert.equal(cleanSetting('activeMinutes', 0.5), undefined);
+  assert.equal(cleanSetting('activeMinutes', 0), 0, 'never');
+  assert.equal(cleanSetting('activeMinutes', -1), undefined);
   assert.equal(cleanSetting('activeMinutes', Number.NaN), undefined);
   assert.deepEqual(cleanSetting('generations', [3, 1, 3, 10, 9]), [1, 3, 9]);
   assert.deepEqual(cleanSetting('types', ['fire', 'lava']), ['fire']);

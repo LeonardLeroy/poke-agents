@@ -11,6 +11,8 @@ export interface WatchOptions {
   /** Extra transcript roots from the settings (`~` allowed). */
   roots: string[];
   activeMs: number;
+  /** Sessions already in the lab never leave it: `activeMs` only tells which ones come in. */
+  keep?: boolean;
   scope: 'workspace' | 'all';
   workspaceFolders: string[];
   /** Folder the hook script of the agent CLI appends its events to, when hooks are used. */
@@ -118,6 +120,7 @@ export class SessionWatcher {
     const live = new Set<string>();
     /** The agents live transcripts belong to, once resumed sessions are handed over. */
     const anchors = new Set<string>();
+    const known = new Set(this.store.sessions());
 
     for (const root of this.roots) {
       for (const project of await readdir(root)) {
@@ -128,7 +131,11 @@ export class SessionWatcher {
           const file = path.join(projectDir, f.name);
           const stat = await fs.stat(file).catch(() => undefined);
           const sessionId = f.name.slice(0, -'.jsonl'.length);
-          if (!stat || (now - stat.mtimeMs > opts.activeMs && !this.chained.has(sessionId))) continue;
+          // a session at work stays however long it has been silent (a long think writes nothing until it is done),
+          // and with `keep` every session already in the lab does
+          const id = this.store.resolve(sessionId);
+          const stays = this.store.busy(id) || (opts.keep === true && known.has(id));
+          if (!stat || (now - stat.mtimeMs > opts.activeMs && !this.chained.has(sessionId) && !stays)) continue;
           if (now - stat.mtimeMs <= opts.activeMs) anchors.add(this.store.resolve(sessionId));
           live.add(sessionId);
           live.add(this.store.resolve(sessionId));

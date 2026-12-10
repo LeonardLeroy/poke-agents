@@ -6,7 +6,8 @@
 export type Control =
   | { type: 'boolean' }
   | { type: 'enum'; values: readonly (string | number)[] }
-  | { type: 'number'; min: number; integer?: true }
+  /** With presets, a menu of them, then 0 as never, then a custom value. */
+  | { type: 'number'; min: number; integer?: true; presets?: readonly number[] }
   | { type: 'list'; values: readonly (string | number)[] }
   /** A list of paths or a map, edited as one line of text in an input box of the host. */
   | { type: 'link' }
@@ -27,7 +28,7 @@ export const TYPES = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fi
 
 export const SETTINGS: readonly Setting[] = [
   { key: 'scope', label: 'Sessions shown', group: 'Sessions', type: 'enum', values: ['workspace', 'all'] },
-  { key: 'activeMinutes', label: 'Hide idle sessions after (minutes)', group: 'Sessions', type: 'number', min: 1 },
+  { key: 'activeMinutes', label: 'Hide idle sessions after', group: 'Sessions', type: 'number', min: 0, presets: [5, 10, 20, 30, 60] },
   { key: 'launchCommand', label: 'Agent command of the + button', group: 'Sessions', type: 'text', hint: 'From your user settings only.' },
   { key: 'sessionRoots', label: 'Extra session folders', group: 'Sessions', type: 'link' },
   { key: 'showToolSessions', label: 'Sessions other tools run', group: 'Sessions', type: 'boolean', hint: 'Background sessions of plugins and scripts, which nobody talks to.' },

@@ -56,9 +56,12 @@ const launchCommand = (): string => {
 
 function watchOptions(): WatchOptions {
   const config = vscode.workspace.getConfiguration('pokeAgents');
+  const minutes = config.get<number>('activeMinutes', 20);
   return {
     roots: config.get<string[]>('sessionRoots', []),
-    activeMs: Math.max(1, config.get<number>('activeMinutes', 20)) * 60_000,
+    // 0: sessions never leave the lab, and a reload brings back the ones of the last 20 minutes
+    activeMs: (minutes > 0 ? minutes : 20) * 60_000,
+    keep: !(minutes > 0),
     scope: config.get<'workspace' | 'all'>('scope', 'workspace'),
     workspaceFolders: (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath),
   };

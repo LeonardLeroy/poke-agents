@@ -79,6 +79,33 @@ export class SettingsPanel {
       select.addEventListener('change', () => set(s.values.find((v) => String(v) === select.value)));
       this.show.set(s.key, (v) => (select.value = String(v)));
       row.append(name, select);
+    } else if (s.type === 'number' && s.presets) {
+      // a menu of usual values, never (0), or any other value typed in next to it
+      const select = Object.assign(el('select'), { id });
+      const option = (value: string, text: string) => select.append(Object.assign(el('option', undefined, text), { value }));
+      for (const n of s.presets) option(String(n), tr('{n} min', { n }));
+      option('0', tr('Never'));
+      option('custom', tr('Custom…'));
+      const input = Object.assign(el('input'), { type: 'number', min: '1', step: s.integer ? '1' : 'any', hidden: true });
+      input.setAttribute('aria-label', tr(s.label));
+      select.addEventListener('change', () => {
+        input.hidden = select.value !== 'custom';
+        if (input.hidden) set(Number(select.value));
+        else input.focus();
+      });
+      input.addEventListener('change', () => {
+        if (input.value !== '' && Number(input.value) >= 1) set(Number(input.value));
+      });
+      this.show.set(s.key, (v) => {
+        if (typeof v !== 'number' || document.activeElement === input) return;
+        const known = v === 0 || s.presets!.includes(v);
+        select.value = known ? String(v) : 'custom';
+        input.hidden = known;
+        if (!known) input.value = String(v);
+      });
+      const pair = el('div', 'pair');
+      pair.append(select, input);
+      row.append(name, pair);
     } else if (s.type === 'number') {
       const input = Object.assign(el('input'), { type: 'number', id, min: String(s.min), step: s.integer ? '1' : 'any' });
       input.addEventListener('change', () => {
