@@ -310,3 +310,16 @@ test('a species drawn from an alternate form folder uses it for both sprites', (
   assert.equal(spriteKey(falinks, false), '0870/0002');
   assert.equal(spriteKey(falinks, true), '0870/0002/0001');
 });
+
+test('a Pokémon picked by hand evolves, one stage per level gained since the pick', () => {
+  const dex = JSON.parse(readFileSync(new URL('../data/pokedex.json', import.meta.url), 'utf8')).species as Species[];
+  const grow = (level: number, after: number) => evolveTo(dex, findSpecies(dex, 'Shinx')!, level, 0, after).name;
+  assert.equal(grow(15, 0), 'Luxio', 'picked before 15, Luxio at 15 as in the games');
+  assert.equal(grow(29, 3), 'Luxio');
+  assert.equal(grow(30, 3), 'Luxray');
+  assert.equal(grow(40, 40), 'Shinx', 'picked at 40, it stays as picked for now');
+  assert.equal(grow(41, 40), 'Luxio');
+  assert.equal(grow(42, 40), 'Luxray');
+  assert.deepEqual(cleanOverride({ species: 403, pickedAt: 12 }), { species: 403, pickedAt: 12 });
+  assert.deepEqual(cleanOverride({ pickedAt: 12 }), undefined, 'no pick level without a species');
+});

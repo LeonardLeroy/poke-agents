@@ -17,15 +17,16 @@ export const xpFor = (level: number): number => Math.ceil((level - 1) ** 2 / 2);
  * The family member `base` grows into at `level`: each next stage once `level` reaches the level that stage evolves
  * at in the games, never below `base`. Stages without a sprite are skipped, so a family whose first stage belongs to
  * a later generation still evolves. Babies only count when `base` is one. Branches are picked by `seed`.
+ * A Pokémon picked at level `after` grows one stage per level gained since: the k-th stage also waits for `after + k`.
  */
-export function evolveTo(roster: readonly Species[], base: Species, level: number, seed: number): Species {
+export function evolveTo(roster: readonly Species[], base: Species, level: number, seed: number, after = 0): Species {
   const family = roster.filter((s) => s.sprite && s.chain === base.chain && (!s.baby || base.baby));
   const stages = [...new Set(family.map((s) => s.stage))].filter((stage) => stage > base.stage).sort((a, b) => a - b);
   let current = base;
-  for (const stage of stages) {
+  for (const [k, stage] of stages.entries()) {
     const members = family.filter((s) => s.stage === stage);
     const next = members[(seed >>> 0) % members.length]!;
-    if (level < (next.evolveAt ?? DEFAULT_EVOLVE_AT)) break;
+    if (level < Math.max(next.evolveAt ?? DEFAULT_EVOLVE_AT, after + k + 1)) break;
     current = next;
   }
   return current;
