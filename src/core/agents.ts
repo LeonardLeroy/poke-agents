@@ -7,7 +7,7 @@ import { cleanText, type TranscriptEvent } from './transcript.ts';
 export { SLOW_WAIT_MS, WAIT_MS } from './activity.ts';
 /** Idle for this long after a turn: the Pokémon falls asleep. */
 export const SLEEP_MS = 5 * 60_000;
-/** No event for this long and no explicit turn end: treat as idle (interrupted, crashed). */
+/** Longest gap between two events counted as time spent on an activity, in the statistics. */
 export const STALL_MS = 90_000;
 /** Finished sub-agents stay visible this long so the recall animation can play. */
 export const LINGER_MS = 8_000;
@@ -494,7 +494,8 @@ function view(a: Agent, now: number, kidsDone: number, hooked: boolean): AgentVi
     activity = current.action.activity;
     const ms = current.askMs;
     maybeWaiting = !hooked && activity !== 'waiting' && ms !== undefined && now - current.t > ms && now - a.lastEventAt > ms;
-  } else if (turnEnded || now - a.lastEventAt > STALL_MS) {
+  } else if (turnEnded) {
+    // only an ended turn ends the thinking: a long think writes nothing until it is done
     activity = now - a.lastEventAt > SLEEP_MS ? 'sleeping' : 'idle';
   }
   return {
