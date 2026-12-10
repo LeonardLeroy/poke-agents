@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.0
+
+- No time limit ends a Pokémon's work: a session whose turn still runs stays in the lab, and a sub-agent its parent still waits for stays, however long they think without a word.
+- **Hide idle sessions after** is a menu: 5, 10, 20, 30 or 60 minutes, **Never**, or a custom number. With Never, sessions stay in the lab once there; a reload brings back those of the last 20 minutes.
+
 ## 1.10.2
 
 - A Pokémon whose agent thinks for a long time stays thinking: after 90 seconds without a new line in the transcript, it used to turn idle, then fall asleep, while the agent was still working. Only the end of the turn changes its state now.
