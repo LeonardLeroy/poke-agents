@@ -143,6 +143,14 @@ export class AgentStore {
     return a;
   }
 
+  /** Whether an agent of the session is still at work: a turn not ended, a tool running or a question asked. */
+  busy(sessionId: string): boolean {
+    for (const a of this.agents.values()) {
+      if (a.sessionId === sessionId && a.doneAt === undefined && (!a.turnEnded || a.pending.size > 0 || a.askedAt !== undefined)) return true;
+    }
+    return false;
+  }
+
   /** Sessions that resumed ones continue but that are not loaded yet. */
   awaited(): string[] {
     return [...new Set(this.waiting.values())];
@@ -427,7 +435,10 @@ export class AgentStore {
     const out: AgentView[] = [];
     for (const a of this.agents.values()) {
       if (programs.has(a.sessionId) || programs.has(a.id)) continue;
-      if (a.kind === 'subagent' && a.doneAt === undefined && now - a.lastEventAt > ORPHAN_MS) a.doneAt = a.lastEventAt;
+      // a parent still waiting on its Agent call tells the sub-agent is at work, however long it stays silent
+      // (a sub-agent's id ends with the id of that call)
+      const awaitedBy = a.parentId !== undefined && this.agents.get(a.parentId)?.pending.has(a.id.slice(a.sessionId.length + 1));
+      if (a.kind === 'subagent' && a.doneAt === undefined && !awaitedBy && now - a.lastEventAt > ORPHAN_MS) a.doneAt = a.lastEventAt;
       if (!all && a.doneAt !== undefined && now - a.doneAt > LINGER_MS) continue;
       a.tasks = a.tasks.filter((task) => task.endedAt === undefined || now - task.endedAt <= TASK_LINGER_MS);
       out.push(view(a, now, kids.get(a.id) ?? 0, this.hooked.has(a.sessionId)));

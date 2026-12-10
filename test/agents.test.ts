@@ -301,3 +301,15 @@ test('a long think stays thinking until the turn ends', () => {
   assert.equal(get(id, T + 11 * 60_000 + 1000)?.activity, 'idle');
   assert.equal(get(id, T + 11 * 60_000 + SLEEP_MS + 1)?.activity, 'sleeping');
 });
+
+test('a sub-agent its parent still waits for is never recalled for its silence', () => {
+  const { store, id, feed, get } = setup();
+  feed(id, promptLine('review it all', T), toolLine('sp1', 'Agent', { description: 'Review', subagent_type: 'Explore', prompt: 'go' }, T + 10));
+  const sub = store.ensureSubagent('s1', 'f1', { toolUseId: 'sp1', agentType: 'Explore' }, T + 20);
+  feed(sub, promptLine('go', T + 20));
+  assert.equal(get(sub, T + 2 * 3600_000)?.activity, 'thinking', 'two hours of silence, still at work');
+  assert.ok(store.busy('s1'));
+  feed(id, resultLine('sp1', T + 2 * 3600_000 + 10), textLine('done', T + 2 * 3600_000 + 20));
+  assert.notEqual(get(sub, T + 2 * 3600_000 + 30)?.doneAt, undefined, 'the answer of the Agent call ends it');
+  assert.equal(store.busy('s1'), false);
+});
