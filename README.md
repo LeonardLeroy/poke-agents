@@ -1,6 +1,10 @@
 <h1 align="center">Poke Agents</h1>
 
 <p align="center">
+  <b>🇬🇧 English</b> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.es.md">🇪🇸 Español</a>
+</p>
+
+<p align="center">
   Your coding agents, as pixel Pokémon working in a little lab inside VS Code.
 </p>
 
