@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Tus agentes de código, como Pokémon en pixel art trabajando en un pequeño laboratorio dentro de VS Code.
+  Tus agentes de código, como Pokémon de pixel art trabajando en un pequeño laboratorio dentro de VS Code.
 </p>
 
 <p align="center">
@@ -16,17 +16,17 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/lab-eevee.gif?v=4" alt="Eevee y sus evoluciones se dividen en subagentes y van de un puesto de trabajo a otro" width="860">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/lab-eevee.gif?v=4" alt="Eevee y sus evoluciones se dividen en subagentes y caminan de un puesto de trabajo a otro" width="860">
 </p>
 
 Cada sesión de agente se convierte en un Pokémon. Cuando delega, se divide en subagentes que
-van a las estanterías a leer, a los escritorios a escribir, a los racks de servidores a ejecutar
-comandos. Ves de un vistazo quién hace qué, y quién te está esperando.
+van a las estanterías a leer, a los escritorios a escribir y a los racks de servidores a ejecutar
+comandos. De un vistazo ves quién hace qué y quién te está esperando.
 
-**Míralo en directo.** El botón **Watch live** abre una pestaña junto a tu código que sigue al agente mientras trabaja: los archivos que lee, sus cambios como diffs, sus comandos en una terminal con su salida, sus búsquedas web con sus resultados y las páginas que lee.
+**Míralo en directo.** El botón **Watch live** abre una pestaña junto a tu código que sigue al agente mientras trabaja: los archivos que lee, sus ediciones como diffs, sus comandos en una terminal con su salida, sus búsquedas web con sus resultados y las páginas que lee.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="La vista en directo sigue a un agente: una búsqueda web, un cambio de archivo como diff y luego tests que fallan en una terminal" width="860">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="La vista en directo sigue a un agente: una búsqueda web, una edición de archivo como diff y luego pruebas que fallan en una terminal" width="860">
 </p>
 
 <p align="center">
@@ -40,24 +40,24 @@ comandos. Ves de un vistazo quién hace qué, y quién te está esperando.
 
 1. Instala **Poke Agents** desde el
    [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=leonardleroy.poke-agents),
-   la vista Extensiones (busca `poke agents`), o:
+   la vista de Extensiones (busca `poke agents`), o:
    ```sh
    code --install-extension leonardleroy.poke-agents
    ```
-2. Abre la pestaña **Poke Agents** en el panel inferior, junto a Terminal (o ejecuta
+2. Abre la pestaña **Poke Agents** en el panel inferior, junto a la Terminal (o ejecuta
    `Poke Agents: Show Lab` desde la paleta de comandos).
-3. Inicia un agente en este espacio de trabajo. Entra en el laboratorio.
+3. Inicia un agente en este espacio de trabajo. Entrará en el laboratorio.
 
 Windows, macOS, Linux, Cursor y VSCodium: consulta la [guía de instalación](docs/INSTALL.md) (en inglés).
 
 ## Compatible con
 
 Cualquier agente de línea de comandos que guarde sus transcripciones JSONL en
-`~/.<herramienta>/projects`, ya lo ejecutes en una terminal, en el panel lateral del editor o en
-su aplicación de escritorio: todos escriben los mismos archivos. Se pueden añadir otras carpetas
-con `pokeAgents.sessionRoots`.
+`~/.<herramienta>/projects`, tanto si lo ejecutas en una terminal, en el panel lateral del editor
+o en su aplicación de escritorio: todos escriben los mismos archivos. Puedes añadir otras
+carpetas con `pokeAgents.sessionRoots`.
 
-Próximamente, se agradece ayuda: [Codex CLI](https://github.com/LeonardLeroy/poke-agents/issues/89),
+Próximamente, con ayuda bienvenida: [Codex CLI](https://github.com/LeonardLeroy/poke-agents/issues/89),
 [Gemini CLI](https://github.com/LeonardLeroy/poke-agents/issues/90),
 [modo agente de Copilot](https://github.com/LeonardLeroy/poke-agents/issues/91),
 [Cursor](https://github.com/LeonardLeroy/poke-agents/issues/92).
@@ -70,19 +70,19 @@ la **radio** para navegar por la web, el **banco de trabajo** para otras herrami
 **mostrador de ayuda** cuando un agente te espera, el **teletransportador** para delegar y los
 **cojines** para dormir.
 
-**Haz clic en un Pokémon** para seguirlo: su tarea, su lista de pendientes, los archivos tocados, sus acciones recientes, tokens, modelo y rama.
+**Haz clic en un Pokémon** para seguirlo: su tarea, su lista de tareas pendientes, los archivos que ha tocado, sus acciones recientes, tokens, modelo y rama.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/details.png?v=2" alt="Ficha de detalles de un agente seleccionado">
 
-**Un laboratorio vivo.** El día y la noche siguen tu reloj, las lámparas se encienden al anochecer, llueve cuando se acumulan los errores y sale el sol cuando pasan los tests.
+**Un laboratorio vivo.** El día y la noche siguen tu reloj, las lámparas se encienden al anochecer, llueve cuando se acumulan los errores y sale el sol cuando pasan las pruebas.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/day.png?v=2" alt="El laboratorio de día, con subagentes trabajando">
 
-**Un sótano para el trabajo en segundo plano.** Servidores de desarrollo, monitores y comandos largos corren en máquinas abajo, con quién los inició.
+**Un sótano para el trabajo en segundo plano.** Servidores de desarrollo, monitores y comandos largos se ejecutan en máquinas que están abajo, junto con quién los inició.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/basement.png?v=2" alt="El sótano con tareas en segundo plano">
 
-**1025 especies, niveles y una Pokédex.** Elige cualquier especie, forma de Alola, Galar, Hisui o Paldea, variocolor o mote para cada agente. Los subagentes son de la misma familia evolutiva, y los Pokémon suben de nivel y evolucionan mientras trabajan.
+**1025 especies, niveles y una Pokédex.** Elige cualquier especie, forma de Alola, Galar, Hisui o Paldea, variocolor o mote para cada agente. Los subagentes vienen de la misma familia evolutiva, y los Pokémon suben de nivel y evolucionan mientras trabajan.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/picker.png?v=2" alt="El selector de especies">
 
@@ -90,7 +90,7 @@ la **radio** para navegar por la web, el **banco de trabajo** para otras herrami
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/editor.png?v=2" alt="El editor de distribución">
 
-**Todos los ajustes a un clic.** El panel ⚙ cambia en directo los efectos de aparición, las generaciones, los tipos, la iluminación, el clima, el idioma (inglés, francés o español) y más.
+**Todos los ajustes a un solo clic.** El panel ⚙ cambia en directo los efectos de aparición, las generaciones, los tipos, la iluminación, el clima, el idioma (inglés, francés o español) y más.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/settings.png?v=2" alt="El panel de ajustes">
 
@@ -125,13 +125,13 @@ también sigue la estación real, o la que elijas justo debajo de la escena.
 ## Ayuda
 
 ¿Algo no va bien? La [guía de solución de problemas](docs/TROUBLESHOOTING.md) (en inglés) recoge
-los problemas conocidos y sus soluciones. ¿No está ahí? Pregunta en el [Discord](https://discord.gg/rjkrThThhT).
+los problemas conocidos y sus soluciones. ¿No está en la lista? Pregunta en el [Discord](https://discord.gg/rjkrThThhT).
 
 ## Comunidad
 
 Únete al [Discord de Poke Agents](https://discord.gg/rjkrThThhT) para enseñar tu laboratorio,
-compartir tus variocolor, pedir ayuda o proponer ideas. Se habla inglés y francés, y el español
-es bienvenido.
+compartir tus Pokémon variocolor, pedir ayuda o proponer ideas. Tanto el inglés como el francés
+son bienvenidos.
 
 Los sprites viven en un repositorio complementario,
 [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites): un espejo semanal de
@@ -139,10 +139,11 @@ PMD Sprite Collab que mantiene el laboratorio funcionando aunque la fuente origi
 
 ## Contribuir
 
-Ideas, errores y pull requests son bienvenidos. Empieza por [CONTRIBUTING.md](CONTRIBUTING.md)
-(en inglés) y las [good first issues](https://github.com/LeonardLeroy/poke-agents/labels/good%20first%20issue).
-Las nueve generaciones ya están; las [issues](https://github.com/LeonardLeroy/poke-agents/issues)
-muestran lo que viene.
+Las ideas, los errores y las pull requests son bienvenidos. Empieza por
+[CONTRIBUTING.md](CONTRIBUTING.md) (en inglés) y las
+[incidencias para empezar](https://github.com/LeonardLeroy/poke-agents/labels/good%20first%20issue).
+Las nueve generaciones ya están; las
+[incidencias](https://github.com/LeonardLeroy/poke-agents/issues) muestran lo que está por venir.
 
 ## Aviso legal
 
@@ -150,10 +151,10 @@ Proyecto de fans no oficial, sin relación con Nintendo, Creatures Inc., GAME FR
 The Pokémon Company, ni respaldado por ellos. Pokémon y los nombres de los personajes Pokémon son
 marcas de sus respectivos propietarios.
 
-Este repositorio no almacena ninguna ilustración de Pokémon. Los sprites vienen del proyecto
+Este repositorio no almacena ningún material gráfico de Pokémon. Los sprites vienen del proyecto
 comunitario [PMD Sprite Collab](https://github.com/PMDCollab/SpriteCollab) y siguen bajo su
 licencia (CC BY-NC 4.0), así que esta extensión es y seguirá siendo gratuita. Se descargan
-durante la ejecución desde [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites),
-un espejo sincronizado cada semana, con Sprite Collab como respaldo. Cada artista está
-acreditado en [CREDITS.md](CREDITS.md). El escenario del laboratorio es pixel art original.
+en tiempo de ejecución desde [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites),
+un espejo sincronizado cada semana, con Sprite Collab como respaldo. Cada artista de sprites
+está acreditado en [CREDITS.md](CREDITS.md). El decorado del laboratorio es pixel art original.
 El código fuente tiene licencia MIT.
