@@ -31,7 +31,8 @@ does what, and who waits for you, at a glance.
    ```sh
    code --install-extension leonardleroy.poke-agents
    ```
-2. Open the **Poke Agents** panel (`Poke Agents: Show Lab` in the command palette).
+2. Open the **Poke Agents** tab in the bottom panel, next to Terminal (or run
+   `Poke Agents: Show Lab` from the command palette).
 3. Start an agent in this workspace. It walks in.
 
 Windows, macOS, Linux, Cursor and VSCodium: see the [install guide](docs/INSTALL.md).
