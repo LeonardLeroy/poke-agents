@@ -580,6 +580,8 @@ window.addEventListener('message', (e: MessageEvent<LiveHostMessage>) => {
   if (m.type === 'agent') {
     agent = m.agent;
     renderBar();
+    // the empty stage names the agent: drawn before it arrived, it named the one watched before
+    if (!items.length) render();
   } else if (m.type === 'items') {
     if (m.reset) {
       items = m.items;

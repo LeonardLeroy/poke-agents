@@ -251,6 +251,24 @@ test('a resumed session takes over the session it continues', () => {
   }
 });
 
+test('a background sub-agent of a resumed session is one Pokémon, and leaves when its notice reports the end', () => {
+  const store = new AgentStore();
+  const feed = (agentId: string, ...lines: string[]) => store.apply(agentId, lines.flatMap(parseLine));
+  feed(store.ensureSession('old', T), promptLine('first prompt', T));
+  const resumed = store.ensureSession('new', T + 1000);
+  const launch = { toolUseResult: { status: 'async_launched', taskId: 'ag1' } };
+  feed(resumed, derivedLine('new', 'old'), promptLine('translate', T + 2000),
+    toolLine('sp1', 'Agent', { description: 'Translate', subagent_type: 'general-purpose', run_in_background: 'true', prompt: 'go' }, T + 2100),
+    resultLine('sp1', T + 2110, false, launch));
+  // the watcher finds the sub-agent file under the session's own id
+  const kid = store.ensureSubagent('new', 'ag1', { toolUseId: 'sp1', agentType: 'general-purpose' }, T + 2200);
+  feed(kid, promptLine('go', T + 2200), toolLine('w1', 'Write', { file_path: '/w/README.de.md' }, T + 2300), resultLine('w1', T + 2400));
+  const subs = (now: number) => store.snapshot(now).filter((a) => a.kind === 'subagent');
+  assert.deepEqual(subs(T + 2500).map((a) => [a.id, a.toolCount]), [['old/sp1', 1]], 'one Pokémon, with the work of its file');
+  feed(resumed, noticeLine('ag1', T + 3000, 'completed', 'sp1'));
+  assert.deepEqual(subs(T + 3000 + LINGER_MS + 1), [], 'its notice ends it');
+});
+
 test('a resumed session keeps its own Pokémon while the session it continues is not in the lab', () => {
   const store = new AgentStore();
   const id = store.ensureSession('new', T);
