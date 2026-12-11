@@ -40,7 +40,7 @@ Windows, macOS, Linux, Cursor und VSCodium: siehe die [Installationsanleitung](d
 
 ## Funktioniert mit
 
-Jeder Agent-CLI, die JSONL-Transkripte in `~/.<tool>/projects` speichert, egal ob du sie im
+Jede Agent-CLI, die JSONL-Transkripte in `~/.<tool>/projects` speichert, egal ob du sie im
 Terminal, im Seitenpanel des Editors oder in ihrer Desktop-App nutzt: Alle schreiben dieselben
 Dateien. Weitere Ordner kannst du mit `pokeAgents.sessionRoots` hinzufügen.
 
