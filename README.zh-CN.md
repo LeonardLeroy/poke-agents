@@ -22,6 +22,19 @@
 每个智能体会话都会变成一只宝可梦。当它委派任务时，会分裂成多个子智能体：走到书架前阅读，
 走到书桌前写作，走到服务器机架前运行命令。谁在做什么、谁在等你，一目了然。
 
+**实时观看。** **Watch live** 按钮会在代码旁打开一个标签页，实时跟随智能体的工作：它读取的文件、以 diff 形式展示的编辑、在终端中执行的命令及其输出、网页搜索及其结果，以及它阅读的页面。
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="实时视图跟随一个智能体：一次网页搜索、一次以 diff 展示的文件编辑，然后在终端中运行失败的测试" width="860">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-forest.png?v=2" alt="森林营地" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-beach.png?v=2" alt="海滩" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-cave.png?v=2" alt="洞穴" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-snow.png?v=2" alt="雪中小屋" width="200">
+</p>
+
 ## 安装
 
 1. 从 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=leonardleroy.poke-agents)、
@@ -55,10 +68,6 @@ Windows、macOS、Linux、Cursor 和 VSCodium：请参阅[安装指南](docs/INS
 **点击一只宝可梦**即可跟随它：查看它的任务、待办列表、改动过的文件、最近的操作、token 用量、模型和分支。
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/details.png?v=2" alt="选中智能体的详情卡片">
-
-**实时观看。** **Watch live** 按钮会在代码旁打开一个标签页，实时跟随智能体的工作：它读取的文件、以 diff 形式展示的编辑、在终端中执行的命令及其输出、网页搜索及其结果，以及它阅读的页面。
-
-<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="实时视图跟随一个智能体：一次网页搜索、一次以 diff 展示的文件编辑，然后在终端中运行失败的测试" width="860">
 
 **生机勃勃的实验室。** 昼夜随你的时钟变化，天黑后灯会亮起，错误堆积时会下雨，测试全部通过后太阳就会出来。
 

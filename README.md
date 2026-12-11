@@ -23,6 +23,19 @@ Every agent session becomes a Pokémon. When it delegates, it splits into sub-ag
 to the bookshelves to read, the desks to write, the server racks to run commands. You see who
 does what, and who waits for you, at a glance.
 
+**Watch it live.** The **Watch live** button opens a tab beside your code that follows the agent as it works: the files it reads, its edits as diffs, its commands in a terminal with their output, its web searches with their results and the pages it reads.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="The live view following an agent: a web search, a file edit shown as a diff, then a failing test run in a terminal" width="860">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-forest.png?v=2" alt="The forest camp" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-beach.png?v=2" alt="The beach" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-cave.png?v=2" alt="The cave" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-snow.png?v=2" alt="The snowy lodge" width="200">
+</p>
+
 ## Install
 
 1. Install **Poke Agents** from the
@@ -58,10 +71,6 @@ the **workbench** for other tools, the **help desk** when an agent waits for you
 **Click a Pokémon** to follow it: its task, todo list, files touched, recent actions, tokens, model and branch.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/details.png?v=2" alt="Details card of a selected agent">
-
-**Watch it live.** The **Watch live** button opens a tab beside your code that follows the agent as it works: the files it reads, its edits as diffs, its commands in a terminal with their output, its web searches with their results and the pages it reads.
-
-<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="The live view following an agent: a web search, a file edit shown as a diff, then a failing test run in a terminal" width="860">
 
 **A living lab.** Day and night follow your clock, lamps glow after dark, rain falls while errors pile up and the sun comes out after green tests.
 

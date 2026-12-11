@@ -23,6 +23,19 @@
 책장으로, 쓸 때는 책상으로, 명령을 실행할 때는 서버 랙으로 걸어갑니다. 누가 무엇을 하는지,
 누가 여러분을 기다리는지 한눈에 볼 수 있어요.
 
+**실시간으로 지켜보세요.** **Watch live** 버튼을 누르면 코드 옆에 탭이 열리고, 작업 중인 에이전트를 따라갑니다. 읽는 파일, diff로 표시되는 수정 내용, 터미널에서 실행하는 명령과 그 출력, 웹 검색 결과와 읽는 페이지까지 볼 수 있어요.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="에이전트를 따라가는 실시간 보기: 웹 검색, diff로 표시된 파일 수정, 그리고 터미널에서 실패하는 테스트 실행" width="860">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-forest.png?v=2" alt="숲속 캠프" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-beach.png?v=2" alt="해변" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-cave.png?v=2" alt="동굴" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-snow.png?v=2" alt="눈 덮인 산장" width="200">
+</p>
+
 ## 설치
 
 1. **Poke Agents**를
@@ -57,10 +70,6 @@ Windows, macOS, Linux, Cursor, VSCodium은 [설치 가이드](docs/INSTALL.md)(�
 **포켓몬을 클릭**하면 따라갈 수 있어요. 작업 내용, 할 일 목록, 수정한 파일, 최근 행동, 토큰, 모델, 브랜치를 보여 줍니다.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/details.png?v=2" alt="선택한 에이전트의 상세 카드">
-
-**실시간으로 지켜보세요.** **Watch live** 버튼을 누르면 코드 옆에 탭이 열리고, 작업 중인 에이전트를 따라갑니다. 읽는 파일, diff로 표시되는 수정 내용, 터미널에서 실행하는 명령과 그 출력, 웹 검색 결과와 읽는 페이지까지 볼 수 있어요.
-
-<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="에이전트를 따라가는 실시간 보기: 웹 검색, diff로 표시된 파일 수정, 그리고 터미널에서 실패하는 테스트 실행" width="860">
 
 **살아 있는 연구소.** 낮과 밤은 여러분의 시계를 따르고, 해가 지면 램프가 켜지며, 오류가 쌓이면 비가 내리고 테스트가 통과하면 해가 뜹니다.
 

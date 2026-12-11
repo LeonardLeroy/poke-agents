@@ -23,6 +23,19 @@ Cada sesión de agente se convierte en un Pokémon. Cuando delega, se divide en 
 van a las estanterías a leer, a los escritorios a escribir, a los racks de servidores a ejecutar
 comandos. Ves de un vistazo quién hace qué, y quién te está esperando.
 
+**Míralo en directo.** El botón **Watch live** abre una pestaña junto a tu código que sigue al agente mientras trabaja: los archivos que lee, sus cambios como diffs, sus comandos en una terminal con su salida, sus búsquedas web con sus resultados y las páginas que lee.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="La vista en directo sigue a un agente: una búsqueda web, un cambio de archivo como diff y luego tests que fallan en una terminal" width="860">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-forest.png?v=2" alt="El campamento en el bosque" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-beach.png?v=2" alt="La playa" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-cave.png?v=2" alt="La cueva" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-snow.png?v=2" alt="El refugio nevado" width="200">
+</p>
+
 ## Instalación
 
 1. Instala **Poke Agents** desde el
@@ -60,10 +73,6 @@ la **radio** para navegar por la web, el **banco de trabajo** para otras herrami
 **Haz clic en un Pokémon** para seguirlo: su tarea, su lista de pendientes, los archivos tocados, sus acciones recientes, tokens, modelo y rama.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/details.png?v=2" alt="Ficha de detalles de un agente seleccionado">
-
-**Míralo en directo.** El botón **Watch live** abre una pestaña junto a tu código que sigue al agente mientras trabaja: los archivos que lee, sus cambios como diffs, sus comandos en una terminal con su salida, sus búsquedas web con sus resultados y las páginas que lee.
-
-<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="La vista en directo sigue a un agente: una búsqueda web, un cambio de archivo como diff y luego tests que fallan en una terminal" width="860">
 
 **Un laboratorio vivo.** El día y la noche siguen tu reloj, las lámparas se encienden al anochecer, llueve cuando se acumulan los errores y sale el sol cuando pasan los tests.
 

@@ -23,6 +23,19 @@
 読むときは本棚へ、書くときは机へ、コマンドを実行するときはサーバー ラックへと歩いていきます。
 誰が何をしているのか、誰があなたを待っているのかがひと目でわかります。
 
+**ライブで見守る。** **Watch live** ボタンを押すと、コードの隣にタブが開き、作業中のエージェントを追いかけます。読んでいるファイル、差分として表示される編集、ターミナルで実行されるコマンドとその出力、Web 検索とその結果、読んでいるページまで確認できます。
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="エージェントを追いかけるライブ ビュー: Web 検索、差分として表示されるファイル編集、そしてターミナルで失敗するテスト実行" width="860">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-forest.png?v=2" alt="森のキャンプ" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-beach.png?v=2" alt="ビーチ" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-cave.png?v=2" alt="洞窟" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-snow.png?v=2" alt="雪のロッジ" width="200">
+</p>
+
 ## インストール
 
 1. **Poke Agents** を
@@ -57,10 +70,6 @@ JSONL 形式のトランスクリプトを `~/.<tool>/projects` に保存する�
 **ポケモンをクリック**すると、そのポケモンを追跡できます。タスク、ToDo リスト、変更したファイル、最近のアクション、トークン、モデル、ブランチが表示されます。
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/details.png?v=2" alt="選択したエージェントの詳細カード">
-
-**ライブで見守る。** **Watch live** ボタンを押すと、コードの隣にタブが開き、作業中のエージェントを追いかけます。読んでいるファイル、差分として表示される編集、ターミナルで実行されるコマンドとその出力、Web 検索とその結果、読んでいるページまで確認できます。
-
-<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="エージェントを追いかけるライブ ビュー: Web 検索、差分として表示されるファイル編集、そしてターミナルで失敗するテスト実行" width="860">
 
 **生きているラボ。** 昼と夜はあなたの時計に合わせて移り変わり、暗くなるとランプが灯り、エラーが積み重なると雨が降り、テストが通ると晴れ間がのぞきます。
 
