@@ -77,4 +77,14 @@ export async function run(): Promise<void> {
   }
   await eventually(() => assert.ok(api.readies() >= loads + 2, `${api.readies()} loads`), 30_000);
   console.log('e2e: language switched at runtime');
+
+  // the ⧉ button moves the lab to an editor tab, which loads it again, and back to the panel
+  const inTab = api.readies();
+  api.receive({ type: 'move' });
+  await eventually(() => assert.match(api.html() ?? '', /data-where="tab"/), 10_000);
+  await eventually(() => assert.ok(api.readies() > inTab, 'the tab loads the lab'), 30_000);
+  assert.ok(vscode.window.tabGroups.all.some((g) => g.tabs.some((t) => t.input instanceof vscode.TabInputWebview && t.input.viewType.endsWith('pokeAgents.labTab'))), 'an editor tab shows the lab');
+  api.receive({ type: 'move' });
+  await eventually(() => assert.match(api.html() ?? '', /data-where="panel"/), 10_000);
+  console.log('e2e: lab moved to an editor tab and back');
 }

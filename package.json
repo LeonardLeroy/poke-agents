@@ -52,6 +52,11 @@
         "category": "Poke Agents"
       },
       {
+        "command": "pokeAgents.openInEditor",
+        "title": "%command.openInEditor.title%",
+        "category": "Poke Agents"
+      },
+      {
         "command": "pokeAgents.prefetchSprites",
         "title": "%command.prefetchSprites.title%",
         "category": "Poke Agents"

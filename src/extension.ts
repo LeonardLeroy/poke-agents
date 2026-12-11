@@ -287,7 +287,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
   const showAgent = async (id: string) => {
     const loaded = view.webview !== undefined;
     if (!loaded) selectOnReady = id;
-    await vscode.commands.executeCommand(`${LabViewProvider.id}.focus`);
+    await view.reveal();
     if (loaded) view.post({ type: 'select', id });
   };
   const notifier = new WaitNotifier();
@@ -352,6 +352,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     else if (m.type === 'override' && typeof m.id === 'string') void saveOverride(m.id, m.override);
     else if (m.type === 'rename' && typeof m.id === 'string') void rename(m.id, String(m.title ?? ''));
     else if (m.type === 'setting' && typeof m.key === 'string') void writeSetting(m.key, m.value);
+    else if (m.type === 'move') view.move();
     else if (m.type === 'editSetting' && typeof m.key === 'string') void editSetting(m.key);
     else if (m.type === 'runTool' && TOOLS.some((t) => t.command === m.command)) void vscode.commands.executeCommand(`pokeAgents.${m.command}`);
     else if (m.type === 'open' && typeof m.path === 'string' && path.isAbsolute(m.path)) {
@@ -463,7 +464,10 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     else void vscode.window.showInformationMessage(tr('Poke Agents: {0} sprites ready for offline use.', keys.length));
   };
 
-  const view = new LabViewProvider(context.extensionUri, onMessage, () => [vscode.Uri.file(sprites.dir)], uiLanguage);
+  const view = new LabViewProvider(context.extensionUri, onMessage, () => [vscode.Uri.file(sprites.dir)], uiLanguage, () => ({
+    moved: tr('The lab is open in an editor tab.'),
+    back: tr('Bring it back here'),
+  }));
   /** Agents whose choices are being copied from a former id. */
   const inheriting = new Set<string>();
   const live = new LivePanel({
@@ -500,9 +504,8 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     vscode.window.registerWebviewViewProvider(LabViewProvider.id, view, {
       webviewOptions: { retainContextWhenHidden: true },
     }),
-    vscode.commands.registerCommand('pokeAgents.show', () =>
-      vscode.commands.executeCommand(`${LabViewProvider.id}.focus`),
-    ),
+    vscode.commands.registerCommand('pokeAgents.show', () => view.reveal()),
+    vscode.commands.registerCommand('pokeAgents.openInEditor', () => view.openInTab()),
     vscode.commands.registerCommand('pokeAgents.prefetchSprites', prefetchCommand),
     vscode.commands.registerCommand('pokeAgents.clearSpriteCache', async () => {
       const clear = tr('Clear');

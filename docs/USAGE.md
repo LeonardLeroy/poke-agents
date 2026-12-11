@@ -5,7 +5,8 @@ Back to the [README](../README.md).
 ## Using the lab
 
 Open the **Poke Agents** tab in the bottom panel, next to Terminal (or run `Poke Agents: Show Lab`);
-drag the tab to a side bar if you prefer. Sessions found in
+drag the tab to a side bar if you prefer, or press `⧉` to open the lab as an editor tab, beside your
+files; `⧉` again, or closing the tab, brings it back to the panel. Sessions found in
 the open workspace appear on their own.
 
 The lab, the extension messages and the Pokémon names are in English, French or Spanish:
@@ -142,7 +143,7 @@ without letting the lab change it. Edit it in the settings editor.
 | `pokeAgents.language` | `auto` | `auto`, `english`, `french` or `spanish` |
 | `pokeAgents.frameRate` | `30` | Frames per second of the lab animation, `30` or `60`; the lab draws nothing while hidden |
 
-Commands: `Show Lab`, `Download Sprites for Offline Use`, `Clear Sprite Cache`, `Reset Customizations`,
+Commands: `Show Lab`, `Open Lab in Editor`, `Download Sprites for Offline Use`, `Clear Sprite Cache`, `Reset Customizations`,
 `Reset Pokédex`, `Reset Lab Layout`, `Install Agent CLI Hooks`, `Remove Agent CLI Hooks`.
 
 ## Offline use

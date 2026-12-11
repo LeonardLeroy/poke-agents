@@ -46,6 +46,8 @@ export class Lab {
   onSettings?: () => void;
   /** The Σ button was pressed. */
   onStats?: () => void;
+  /** The ⧉ button was pressed: the lab moves to an editor tab, or back to the panel. */
+  onMove?: () => void;
   /** While set, the layout editor gets the pointer on the lab and draws over it. */
   edit?: EditHooks;
   private basementButton!: HTMLButtonElement;
@@ -375,6 +377,7 @@ export class Lab {
       ['▼', tr('Basement: background tasks (click the hatch)'), () => this.toggleBasement()],
       ['✎', tr('Edit the lab layout'), () => this.onEdit?.()],
       ['⚙', tr('Settings'), () => this.onSettings?.()],
+      ['⧉', document.body.dataset.where === 'tab' ? tr('Back to the panel') : tr('Open in an editor tab'), () => this.onMove?.()],
     ];
     for (const [text, title, run] of tools) {
       const button = document.createElement('button');

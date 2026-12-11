@@ -98,6 +98,7 @@ lab.onSettings = () => settings.open();
 const stats = new StatsPanel();
 // sub-agent ids start with their session id
 lab.onStats = () => stats.open(selected?.split('/')[0]);
+lab.onMove = () => host.post({ type: 'move' });
 stats.onRequest = () => host.post({ type: 'stats' });
 stats.onExport = () => host.post({ type: 'exportStats' });
 settings.onChange = (key, value) => host.post({ type: 'setting', key, value });
