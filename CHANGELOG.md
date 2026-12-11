@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.1
+
+- Sub-agents run in the background no longer stay in the lab after they finish. In a session that continues an earlier one (after a compaction), each of them showed up twice, the copy stuck thinking at level 1 for ten minutes; they are one Pokémon again, with the level of their work, and leave as soon as their parent hears they are done.
+- **Watch live** on a new agent no longer names the agent watched before while it waits for the first step.
+
 ## 1.12.0
 
 - **Open the lab in an editor tab**: the new ⧉ button in the lab toolbar (or **Poke Agents: Open Lab in Editor**) moves the lab beside your files, where it can be split, dragged between editor groups or made full screen. The bottom panel shows where it went, with a button to bring it back; ⧉ again or closing the tab brings it back too.
