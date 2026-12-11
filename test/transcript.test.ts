@@ -78,6 +78,7 @@ test('background tasks: launches name their task, notifications report back and 
   assert.deepEqual(agent, [{ kind: 'result', id: 'a1', error: false, async: true, t: 12 }]);
   assert.deepEqual(parseLine(noticeLine('bg1', 20, 'completed')), [{ kind: 'notice', task: 'bg1', status: 'completed', t: 20 }]);
   assert.deepEqual(parseLine(noticeLine('mon1', 21)), [{ kind: 'notice', task: 'mon1', t: 21 }]);
+  assert.deepEqual(parseLine(noticeLine('ag1', 22, 'completed', 'a1')), [{ kind: 'notice', task: 'ag1', status: 'completed', toolUseId: 'a1', t: 22 }]);
 });
 
 test('derived-from names the session continued directly', () => {

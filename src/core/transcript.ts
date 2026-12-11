@@ -15,7 +15,8 @@ export type TranscriptEvent =
   /** `task` names the background task the call started: a command sent to the background, a monitor. */
   | { kind: 'result'; id: string; error: boolean; async?: boolean; task?: string; t: number }
   /** A background task reported back: an end when `status` is set, else one event of a monitor. */
-  | { kind: 'notice'; task: string; status?: string; t: number }
+  /** A background task or sub-agent reporting back; `toolUseId` is the call that started it, for a sub-agent. */
+  | { kind: 'notice'; task: string; status?: string; toolUseId?: string; t: number }
   | { kind: 'usage'; messageId: string; model?: string; output: number; context: number; t: number }
   | { kind: 'turnEnd'; t: number };
 
@@ -65,7 +66,8 @@ export function parseLine(line: string): TranscriptEvent[] {
     const prompt = o.attachment?.type === 'queued_command' && typeof o.attachment.prompt === 'string' ? o.attachment.prompt : '';
     const id = NOTICE.test(prompt) ? tagOf(prompt, 'task-id') : undefined;
     const status = id && tagOf(prompt, 'status');
-    return id ? [{ kind: 'notice', task: id, ...(status ? { status } : {}), t }] : [];
+    const call = id && tagOf(prompt, 'tool-use-id');
+    return id ? [{ kind: 'notice', task: id, ...(status ? { status } : {}), ...(call ? { toolUseId: call } : {}), t }] : [];
   }
   if ((o.type !== 'assistant' && o.type !== 'user') || o.isMeta) return [];
 
@@ -125,7 +127,8 @@ export function parseLine(line: string): TranscriptEvent[] {
     // a background task reporting back is not something a human typed
     const id = tagOf(typed, 'task-id');
     const status = tagOf(typed, 'status');
-    if (id) out.push({ kind: 'notice', task: id, ...(status ? { status } : {}), t });
+    const call = tagOf(typed, 'tool-use-id');
+    if (id) out.push({ kind: 'notice', task: id, ...(status ? { status } : {}), ...(call ? { toolUseId: call } : {}), t });
   } else if (typed) {
     if (/^\s*\[Request interrupted/.test(typed)) out.push({ kind: 'interrupt', t });
     else if (o.origin?.kind === 'human' || o.isSidechain || !SYNTHETIC.test(typed)) {

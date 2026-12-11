@@ -189,6 +189,13 @@ export class AgentStore {
     return id;
   }
 
+  /** Id of the sub-agent started by tool call `toolId`: the one already known under any id of its session, or a new one. */
+  private subId(sessionId: string, toolId: string): string {
+    const session = this.resolve(sessionId);
+    for (const s of [session, sessionId, ...this.formerIds(session)]) if (this.agents.has(`${s}/${toolId}`)) return `${s}/${toolId}`;
+    return `${session}/${toolId}`;
+  }
+
   /**
    * A resumed session takes over the session it continues directly: same agent, so same Pokémon,
    * nickname and level. An earlier session that is not in the lab is waited for, not created, so a
@@ -222,7 +229,7 @@ export class AgentStore {
 
   /** Registers a sub-agent transcript found on disk and returns its agent id. */
   ensureSubagent(sessionId: string, fileAgentId: string, meta: SubagentMeta, t = Date.now()): string {
-    const id = `${sessionId}/${meta.toolUseId ?? fileAgentId}`;
+    const id = this.subId(sessionId, meta.toolUseId ?? fileAgentId);
     let a = this.agents.get(id);
     if (!a) {
       const parentId = (meta.toolUseId && this.spawners.get(meta.toolUseId)) || this.ensureSession(sessionId, t);
@@ -318,7 +325,14 @@ export class AgentStore {
         this.onResult(a, e, source);
         return;
       case 'notice':
-        if (e.status) endTask(a, e.task, e.t, e.status === 'failed');
+        if (!e.status) return;
+        endTask(a, e.task, e.t, e.status === 'failed');
+        // a sub-agent run in the background reports its end here: its own transcript may end on a tool result
+        if (e.toolUseId) {
+          // ponytail: a sub-agent resumed later by a message stays done; reopen it on new lines if that shows up
+          const sub = this.agents.get(this.subId(a.sessionId, e.toolUseId));
+          if (sub?.kind === 'subagent' && sub.doneAt === undefined) sub.doneAt = Math.max(e.t, sub.lastEventAt);
+        }
         return;
     }
   }
@@ -371,7 +385,7 @@ export class AgentStore {
         task: prompt ? clip(prompt, 240) : undefined,
         background: e.input.run_in_background === true,
       };
-      const id = `${a.sessionId}/${e.id}`;
+      const id = this.subId(a.sessionId, e.id);
       const known = this.agents.get(id);
       // The sub-agent file may have been seen before this tool call was parsed: complete it.
       if (known) Object.assign(known, { ...spawn, agentType: known.agentType ?? spawn.agentType, task: known.task ?? spawn.task });
@@ -400,7 +414,7 @@ export class AgentStore {
       a.errorCount++;
       a.lastErrorAt = e.t;
     }
-    const child = this.agents.get(`${a.sessionId}/${e.id}`);
+    const child = this.agents.get(this.subId(a.sessionId, e.id));
     if (child && e.async) child.background = true;
     if (child && !child.background && child.doneAt === undefined) child.doneAt = e.t;
   }
