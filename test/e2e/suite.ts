@@ -69,12 +69,13 @@ export async function run(): Promise<void> {
   console.log('e2e: default Pokémon saved and cleared');
 
   // the language picked in the ⚙ panel is saved and the lab loads again in it
-  const loads = api.readies();
+  // each switch waits for its own reload: two quick switches can merge into one
   for (const [value, lang] of [['spanish', 'es'], ['french', 'fr']] as const) {
+    const loads = api.readies();
     api.receive({ type: 'setting', key: 'language', value });
     await eventually(() => assert.equal(vscode.workspace.getConfiguration('pokeAgents').get('language'), value), 10_000);
     await eventually(() => assert.match(api.html() ?? '', new RegExp(`<html lang="${lang}">`)), 10_000);
+    await eventually(() => assert.ok(api.readies() > loads, `the lab loads again in ${lang}`), 30_000);
   }
-  await eventually(() => assert.ok(api.readies() >= loads + 2, `${api.readies()} loads`), 30_000);
   console.log('e2e: language switched at runtime');
 }
