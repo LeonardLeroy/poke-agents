@@ -24,7 +24,8 @@ Known problems, what causes them and how to fix them. Check your version first
   on. With a Remote window it runs on the remote side, next to agents started there. With a
   local window and an agent inside WSL, add the WSL folder, for example
   `\\wsl$\Ubuntu\home\<you>\.<tool>\projects`, to `pokeAgents.sessionRoots`.
-- **Old sessions.** Only sessions active in the last `pokeAgents.activeMinutes` are shown.
+- **Old sessions.** Sessions silent for longer than `pokeAgents.activeMinutes` (20 by default)
+  leave the lab, unless their agent is still at work. Pick **Never** in the ⚙ menu to keep them.
 
 ## "Waiting?" while a command is just running long
 

@@ -4,7 +4,8 @@ Back to the [README](../README.md).
 
 ## Using the lab
 
-Open the **Poke Agents** panel (command `Poke Agents: Show Lab`). Sessions found in
+Open the **Poke Agents** tab in the bottom panel, next to Terminal (or run `Poke Agents: Show Lab`);
+drag the tab to a side bar if you prefer. Sessions found in
 the open workspace appear on their own.
 
 The lab, the extension messages and the Pokémon names are in English, French or Spanish:
@@ -35,7 +36,7 @@ language. The VS Code settings editor and command titles always follow VS Code i
 | Add a piece or paint the floor | Pick it in the editor, then click or drag on the lab; Escape drops it |
 | Share a layout | `Export` and `Import` in the editor; `Reset` goes back to the lab as it ships |
 
-The species picker searches English and French names and Pokédex numbers, filters by
+The species picker searches English, French and Spanish names and Pokédex numbers, filters by
 generation and type, and previews the walk cycle before you apply it.
 
 The Pokédex counts every species of each generation, and the ones not drawn yet in PMD
@@ -128,7 +129,7 @@ without letting the lab change it. Edit it in the settings editor.
 | `pokeAgents.defaultPokemon` | `{}` | Pokémon of every new session, picked with `Choose…` in the ⚙ panel (species, form, shiny); `Random` or `{}` for a random one per session. By hand: `{ "species": "Pikachu" }`. Agents customized in the lab and `speciesByAgentType` keep priority |
 | `pokeAgents.speciesMode` | `family` | Sub-agent species: `family`, `random` or `parent` |
 | `pokeAgents.speciesByAgentType` | `{}` | For example `{ "orchestrator": "Pikachu", "Explore": "Abra", "Plan": 65 }` |
-| `pokeAgents.generations` | `[]` | Generations (1 to 7) the automatic picks come from, for example `[1]`; every one when empty |
+| `pokeAgents.generations` | `[]` | Generations (1 to 9) the automatic picks come from, for example `[1]`; every one when empty |
 | `pokeAgents.types` | `[]` | Types the automatic picks come from, for example `["fire", "dragon"]` for fire or dragon Pokémon; every one when empty |
 | `pokeAgents.shinyRate` | `32` | One agent in this many is shiny, `0` for never |
 | `pokeAgents.evolution` | `true` | Levels and evolution; when off, orchestrators appear fully evolved |
@@ -161,8 +162,8 @@ again the next time it shows up; offline, the copy on disk keeps working.
 ## Precise tracking with agent CLI hooks (opt-in)
 
 By default the lab reads transcripts only, and guesses two things from timing: a tool call that
-stalls *may* be a permission prompt (`Waiting?`), and a turn without a clear end is called idle
-after a long silence. The prompt guess waits a few seconds for edits, but a minute and a half for
+stalls *may* be a permission prompt (`Waiting?`), and a turn ends when the transcript shows its
+last answer, so a stopped CLI can leave its Pokémon thinking. The prompt guess waits a few seconds for edits, but a minute and a half for
 commands, web fetches and MCP tools, which often run long; it is skipped for a command given its
 own timeout, and when the session's permission mode cannot prompt (`bypassPermissions`, `dontAsk`,
 `auto`, and edits under `acceptEdits`). If your agent CLI supports command hooks in its `settings.json`,
