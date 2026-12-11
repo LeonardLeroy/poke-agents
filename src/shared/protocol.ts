@@ -208,9 +208,10 @@ export type HostMessage =
 
 export type ViewMessage =
   | { type: 'ready' }
+  /** Moves the lab to an editor tab, or back to the panel. */
+  | { type: 'move' }
   /** Writes a setting from the ⚙ panel; the host checks the value first. */
   | { type: 'setting'; key: string; value: unknown }
-  /** Opens the settings editor on the extension's settings, or on one of them. */
   /** Asks the host to edit a link or text setting in an input box. */
   | { type: 'editSetting'; key: string }
   /** Runs one of the commands of the ⚙ panel's tools. */

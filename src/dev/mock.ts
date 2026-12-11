@@ -393,6 +393,7 @@ window.mockHost = {
       console.info('show terminal', (sessionId && launches.terminalOf(sessionId)) ?? `none: ${m.id} was not launched from the lab`);
     } else if (m.type === 'look') new BroadcastChannel('poke-live').postMessage(m);
     else if (m.type === 'watch') window.open(`live.html?name=${encodeURIComponent(m.name)}${m.key ? `&key=${encodeURIComponent(m.key)}` : ''}${m.level ? `&level=${m.level}` : ''}`, '_blank');
+    else if (m.type === 'move') console.info('move the lab to an editor tab or back');
     else console.info('open', m.path);
   },
 };

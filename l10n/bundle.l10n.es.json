@@ -52,5 +52,7 @@
   "Species by agent type": "Especie por tipo de agente",
   "Folders holding agent session transcripts, separated by ;": "Carpetas con transcripciones de sesiones de agente, separadas por ;",
   "Species per agent type, as type = species pairs separated by commas. Use orchestrator for top-level agents.": "Especie por tipo de agente, como pares tipo = especie separados por comas. orchestrator designa a los agentes de primer nivel.",
-  "Write each pair as type = species.": "Escribe cada par como tipo = especie."
+  "Write each pair as type = species.": "Escribe cada par como tipo = especie.",
+  "The lab is open in an editor tab.": "El laboratorio está abierto en una pestaña del editor.",
+  "Bring it back here": "Traerlo aquí"
 }

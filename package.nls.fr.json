@@ -47,5 +47,6 @@
   "config.language.enumDescriptions.spanish": "Espagnol.",
   "config.frameRate.description": "Images par seconde de l'animation du labo quand il est affiché. 30 ménage la batterie.",
   "config.frameRate.enumDescriptions.30": "30 images par seconde.",
-  "config.frameRate.enumDescriptions.60": "60 images par seconde, plus fluide."
+  "config.frameRate.enumDescriptions.60": "60 images par seconde, plus fluide.",
+  "command.openInEditor.title": "Ouvrir le labo dans l’éditeur"
 }
