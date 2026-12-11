@@ -24,6 +24,19 @@ zu den Bücherregalen laufen, um zu lesen, zu den Schreibtischen, um zu schreibe
 Serverschränken, um Befehle auszuführen. Du siehst auf einen Blick, wer was macht und wer auf
 dich wartet.
 
+**Schau live zu.** Der Button **Watch live** öffnet neben deinem Code einen Tab, der dem Agent bei der Arbeit folgt: die Dateien, die er liest, seine Änderungen als Diffs, seine Befehle in einem Terminal samt Ausgabe, seine Websuchen mit ihren Ergebnissen und die Seiten, die er liest.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="Die Live-Ansicht folgt einem Agent: eine Websuche, eine Dateiänderung als Diff, dann ein fehlschlagender Testlauf im Terminal" width="860">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-forest.png?v=2" alt="Das Waldcamp" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-beach.png?v=2" alt="Der Strand" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-cave.png?v=2" alt="Die Höhle" width="200">
+  <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/scene-snow.png?v=2" alt="Die verschneite Hütte" width="200">
+</p>
+
 ## Installation
 
 1. Installiere **Poke Agents** aus dem
@@ -59,10 +72,6 @@ auf dich wartet, der **Teleporter** zum Delegieren und die **Kissen** zum Schlaf
 **Klick auf ein Pokémon**, um ihm zu folgen: seine Aufgabe, seine Todo-Liste, bearbeitete Dateien, letzte Aktionen, Tokens, Modell und Branch.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/details.png?v=2" alt="Detailkarte eines ausgewählten Agents">
-
-**Schau live zu.** Der Button **Watch live** öffnet neben deinem Code einen Tab, der dem Agent bei der Arbeit folgt: die Dateien, die er liest, seine Änderungen als Diffs, seine Befehle in einem Terminal samt Ausgabe, seine Websuchen mit ihren Ergebnissen und die Seiten, die er liest.
-
-<img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/live-view.gif?v=1" alt="Die Live-Ansicht folgt einem Agent: eine Websuche, eine Dateiänderung als Diff, dann ein fehlschlagender Testlauf im Terminal" width="860">
 
 **Ein lebendiges Labor.** Tag und Nacht richten sich nach deiner Uhr, die Lampen leuchten im Dunkeln, es regnet, wenn sich Fehler häufen, und nach grünen Tests kommt die Sonne raus.
 
