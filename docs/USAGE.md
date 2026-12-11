@@ -52,6 +52,8 @@ A Pokémon you pick (in the details card, for new sessions or by agent type) evo
 
 An orchestrator running 3 or more sub-agents at once gets a mega boost: a burst of
 crystal shards, then an aura in its type color until the team shrinks.
+An orchestrator whose context window fills grows into a giant, up to three times its size,
+with a red cloud around it as the warning; it shrinks back when the window clears.
 
 The `+` button opens a terminal in the first workspace folder and types the command of
 `pokeAgents.launchCommand` in it; the first time, it asks for that command and saves it
