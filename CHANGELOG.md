@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.0
+
+- **Open the lab in an editor tab**: the new ⧉ button in the lab toolbar (or **Poke Agents: Open Lab in Editor**) moves the lab beside your files, where it can be split, dragged between editor groups or made full screen. The bottom panel shows where it went, with a button to bring it back; ⧉ again or closing the tab brings it back too.
+- A session whose agent was killed in the middle of a turn (terminal closed, process ended) no longer thinks forever: after 6 hours without a line, its Pokémon falls asleep and the session can leave the lab like any idle one.
+- The README now comes in French and Spanish, with a language selector at the top, and the guides were brought up to date.
+
 ## 1.11.0
 
 - No time limit ends a Pokémon's work: a session whose turn still runs stays in the lab, and a sub-agent its parent still waits for stays, however long they think without a word.
