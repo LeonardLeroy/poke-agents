@@ -121,7 +121,7 @@ without letting the lab change it. Edit it in the settings editor.
 | --- | --- | --- |
 | `pokeAgents.scope` | `workspace` | Sessions of the open workspace, or every session on this machine |
 | `pokeAgents.sessionRoots` | `[]` | Extra transcript folders, laid out as `<root>/<project>/<session>.jsonl` |
-| `pokeAgents.activeMinutes` | `20` | Hide sessions idle for longer; a session whose agent is still at work stays however long it is silent. `0`: never (**Never** in the ⚙ menu) |
+| `pokeAgents.activeMinutes` | `20` | Hide sessions idle for longer; a session whose agent is still at work stays however long it is silent, up to 6 hours without a line (then its agent is taken for killed). `0`: never (**Never** in the ⚙ menu) |
 | `pokeAgents.showToolSessions` | `false` | Also show the sessions other tools run in the background without you, such as a plugin's memory agent or a script calling the agent SDK; told apart by their transcripts, whose turns come from a program |
 | `pokeAgents.notifyWaiting` | `true` | A notification with the agent and its question when it waits for you, unless the lab is in view; `Show` selects it in the lab, `Terminal` brings back the terminal of agents started with `+`. Guessed waits (no hooks) are notified after about a minute |
 | `pokeAgents.launchCommand` | `""` | Command the `+` button runs in a new terminal to start an agent; user settings only |
@@ -163,7 +163,7 @@ again the next time it shows up; offline, the copy on disk keeps working.
 
 By default the lab reads transcripts only, and guesses two things from timing: a tool call that
 stalls *may* be a permission prompt (`Waiting?`), and a turn ends when the transcript shows its
-last answer, so a stopped CLI can leave its Pokémon thinking. The prompt guess waits a few seconds for edits, but a minute and a half for
+last answer, so a CLI killed mid-turn leaves its Pokémon thinking until it falls asleep, 6 hours later. The prompt guess waits a few seconds for edits, but a minute and a half for
 commands, web fetches and MCP tools, which often run long; it is skipped for a command given its
 own timeout, and when the session's permission mode cannot prompt (`bypassPermissions`, `dontAsk`,
 `auto`, and edits under `acceptEdits`). If your agent CLI supports command hooks in its `settings.json`,
