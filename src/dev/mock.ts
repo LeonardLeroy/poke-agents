@@ -11,6 +11,7 @@
  * Background commands and a monitor run in the basement from about 32 s in (`at=45` shows them running);
  * `basement` opens the basement view at start.
  * `perf` shows the draw cost of the last frames (mean and worst, in ms) and the frame rate in a corner.
+ * `context=<n>` fills the orchestrator's context window to `n` percent, to try the giant and its red cloud.
  */
 import { noticeLine, promptLine, resultLine, textLine, titleLine, toolLine } from '../../test/fixtures.ts';
 import { AgentStore } from '../core/agents.ts';
@@ -18,6 +19,7 @@ import { parseAnimData, pickWanted, SPRITE_SOURCE } from '../core/animdata.ts';
 import { Launches } from '../core/launch.ts';
 import { cleanBiome, layoutKey } from '../core/biome.ts';
 import { cleanSeason } from '../core/season.ts';
+import { CONTEXT_WINDOW } from '../core/context.ts';
 import { cleanLayout, type Layout, survey } from '../core/layout.ts';
 import { type Dex, recordSeen } from '../core/pokedex.ts';
 import { langOf } from '../core/i18n.ts';
@@ -327,6 +329,10 @@ function publish(): void {
   if (now - t0 > LOOP_MS) restart(now);
   while (next < steps.length && steps[next]!.at <= now - t0) steps[next++]!.run(now);
   const agents = store.snapshot(now);
+  const context = Number(params.get('context'));
+  if (params.has('context') && Number.isFinite(context)) {
+    for (const agent of agents) if (agent.kind === 'orchestrator') agent.tokens.context = Math.min(100, Math.max(0, context)) / 100 * CONTEXT_WINDOW;
+  }
   for (const { sessionId, launch } of launches.update(agents, now)) {
     if (launch.species) saveOverride(sessionId, { ...overrides()[sessionId], species: launch.species, shiny: launch.shiny, form: launch.form });
   }

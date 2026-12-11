@@ -2,6 +2,7 @@
 import { type Item, itemOf } from '../core/activity.ts';
 import { animMs, frameAt } from '../core/animdata.ts';
 import { type Boost, nextBoost, runningTeam } from '../core/boost.ts';
+import { contextAura, contextLoad, contextScale } from '../core/context.ts';
 import { DOOR } from '../core/layout.ts';
 import { findPath, free, type Grid, nearestFree, type Tile } from '../core/path.ts';
 import { evolveTo } from '../core/progress.ts';
@@ -31,6 +32,9 @@ const VISIT_GIVE_UP_MS = 20_000;
 /** The mega boost aura pulses this fast and fades out this long after the team shrinks. */
 const AURA_PULSE_MS = 900;
 const AURA_FADE_MS = 700;
+/** The red warning cloud pulses at this rate; its puffs are placed around the Pokémon as shares of its radius. */
+const CLOUD_PULSE_MS = 700;
+const CLOUD = [[-0.72, 0.12, 0.44], [-0.4, -0.28, 0.5], [0.04, -0.42, 0.52], [0.46, -0.24, 0.48], [0.76, 0.16, 0.42], [0.24, 0.36, 0.5], [-0.32, 0.34, 0.46]] as const;
 /** Corners of the faceted crystal the boost shards burst in: pointed crown, flat shoulders, long tip (unit radius). */
 const CRYSTAL = [[0, -1], [0.55, -0.55], [0.7, 0.05], [0, 1], [-0.7, 0.05], [-0.55, -0.55]] as const;
 const TEAM = [C.y3, C.b4, C.pk, C.g5, C.r4, C.p3, C.s4, C.w6];
@@ -144,6 +148,8 @@ interface Actor {
   visit?: { since: number; at?: number };
   /** Orchestrators: sub-agents of the session running at the last update, and the mega boost they give. */
   crew: number;
+  /** How full the context window is, from 0 to 1; only orchestrators have one to warn about. */
+  load: number;
   boost?: Boost;
   /** When the last boost ended, for the aura fade. */
   boostEnd?: number;
@@ -240,7 +246,10 @@ export class Actors {
       }
       const actor = this.actors.get(agent.id) ?? this.spawn(agent, now);
       actor.agent = agent;
-      if (agent.kind === 'orchestrator') actor.crew = runningTeam(agents, agent.sessionId);
+      if (agent.kind === 'orchestrator') {
+        actor.crew = runningTeam(agents, agent.sessionId);
+        actor.load = contextLoad(agent.tokens.context);
+      }
       if ((agent.bgAt ?? 0) > actor.bgSeen) {
         actor.bgSeen = agent.bgAt!;
         this.visitBasement(actor, now);
@@ -377,7 +386,7 @@ export class Actors {
     let best: Actor | undefined;
     for (const a of this.actors.values()) {
       const { look } = a;
-      if (look.hidden || Math.abs(x - look.x) > 10 || y > look.y + 3 || y < look.y - this.setOf(a).headroom) continue;
+      if (look.hidden || Math.abs(x - look.x) > 10 * this.scaleOf(a) || y > look.y + 3 || y < look.y - this.headOf(a)) continue;
       if (!best || look.y > best.look.y) best = a;
     }
     return best;
@@ -387,7 +396,9 @@ export class Actors {
     for (const a of this.actors.values()) {
       if (a.look.hidden || a.look.alpha < 0.2) continue;
       const set = this.setOf(a);
-      const [rx, ry] = SHADOW[set.state === 'ready' ? set.shadow : 0]!;
+      const [sx, sy] = SHADOW[set.state === 'ready' ? set.shadow : 0]!;
+      const scale = this.scaleOf(a);
+      const [rx, ry] = [sx * scale, sy * scale];
       p.ellipse(Math.round(a.look.x), Math.round(a.look.y), rx, ry, `rgba(10, 8, 24, ${(0.3 * a.look.alpha * this.dim).toFixed(2)})`);
       if (a.id === this.selected) this.drawRing(p, a, rx + 4, ry + 2, now);
     }
@@ -403,30 +414,34 @@ export class Actors {
     const pose = this.pose(actor, set, now);
     if (!pose) return;
     const { anim, img } = pose.sheet;
-    const fw = anim.frameWidth;
-    const fh = anim.frameHeight;
+    const baseW = anim.frameWidth;
+    const baseH = anim.frameHeight;
+    const scale = this.scaleOf(actor);
+    const [fw, fh] = [baseW * scale, baseH * scale];
     const frame = frameAt(anim.durations, pose.ms, pose.loop);
-    const rows = Math.max(1, Math.floor(img.height / fh));
-    const sx = frame * fw;
-    const sy = (rows >= 8 ? actor.dir : 0) * fh;
+    const rows = Math.max(1, Math.floor(img.height / baseH));
+    const sx = frame * baseW;
+    const sy = (rows >= 8 ? actor.dir : 0) * baseH;
     const dx = Math.round(look.x - fw / 2);
     const dy = Math.round(look.y - fh / 2 - 4);
     const ctx = p.ctx;
+    ctx.imageSmoothingEnabled = false;
+    this.drawCloud(p, actor, now);
     this.drawAura(p, actor, now);
     ctx.globalAlpha = look.alpha * this.dim;
     if (look.white > 0.01) {
       const [canvas, g] = this.scratch;
-      if (canvas.width < fw || canvas.height < fh) [canvas.width, canvas.height] = [Math.max(fw, canvas.width), Math.max(fh, canvas.height)];
-      g.clearRect(0, 0, fw, fh);
-      g.drawImage(img, sx, sy, fw, fh, 0, 0, fw, fh);
+      if (canvas.width < baseW || canvas.height < baseH) [canvas.width, canvas.height] = [Math.max(baseW, canvas.width), Math.max(baseH, canvas.height)];
+      g.clearRect(0, 0, baseW, baseH);
+      g.drawImage(img, sx, sy, baseW, baseH, 0, 0, baseW, baseH);
       g.globalCompositeOperation = 'source-atop';
       g.globalAlpha = look.white;
       g.fillStyle = look.tint;
-      g.fillRect(0, 0, fw, fh);
+      g.fillRect(0, 0, baseW, baseH);
       g.globalAlpha = 1;
       g.globalCompositeOperation = 'source-over';
-      ctx.drawImage(canvas, 0, 0, fw, fh, dx, dy, fw, fh);
-    } else ctx.drawImage(img, sx, sy, fw, fh, dx, dy, fw, fh);
+      ctx.drawImage(canvas, 0, 0, baseW, baseH, dx, dy, fw, fh);
+    } else ctx.drawImage(img, sx, sy, baseW, baseH, dx, dy, fw, fh);
     ctx.globalAlpha = 1;
   }
 
@@ -448,7 +463,7 @@ export class Actors {
     for (const a of this.sorted()) {
       if (a.look.alpha < 0.5) continue;
       const icon = this.config.bubbles ? this.iconOf(a, now) : undefined;
-      const head = this.setOf(a).headroom;
+      const head = this.headOf(a);
       const bob = this.config.reducedMotion ? 0 : Math.round(Math.sin(now / 320 + a.born));
       if (icon) drawBubble(p, Math.round(a.look.x) - 6, Math.round(a.look.y) - head - 15 + bob, icon, now);
       // held up beside the bubble, or alone above the head on the way to work
@@ -501,6 +516,7 @@ export class Actors {
       hurtUntil: 0,
       bgSeen: agent.bgAt ?? 0,
       crew: 0,
+      load: 0,
       look: { x: at.x, y: at.y, alpha: 0, white: 0, tint: C.white, hidden: true },
     };
     if (parent && (entry === 'split' || entry === 'ball')) parent.flashAt = now;
@@ -731,6 +747,16 @@ export class Actors {
     return this.bank.get(spriteKey(actor.species, false));
   }
 
+  /** Integer scale of the sprite: an orchestrator grows as its context window fills. */
+  private scaleOf(actor: Actor): number {
+    return contextScale(actor.load);
+  }
+
+  /** Height above the feet taken by the scaled sprite, for bubbles, tags and cards. */
+  private headOf(actor: Actor): number {
+    return this.setOf(actor).headroom * this.scaleOf(actor);
+  }
+
   private firstAnim(actor: Actor, chain: readonly string[]): string | undefined {
     const set = this.setOf(actor);
     return set.state === 'ready' ? chain.find((n) => set.sheets.has(n)) : undefined;
@@ -851,7 +877,7 @@ export class Actors {
   private shards(actor: Actor, now: number): void {
     if (this.config.reducedMotion) return;
     const colors = [C.white, this.typeColor(actor), C.y4];
-    const cy = actor.y - this.setOf(actor).headroom / 2 - 2;
+    const cy = actor.y - this.headOf(actor) / 2 - 2;
     for (let i = 0; i < CRYSTAL.length; i++) {
       const [ax, ay] = CRYSTAL[i]!;
       const [bx, by] = CRYSTAL[(i + 1) % CRYSTAL.length]!;
@@ -863,13 +889,40 @@ export class Actors {
     }
   }
 
+  /** A red cloud behind a growing orchestrator: the puffs thicken as its context window fills. */
+  private drawCloud(p: Pix, actor: Actor, now: number): void {
+    const strength = contextAura(actor.load);
+    if (strength <= 0 || actor.leaving || actor.look.alpha < 0.2) return;
+    const still = this.config.reducedMotion;
+    const pulse = still ? 0 : (1 + Math.sin((now / CLOUD_PULSE_MS) * Math.PI * 2)) / 2;
+    const head = this.headOf(actor);
+    const cx = Math.round(actor.look.x);
+    const cy = Math.round(actor.look.y - head / 2 - 2);
+    const [rx, ry] = [Math.round(head * 0.95) + Math.round(pulse * 2), Math.round(head * 0.85) + Math.round(pulse * 2)];
+    const a = actor.look.alpha * this.dim * strength;
+    const ctx = p.ctx;
+    ctx.globalAlpha = a * (still ? 0.2 : 0.24 + pulse * 0.1);
+    for (const [ux, uy, r] of CLOUD) p.ellipse(Math.round(cx + ux * rx), Math.round(cy + uy * ry), Math.round(r * rx), Math.round(r * ry), C.r1);
+    ctx.globalAlpha = a * (still ? 0.35 : 0.4 + pulse * 0.2);
+    for (const [ux, uy, r] of CLOUD) p.ellipse(Math.round(cx + ux * rx), Math.round(cy + uy * ry), Math.round(r * rx * 0.7), Math.round(r * ry * 0.7), C.r3);
+    const n = Math.round((rx + ry) * 2);
+    const phase = still ? 0 : Math.floor(now / 90);
+    ctx.globalAlpha = a * (still ? 0.4 : 0.5 + pulse * 0.3);
+    for (let i = 0; i < n; i++) {
+      if ((i + phase) % 3 === 0) continue;
+      const t = (i / n) * Math.PI * 2;
+      p.px(Math.round(cx + Math.cos(t) * (rx + 2)), Math.round(cy + Math.sin(t) * (ry + 2)), i % 4 ? C.r2 : C.r4);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   /** A glow behind a boosted Pokémon in its type color: a pulsing fill and a turning dotted rim; still and faint with reduced motion. */
   private drawAura(p: Pix, actor: Actor, now: number): void {
     const fade = actor.boost ? 1 : actor.boostEnd === undefined ? 0 : 1 - (now - actor.boostEnd) / AURA_FADE_MS;
     if (fade <= 0 || actor.leaving) return;
     const still = this.config.reducedMotion;
     const pulse = still ? 0 : (1 + Math.sin((now / AURA_PULSE_MS) * Math.PI * 2)) / 2;
-    const head = this.setOf(actor).headroom;
+    const head = this.headOf(actor);
     const cx = Math.round(actor.look.x);
     const cy = Math.round(actor.look.y - head / 2 - 2);
     const rx = 10 + Math.round(pulse * 2);
@@ -897,7 +950,7 @@ export class Actors {
     const [spread, vy, g, life] = FX_MOTION[style.fx];
     // short-lived kinds come more often, so each keeps about the same number in the air
     if (Math.random() >= (FX_ALIVE * dt * 1000) / life) return;
-    const y = style.fx === 'dust' ? actor.y - 1 : actor.y - 4 - Math.random() * this.setOf(actor).headroom * 0.8;
+    const y = style.fx === 'dust' ? actor.y - 1 : actor.y - 4 - Math.random() * this.headOf(actor) * 0.8;
     const color = style.colors[Math.floor(Math.random() * style.colors.length)]!;
     this.sparks.push({ x: actor.x + (Math.random() - 0.5) * 14, y, vx: (Math.random() - 0.5) * 2 * spread, vy: vy * (0.6 + Math.random() * 0.8), g, born: now, life: life * (0.8 + Math.random() * 0.4), color });
   }
@@ -978,7 +1031,7 @@ export class Actors {
     const w = Math.max(...tags.map((t) => t.width)) + 6;
     const h = tags.length * 9 + 5;
     const x = Math.round(Math.min(W - w - 2, Math.max(2, actor.look.x - w / 2)));
-    const top = actor.look.y - this.setOf(actor).headroom - h - 18;
+    const top = actor.look.y - this.headOf(actor) - h - 18;
     const y = Math.round(top < 2 ? actor.look.y + 14 : top);
     p.rect(x, y, w, h, C.ink);
     p.rect(x + 1, y + 1, w - 2, h - 2, C.ink2);
