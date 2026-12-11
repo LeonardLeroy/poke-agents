@@ -61,9 +61,9 @@ the top of `src/dev/mock.ts`.
   [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites). A missing or wrong
   sprite is drawn or fixed upstream in [Sprite Collab](https://github.com/PMDCollab/SpriteCollab).
 
-The README comes in English (`README.md`), French (`README.fr.md`) and Spanish
-(`README.es.md`). English is the reference: when you change it, update the translations too,
-or say in the pull request that they need it.
+The README comes in English (`README.md`), French, Spanish, German, Brazilian Portuguese,
+Japanese, Korean and Simplified Chinese (`README.<lang>.md`). English is the reference: when you
+change it, update the translations too, or say in the pull request that they need it.
 
 Questions while you work? Ask in `#contributing` on the [Discord server](https://discord.gg/rjkrThThhT).
 
