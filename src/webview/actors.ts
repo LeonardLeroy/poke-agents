@@ -163,6 +163,11 @@ interface Spark extends Point {
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
+/** Planning and long thinking wear a crystal; `thinkingMs` is the time spent thinking in the agent view. */
+export function showsCrystal(activity: Activity, thinkingMs: number): boolean {
+  return activity === 'planning' || (activity === 'thinking' && thinkingMs >= THINK_MS);
+}
+
 function dirOf(dx: number, dy: number, fallback: Dir): Dir {
   if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return fallback;
   const sector = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
@@ -432,7 +437,10 @@ export class Actors {
 
   /** Effects, team links, bubbles, name tags and the hover card, drawn above the lighting. */
   drawOverlay(p: Pix, now: number): void {
-    for (const a of this.actors.values()) this.drawEffects(p, a, now);
+    for (const a of this.actors.values()) {
+      this.drawEffects(p, a, now);
+      this.drawCrystal(p, a, now);
+    }
     for (const s of this.sparks) {
       const k = (now - s.born) / s.life;
       p.px(Math.round(s.x), Math.round(s.y), s.color);
@@ -886,6 +894,65 @@ export class Actors {
       if ((i + phase) % 4 === 0) continue;
       const t = (i / n) * Math.PI * 2;
       p.px(Math.round(cx + Math.cos(t) * (rx + 1)), Math.round(cy + Math.sin(t) * (ry + 1)), i % 3 ? color : C.white);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /** Planning, or a think that has run long, encases the Pokémon in a crystal. */
+  private crystalOn(actor: Actor): boolean {
+    const { look, agent } = actor;
+    if (actor.leaving || actor.visit || look.hidden || look.alpha < 0.2) return false;
+    if (this.setOf(actor).state !== 'ready') return false;
+    return showsCrystal(this.doing(actor), agent.activityMs.thinking ?? 0);
+  }
+
+  /** Original pixel art: a translucent faceted crystal around an agent that is planning or deep in thought. */
+  private drawCrystal(p: Pix, actor: Actor, now: number): void {
+    if (!this.crystalOn(actor)) return;
+    const still = this.config.reducedMotion;
+    const pulse = still ? 0 : (1 + Math.sin(now / 500)) / 2;
+    const head = this.setOf(actor).headroom;
+    const cx = Math.round(actor.look.x);
+    const cy = Math.round(actor.look.y - head / 2 - 2);
+    const rx = 9 + Math.round(pulse);
+    const ry = Math.round(head / 2) + 3 + Math.round(pulse);
+    const points = CRYSTAL.map(([ux, uy]) => [cx + Math.round(ux * rx), cy + Math.round(uy * ry)] as const);
+    const ys = points.map((pt) => pt[1]);
+    const top = Math.min(...ys);
+    const a = actor.look.alpha * this.dim;
+    const ctx = p.ctx;
+    // one horizontal run per scanline keeps the gem's edges pixel-crisp while the sprite shows through
+    ctx.globalAlpha = a * 0.35;
+    for (let y = top; y <= Math.max(...ys); y++) {
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (let i = 0; i < points.length; i++) {
+        const [x0, y0] = points[i]!;
+        const [x1, y1] = points[(i + 1) % points.length]!;
+        if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) {
+          const x = x0 + ((y - y0) * (x1 - x0)) / (y1 - y0);
+          lo = Math.min(lo, x);
+          hi = Math.max(hi, x);
+        }
+      }
+      if (lo <= hi) p.h(Math.round(lo), y, Math.round(hi) - Math.round(lo) + 1, y < cy ? C.p1 : C.p0);
+    }
+    ctx.globalAlpha = a;
+    // facet seams: the crown and tip fans, the shoulders and the girdle
+    for (const [from, to] of [[0, 4], [0, 2], [3, 4], [3, 2], [5, 1], [4, 2]] as const) {
+      const [x0, y0] = points[from]!;
+      const [x1, y1] = points[to]!;
+      p.line(x0, y0, x1, y1, C.p2);
+    }
+    for (let i = 0; i < points.length; i++) {
+      const [x0, y0] = points[i]!;
+      const [x1, y1] = points[(i + 1) % points.length]!;
+      p.line(x0, y0, x1, y1, C.p3);
+    }
+    if (!still && Math.floor(now / 200) % 4 !== 3) {
+      p.px(cx, top, C.white);
+      p.px(cx - 1, top + 1, C.pk2);
+      p.px(cx + 1, top + 1, C.pk2);
     }
     ctx.globalAlpha = 1;
   }
