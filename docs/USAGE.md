@@ -111,11 +111,12 @@ session when it opens, then updates as the agent works. Watching another agent r
 ## Settings
 
 Every setting can be changed from the lab's ⚙ panel or the settings editor; both stay in sync.
-Extra session folders and species by agent type open the settings editor.
+The agent command, extra session folders and species by agent type have an `Edit…` button that
+opens an input box.
 
 The agent command runs in a shell, so it is a machine setting: it is read from your user
-settings only, a workspace (a repository you cloned) cannot set it, and the ⚙ panel shows it
-without letting the lab change it. Edit it in the settings editor.
+settings only, and a workspace (a repository you cloned) cannot set it. What you type in its
+input box is saved in your user settings; the lab page itself can never write it.
 
 | Setting | Default | Description |
 | --- | --- | --- |
