@@ -83,7 +83,7 @@ Windows, macOS, Linux, Cursor, VSCodium은 [설치 가이드](docs/INSTALL.md)(�
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/settings.png?v=2" alt="설정 패널">
 
 그 밖에도 내보낼 수 있는 **세션 통계**, 터미널에서 새 에이전트를
-실행하는 **+** 버튼, 활동 말풍선, 지닌 도구,
+실행하는 **+** 버튼, 활동 말풍선, 지닌 물건,
 정확한 "기다리는 중" 알림을 위한 선택형 CLI 훅이 있습니다.
 자세한 내용은 [사용 가이드](docs/USAGE.md)(영어)에 모두 있어요.
 
