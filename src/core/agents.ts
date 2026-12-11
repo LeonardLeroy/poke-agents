@@ -9,6 +9,8 @@ export { SLOW_WAIT_MS, WAIT_MS } from './activity.ts';
 export const SLEEP_MS = 5 * 60_000;
 /** Longest gap between two events counted as time spent on an activity, in the statistics. */
 export const STALL_MS = 90_000;
+/** Silent this long, a turn that never ended is taken for a killed agent: it no longer counts as at work. */
+export const DEAD_MS = 6 * 60 * 60_000;
 /** Finished sub-agents stay visible this long so the recall animation can play. */
 export const LINGER_MS = 8_000;
 /** Sub-agents without completion signal are considered done after this much silence. */
@@ -144,9 +146,9 @@ export class AgentStore {
   }
 
   /** Whether an agent of the session is still at work: a turn not ended, a tool running or a question asked. */
-  busy(sessionId: string): boolean {
+  busy(sessionId: string, now = Date.now()): boolean {
     for (const a of this.agents.values()) {
-      if (a.sessionId === sessionId && a.doneAt === undefined && (!a.turnEnded || a.pending.size > 0 || a.askedAt !== undefined)) return true;
+      if (a.sessionId === sessionId && a.doneAt === undefined && now - a.lastEventAt <= DEAD_MS && (!a.turnEnded || a.pending.size > 0 || a.askedAt !== undefined)) return true;
     }
     return false;
   }
@@ -501,6 +503,7 @@ function view(a: Agent, now: number, kidsDone: number, hooked: boolean): AgentVi
 
   if (a.doneAt !== undefined) activity = 'done';
   else if (askedAt !== undefined) activity = 'waiting';
+  else if (now - a.lastEventAt > DEAD_MS) activity = 'sleeping';
   else if (current) {
     activity = current.action.activity;
     const ms = current.askMs;

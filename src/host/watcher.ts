@@ -134,7 +134,7 @@ export class SessionWatcher {
           // a session at work stays however long it has been silent (a long think writes nothing until it is done),
           // and with `keep` every session already in the lab does
           const id = this.store.resolve(sessionId);
-          const stays = this.store.busy(id) || (opts.keep === true && known.has(id));
+          const stays = this.store.busy(id, now) || (opts.keep === true && known.has(id));
           if (!stat || (now - stat.mtimeMs > opts.activeMs && !this.chained.has(sessionId) && !stays)) continue;
           if (now - stat.mtimeMs <= opts.activeMs) anchors.add(this.store.resolve(sessionId));
           live.add(sessionId);
