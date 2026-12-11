@@ -328,6 +328,8 @@ export class Lab {
 
   private resize(): void {
     const dpr = window.devicePixelRatio || 1;
+    // the whole lab was on screen: framed again at the new size, else it would shrink into a corner
+    if (W * this.scale <= this.canvas.width && H * this.scale <= this.canvas.height) this.fit = true;
     this.canvas.width = Math.max(1, Math.round(this.canvas.clientWidth * dpr));
     this.canvas.height = Math.max(1, Math.round(this.canvas.clientHeight * dpr));
     if (this.fit) this.fitView();
@@ -407,8 +409,8 @@ export class Lab {
     const { width, height } = this.canvas;
     const sw = W * this.scale;
     const sh = H * this.scale;
-    this.ox = Math.round(clamp(this.ox, Math.min(0, width - sw), Math.max(0, width - sw)));
-    this.oy = Math.round(clamp(this.oy, Math.min(0, height - sh), Math.max(0, height - sh)));
+    this.ox = Math.round(sw <= width ? (width - sw) / 2 : clamp(this.ox, width - sw, 0));
+    this.oy = Math.round(sh <= height ? (height - sh) / 2 : clamp(this.oy, height - sh, 0));
   }
 
   /** Canvas pixel ratio: device pixels per CSS pixel of the element. */
