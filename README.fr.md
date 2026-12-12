@@ -89,7 +89,7 @@ quand un agent vous attend, le **téléporteur** pour déléguer et les **coussi
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/editor.png?v=2" alt="L'éditeur d'agencement">
 
-**Tous les réglages à un clic.** Le panneau ⚙ change en direct les effets d'apparition, les générations, les types, l'éclairage, la météo, la langue (anglais, français ou espagnol) et plus encore.
+**Tous les réglages à un clic.** Le panneau ⚙ change en direct les effets d'apparition, les générations, les types, l'éclairage, la météo, la langue (anglais, français, espagnol ou coréen) et plus encore.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/settings.png?v=2" alt="Le panneau des réglages">
 

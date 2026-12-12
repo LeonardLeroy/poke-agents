@@ -96,7 +96,7 @@ Windows, macOS, Linux, Cursor 및 VSCodium에서의 설치 방법은 [설치 가
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/editor.png?v=2" alt="배치 편집기">
 
 **모든 설정을 클릭 한 번으로.** ⚙ 설정 패널에서 등장 효과, 세대, 타입, 조명, 날씨,
-언어(영어, 프랑스어, 스페인어) 등을 실시간으로 변경할 수 있습니다.
+언어(영어, 프랑스어, 스페인어, 한국어) 등을 실시간으로 변경할 수 있습니다.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/settings.png?v=2" alt="설정 패널">
 

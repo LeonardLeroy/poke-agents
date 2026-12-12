@@ -85,7 +85,7 @@ Windows、macOS、Linux、Cursor 和 VSCodium：请参阅[安装指南](docs/INS
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/editor.png?v=2" alt="布局编辑器">
 
-**所有设置，一键即达。** ⚙ 面板可实时更改出场特效、世代、属性、光照、天气、语言（英语、法语或西班牙语）等。
+**所有设置，一键即达。** ⚙ 面板可实时更改出场特效、世代、属性、光照、天气、语言（英语、法语、西班牙语或韩语）等。
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/settings.png?v=2" alt="设置面板">
 

@@ -89,7 +89,7 @@ auf dich wartet, der **Teleporter** zum Delegieren und die **Kissen** zum Schlaf
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/editor.png?v=2" alt="Der Layout-Editor">
 
-**Jede Einstellung nur einen Klick entfernt.** Im ⚙ Panel änderst du live Spawn-Effekte, Generationen, Typen, Beleuchtung, Wetter, Sprache (Englisch, Französisch oder Spanisch) und mehr.
+**Jede Einstellung nur einen Klick entfernt.** Im ⚙ Panel änderst du live Spawn-Effekte, Generationen, Typen, Beleuchtung, Wetter, Sprache (Englisch, Französisch, Spanisch oder Koreanisch) und mehr.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/settings.png?v=2" alt="Das Einstellungspanel">
 

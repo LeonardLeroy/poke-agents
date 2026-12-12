@@ -87,7 +87,7 @@ JSONL 形式のトランスクリプトを `~/.<tool>/projects` に保存する�
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/editor.png?v=2" alt="レイアウト エディター">
 
-**すべての設定がワンクリックで。** ⚙ パネルから、登場エフェクト、世代、タイプ、照明、天気、言語（英語、フランス語、スペイン語）などをその場で変更できます。
+**すべての設定がワンクリックで。** ⚙ パネルから、登場エフェクト、世代、タイプ、照明、天気、言語（英語、フランス語、スペイン語、韓国語）などをその場で変更できます。
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/settings.png?v=2" alt="設定パネル">
 
