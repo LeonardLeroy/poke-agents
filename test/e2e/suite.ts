@@ -70,7 +70,7 @@ export async function run(): Promise<void> {
 
   // the language picked in the ⚙ panel is saved and the lab loads again in it
   // each switch waits for its own reload: two quick switches can merge into one
-  for (const [value, lang] of [['spanish', 'es'], ['french', 'fr']] as const) {
+  for (const [value, lang] of [['korean', 'ko'], ['spanish', 'es'], ['french', 'fr']] as const) {
     const loads = api.readies();
     api.receive({ type: 'setting', key: 'language', value });
     await eventually(() => assert.equal(vscode.workspace.getConfiguration('pokeAgents').get('language'), value), 10_000);

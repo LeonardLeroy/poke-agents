@@ -306,13 +306,15 @@
             "auto",
             "english",
             "french",
-            "spanish"
+            "spanish",
+            "korean"
           ],
           "enumDescriptions": [
             "%config.language.enumDescriptions.auto%",
             "%config.language.enumDescriptions.english%",
             "%config.language.enumDescriptions.french%",
-            "%config.language.enumDescriptions.spanish%"
+            "%config.language.enumDescriptions.spanish%",
+            "%config.language.enumDescriptions.korean%"
           ],
           "default": "auto",
           "description": "%config.language.description%"

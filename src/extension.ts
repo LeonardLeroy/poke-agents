@@ -7,6 +7,7 @@ import pokedex from '../data/pokedex.json';
 import spriteRevs from '../data/sprite-revs.json';
 import hostFr from '../l10n/bundle.l10n.fr.json';
 import hostEs from '../l10n/bundle.l10n.es.json';
+import hostKo from '../l10n/bundle.l10n.ko.json';
 import { type Lang, langOf } from './core/i18n.ts';
 import { Launches } from './core/launch.ts';
 import { cliPaths, hasHooksIn, hookPaths, installHooks, settingsFiles, uninstallHooks } from './host/hooks.ts';
@@ -38,9 +39,9 @@ const roster = pokedex.species as Species[];
 /** The `pokeAgents.language` setting, or the VS Code display language for `auto`. */
 const uiLanguage = (): Lang => {
   const picked = vscode.workspace.getConfiguration('pokeAgents').get<string>('language', 'auto');
-  return picked === 'english' ? 'en' : picked === 'french' ? 'fr' : picked === 'spanish' ? 'es' : langOf(vscode.env.language);
+  return picked === 'english' ? 'en' : picked === 'french' ? 'fr' : picked === 'spanish' ? 'es' : picked === 'korean' ? 'ko' : langOf(vscode.env.language);
 };
-const HOST_TEXT: Record<Lang, Record<string, string>> = { en: {}, fr: hostFr, es: hostEs };
+const HOST_TEXT: Record<Lang, Record<string, string>> = { en: {}, fr: hostFr, es: hostEs, ko: hostKo };
 /** Messages of the extension in the language of the setting; `{0}` and on are filled from `args`. */
 const tr = (message: string, ...args: (string | number)[]): string =>
   (HOST_TEXT[uiLanguage()][message] ?? message).replace(/\{(\d+)\}/g, (m, i: string) => (Number(i) < args.length ? String(args[Number(i)]) : m));
