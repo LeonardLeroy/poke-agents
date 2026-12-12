@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ACTIVITY_LABEL } from '../src/core/activity.ts';
-import { ES, FR, setLanguage, tr, trn } from '../src/core/i18n.ts';
+import { ES, FR, KO, setLanguage, tr, trn } from '../src/core/i18n.ts';
 import { KINDS, MATERIALS } from '../src/core/layout.ts';
 import { SETTINGS, TOOLS } from '../src/core/settings.ts';
 
@@ -34,6 +34,8 @@ test('every interface text of the webview has a French entry with the same place
   assert.deepEqual(missing, []);
   for (const [en, fr] of Object.entries(FR)) assert.deepEqual(holes(fr), holes(en), en);
   assert.deepEqual(Object.keys(ES).sort(), Object.keys(FR).sort(), 'Spanish has the same texts as French');
+  assert.deepEqual(Object.keys(KO).sort(), Object.keys(FR).sort(), 'Korean has the same texts as French');
+  for (const [en, text] of Object.entries(KO)) assert.deepEqual(holes(text), holes(en), en);
   for (const [en, es] of Object.entries(ES)) assert.deepEqual(holes(es), holes(en), en);
 });
 
@@ -44,6 +46,9 @@ test('every host text has a French entry with the same placeholders', () => {
   assert.deepEqual([...keys].filter((k) => !(k in bundle)), []);
   assert.deepEqual(Object.keys(bundle).filter((k) => !keys.has(k)), [], 'unused entries');
   for (const [en, fr] of Object.entries(bundle)) assert.deepEqual(holes(fr), holes(en), en);
+  const ko: Record<string, string> = JSON.parse(readFileSync(new URL('../l10n/bundle.l10n.ko.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(ko).sort(), Object.keys(bundle).sort(), 'Korean has the same texts as French');
+  for (const [en, text] of Object.entries(ko)) assert.deepEqual(holes(text), holes(en), en);
   const es: Record<string, string> = JSON.parse(readFileSync(new URL('../l10n/bundle.l10n.es.json', import.meta.url), 'utf8'));
   assert.deepEqual(Object.keys(es).sort(), Object.keys(bundle).sort(), 'Spanish has the same texts as French');
   for (const [en, text] of Object.entries(es)) assert.deepEqual(holes(text), holes(en), en);
@@ -59,6 +64,10 @@ test('texts follow the language, English for anything missing', () => {
     setLanguage('es-MX');
     assert.equal(tr('Settings'), 'Ajustes');
     assert.equal(trn(1, '{n} error', '{n} errors'), '1 error');
+    setLanguage('ko-KR');
+    assert.equal(tr('Settings'), '설정');
+    assert.equal(tr('Generation {n}', { n: 3 }), '3세대');
+    for (const n of [0, 1, 2]) assert.equal(trn(n, '{n} error', '{n} errors'), `오류 ${n}건`);
     setLanguage('de');
     assert.equal(tr('Settings'), 'Settings');
     assert.equal(trn(0, '{n} error', '{n} errors'), '0 errors');
