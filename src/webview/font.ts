@@ -30,9 +30,38 @@ const GLYPHS: Record<string, string> = {
 const ALIASES: Record<string, string> = { '’': "'", '‘': "'", '“': '"', '”': '"' };
 
 interface Glyph {
+  /** One bit mask per row, the leftmost of `span` columns in the highest bit. */
   rows: number[];
+  span: number;
   left: number;
   width: number;
+}
+
+/** Columns of a letter drawn from the system font: wide enough for Hangul, kana and CJK. */
+const WIDE = 10;
+/** Rows of such a letter: one more than the bitmap font, Hangul syllables need it to stay legible. */
+const TALL = 9;
+
+/**
+ * A letter the bitmap font lacks (Hangul, kana, CJK…), drawn once from the system font at the
+ * font's pixel size and kept as hard pixels, so it stays crisp like the rest of the text.
+ */
+function raster(ch: string): number[] | undefined {
+  if (typeof document === 'undefined') return undefined;
+  const [, ctx] = makeCanvas(WIDE, TALL);
+  ctx.font = '9px sans-serif';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#000';
+  ctx.fillText(ch, 0, 8);
+  const data = ctx.getImageData(0, 0, WIDE, TALL).data;
+  const rows: number[] = [];
+  // a low threshold keeps the thin antialiased strokes of small CJK letters
+  for (let y = 0; y < TALL; y++) {
+    let row = 0;
+    for (let x = 0; x < WIDE; x++) if (data[(y * WIDE + x) * 4 + 3]! >= 60) row |= 1 << (WIDE - 1 - x);
+    rows.push(row);
+  }
+  return rows.some(Boolean) ? rows : undefined;
 }
 
 const cache = new Map<string, Glyph>();
@@ -41,16 +70,20 @@ function glyph(ch: string): Glyph {
   const key = ALIASES[ch] ?? ch;
   let g = cache.get(key);
   if (g) return g;
-  const code = GLYPHS[key] ?? GLYPHS[key.normalize('NFD')[0] ?? ''] ?? GLYPHS['?']!;
-  const rows = [...code].map((d) => parseInt(d, 32));
+  // an accented Latin letter falls back on its base letter, any other script on the system font
+  const code = GLYPHS[key] ?? GLYPHS[key.normalize('NFD')[0] ?? ''];
+  const drawn = code ? undefined : raster(key);
+  const span = drawn ? WIDE : 5;
+  const rows = drawn ?? [...(code ?? GLYPHS['?']!)].map((d) => parseInt(d, 32));
   const bits = rows.reduce((a, r) => a | r, 0);
-  if (!bits) g = { rows, left: 0, width: 3 };
+  const on = (col: number) => bits & (1 << (span - 1 - col));
+  if (!bits) g = { rows, span, left: 0, width: 3 };
   else {
     let left = 0;
-    while (!(bits & (16 >> left))) left++;
-    let right = 4;
-    while (!(bits & (16 >> right))) right--;
-    g = { rows, left, width: right - left + 1 };
+    while (!on(left)) left++;
+    let right = span - 1;
+    while (!on(right)) right--;
+    g = { rows, span, left, width: right - left + 1 };
   }
   cache.set(key, g);
   return g;
@@ -70,7 +103,7 @@ export function drawText(p: Pix, text: string, x: number, y: number, color: stri
   for (const ch of text) {
     const g = glyph(ch);
     g.rows.forEach((row, j) => {
-      for (let i = 0; i < g.width; i++) if (row & (16 >> (g.left + i))) p.px(cx + i, y + j, color);
+      for (let i = 0; i < g.width; i++) if (row & (1 << (g.span - 1 - g.left - i))) p.px(cx + i, y + j, color);
     });
     cx += g.width + 1;
   }
