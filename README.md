@@ -88,7 +88,7 @@ the **workbench** for other tools, the **help desk** when an agent waits for you
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/editor.png?v=2" alt="The layout editor">
 
-**Every setting one click away.** The ⚙ panel changes spawn effects, generations, types, lighting, weather, language (English, French or Spanish) and more, live.
+**Every setting one click away.** The ⚙ panel changes spawn effects, generations, types, lighting, weather, language (English, French, Spanish or Korean) and more, live.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/settings.png?v=2" alt="The settings panel">
 

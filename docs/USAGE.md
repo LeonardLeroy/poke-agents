@@ -9,7 +9,8 @@ drag the tab to a side bar if you prefer, or press `⧉` to open the lab as an e
 files; `⧉` again, or closing the tab, brings it back to the panel. Sessions found in
 the open workspace appear on their own.
 
-The lab, the extension messages and the Pokémon names are in English, French or Spanish:
+The lab, the extension messages and the Pokémon names are in English, French or Spanish; the
+lab and the messages also come in Korean, with English Pokémon names.
 `pokeAgents.language` (⚙, Display) switches them at once. `auto` follows the VS Code display
 language. The VS Code settings editor and command titles always follow VS Code itself.
 

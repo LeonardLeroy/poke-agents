@@ -90,7 +90,7 @@ la **radio** para navegar por la web, el **banco de trabajo** para otras herrami
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/editor.png?v=2" alt="El editor de distribución">
 
-**Todos los ajustes a un solo clic.** El panel ⚙ cambia en directo los efectos de aparición, las generaciones, los tipos, la iluminación, el clima, el idioma (inglés, francés o español) y más.
+**Todos los ajustes a un solo clic.** El panel ⚙ cambia en directo los efectos de aparición, las generaciones, los tipos, la iluminación, el clima, el idioma (inglés, francés, español o coreano) y más.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/settings.png?v=2" alt="El panel de ajustes">
 

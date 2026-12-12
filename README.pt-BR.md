@@ -88,7 +88,7 @@ por você, o **teletransportador** para delegar e as **almofadas** para dormir.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/editor.png?v=2" alt="O editor de layout">
 
-**Todas as configurações a um clique.** O painel ⚙ muda ao vivo os efeitos de surgimento, as gerações, os tipos, a iluminação, o clima, o idioma (inglês, francês ou espanhol) e muito mais.
+**Todas as configurações a um clique.** O painel ⚙ muda ao vivo os efeitos de surgimento, as gerações, os tipos, a iluminação, o clima, o idioma (inglês, francês, espanhol ou coreano) e muito mais.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/settings.png?v=2" alt="O painel de configurações">
 
