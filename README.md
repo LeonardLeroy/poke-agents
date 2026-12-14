@@ -84,6 +84,17 @@ the **workbench** for other tools, the **help desk** when an agent waits for you
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/picker.png?v=2" alt="The species picker">
 
+Here is a taste of the roster. See every available Pokémon in the [Pokédex](docs/POKEDEX.md):
+
+<p align="center">
+<a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0133.gif" alt="Eevee"></a>
+<a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0133s.gif" alt="Shiny Eevee"></a>
+<a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0006.gif" alt="Charizard"></a>
+<a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0006s.gif" alt="Shiny Charizard"></a>
+<a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0716.gif" alt="Xerneas"></a>
+<a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0716s.gif" alt="Shiny Xerneas"></a>
+</p>
+
 **Rearrange the lab.** Move, turn, add or remove furniture, paint the floor, share layouts as JSON.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/editor.png?v=2" alt="The layout editor">
