@@ -19,9 +19,29 @@
   <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/lab-eevee.gif?v=4" alt="Eevee e suas evoluções se dividindo em subagentes e andando de uma estação de trabalho para outra" width="860">
 </p>
 
-Cada sessão de agente vira um Pokémon. Quando ele delega, se divide em subagentes que vão até
-as estantes para ler, até as mesas para escrever, até os racks de servidores para rodar comandos.
-Você vê num relance quem faz o quê, e quem está esperando por você.
+Conheça alguns Pokémon da Pokédex:
+
+<p align="center">
+  <a href="docs/pokedex/gen-1.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0133.gif" alt="Eevee"></a>
+  <a href="docs/pokedex/gen-1.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0006.gif" alt="Charizard"></a>
+  <a href="docs/pokedex/gen-6.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0716.gif" alt="Xerneas"></a>
+</p>
+
+Veja as 1.025 espécies:
+
+- [Geração 1: Kanto](docs/pokedex/gen-1.md)
+- [Geração 2: Johto](docs/pokedex/gen-2.md)
+- [Geração 3: Hoenn](docs/pokedex/gen-3.md)
+- [Geração 4: Sinnoh](docs/pokedex/gen-4.md)
+- [Geração 5: Unova](docs/pokedex/gen-5.md)
+- [Geração 6: Kalos](docs/pokedex/gen-6.md)
+- [Geração 7: Alola](docs/pokedex/gen-7.md)
+- [Geração 8: Galar](docs/pokedex/gen-8.md)
+- [Geração 9: Paldea](docs/pokedex/gen-9.md)
+
+Cada sessão de um agente vira um Pokémon. Quando delega, ele se divide em subagentes que vão às
+estantes para ler, às mesas para escrever e aos racks de servidores para executar comandos. Assim,
+você vê de relance o que cada um faz e quem está esperando por você.
 
 **Assista ao vivo.** O botão **Watch live** abre uma aba ao lado do seu código que acompanha o agente enquanto ele trabalha: os arquivos que ele lê, as edições como diffs, os comandos num terminal com a saída, as pesquisas na web com os resultados e as páginas que ele lê.
 
@@ -53,10 +73,10 @@ Windows, macOS, Linux, Cursor e VSCodium: veja o [guia de instalação](docs/INS
 ## Compatível com
 
 Qualquer agente de linha de comando que salve transcrições JSONL em `~/.<ferramenta>/projects`,
-seja rodando num terminal, no painel lateral do editor ou no app desktop: todos escrevem os mesmos
-arquivos. Outras pastas podem ser adicionadas com `pokeAgents.sessionRoots`.
+seja usado no terminal, no painel lateral do editor ou no aplicativo para desktop: todos escrevem
+os mesmos arquivos. Você pode adicionar outras pastas em `pokeAgents.sessionRoots`.
 
-Em breve, ajuda é bem-vinda: [Codex CLI](https://github.com/LeonardLeroy/poke-agents/issues/89),
+Em breve, novas integrações. Contribuições são bem-vindas: [Codex CLI](https://github.com/LeonardLeroy/poke-agents/issues/89),
 [Gemini CLI](https://github.com/LeonardLeroy/poke-agents/issues/90),
 [modo agente do Copilot](https://github.com/LeonardLeroy/poke-agents/issues/91),
 [Cursor](https://github.com/LeonardLeroy/poke-agents/issues/92).
@@ -80,7 +100,7 @@ por você, o **teletransportador** para delegar e as **almofadas** para dormir.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/basement.png?v=2" alt="O porão com tarefas em segundo plano">
 
-**1025 espécies, níveis e uma Pokédex.** Escolha qualquer espécie, forma de Alola, Galar, Hisui ou Paldea, versão shiny ou apelido para cada agente. Os subagentes vêm da mesma família evolutiva, e os Pokémon sobem de nível e evoluem enquanto trabalham.
+**1025 espécies, níveis e uma Pokédex.** Escolha qualquer espécie, uma forma de Alola, Galar, Hisui ou Paldea, uma versão shiny ou um apelido para cada agente. Os subagentes vêm da mesma linha evolutiva, e os Pokémon sobem de nível e evoluem enquanto trabalham.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/picker.png?v=2" alt="O seletor de espécies">
 
@@ -99,10 +119,10 @@ Está tudo no [guia de uso](docs/USAGE.md) (em inglês).
 
 ## Cenários
 
-Não curte laboratório? Abra o editor de layout (✎) e escolha outra **Scene** para levar a equipe
-a um acampamento na floresta, uma praia, uma caverna ou um chalé na neve. Cada cenário mantém todas
-as estações de trabalho e tem seu próprio layout salvo. O laboratório também segue a estação do ano
-real, ou a que você escolher logo abaixo do cenário.
+Prefere outro ambiente? Abra o editor de layout (✎) e escolha uma **Scene** para levar a equipe
+a um acampamento na floresta, a uma praia, a uma caverna ou a um chalé na neve. Cada cenário mantém
+todas as estações de trabalho e tem seu próprio layout salvo. O laboratório acompanha a estação do
+ano atual ou a que você escolher logo abaixo do cenário.
 
 **Acampamento na floresta**: fogueira, barraca, pinheiros e sacos de dormir.
 
@@ -128,8 +148,8 @@ problemas conhecidos e como resolvê-los. Não achou nada lá? Pergunte no [Disc
 ## Comunidade
 
 Entre no [Discord do Poke Agents](https://discord.gg/rjkrThThhT) para mostrar seu laboratório,
-compartilhar seus shinies, pedir ajuda ou sugerir ideias. A conversa é em inglês e francês, e quem
-fala português é muito bem-vindo.
+compartilhar seus shinies, pedir ajuda ou sugerir ideias. A comunidade recebe bem mensagens em inglês e francês; quem fala
+português também é muito bem-vindo.
 
 Os sprites ficam em um repositório complementar,
 [poke-agents-sprites](https://github.com/LeonardLeroy/poke-agents-sprites): um espelho semanal do
