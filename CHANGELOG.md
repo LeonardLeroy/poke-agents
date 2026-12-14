@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.0
+
+- The interface comes in Korean: pick **Korean** in **Language** (or leave it on the VS Code language). Pokémon names stay in English. Thanks to the contributor who translated it.
+- Text drawn in the lab (name tags, hover cards, basement and furniture labels) no longer turns letters its pixel font lacks into `?`: Korean, Japanese, Chinese and letters such as `ñ` or `ß` are drawn from the system font, still pixel crisp.
+- A **Pokédex** lists every Pokémon Poke Agents can show, one page per generation: animated sprites front and side, normal and shiny, regional forms and the artists who drew them. The README opens with a short excerpt.
+- The Spanish, Chinese and Korean READMEs read better thanks to contributors, and the LICENSE file is plain MIT again, so GitHub shows it as such.
+
 ## 1.12.2
 
 - The lab stays framed when its view is resized. Widening the secondary side bar, a panel or the editor tab used to leave the lab small in a corner until the fit button; it now fits the new size and stays centered. A zoomed-in view keeps its zoom.
