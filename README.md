@@ -19,13 +19,25 @@
   <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/lab-eevee.gif?v=4" alt="Eevee and its evolutions splitting into sub-agents and walking from workstation to workstation" width="860">
 </p>
 
-Here is a taste of the roster. See every available Pokémon in the [Pokédex](docs/POKEDEX.md):
+Here is a taste of the roster:
 
 <p align="center">
-  <a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0133.gif" alt="Eevee"></a>
-  <a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0006.gif" alt="Charizard"></a>
-  <a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0716.gif" alt="Xerneas"></a>
+  <a href="docs/pokedex/gen-1.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0133.gif" alt="Eevee"></a>
+  <a href="docs/pokedex/gen-1.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0006.gif" alt="Charizard"></a>
+  <a href="docs/pokedex/gen-6.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0716.gif" alt="Xerneas"></a>
 </p>
+
+See all 1025 Pokémon:
+
+- [Generation 1: Kanto](docs/pokedex/gen-1.md)
+- [Generation 2: Johto](docs/pokedex/gen-2.md)
+- [Generation 3: Hoenn](docs/pokedex/gen-3.md)
+- [Generation 4: Sinnoh](docs/pokedex/gen-4.md)
+- [Generation 5: Unova](docs/pokedex/gen-5.md)
+- [Generation 6: Kalos](docs/pokedex/gen-6.md)
+- [Generation 7: Alola](docs/pokedex/gen-7.md)
+- [Generation 8: Galar](docs/pokedex/gen-8.md)
+- [Generation 9: Paldea](docs/pokedex/gen-9.md)
 
 Every agent session becomes a Pokémon. When it delegates, it splits into sub-agents that walk
 to the bookshelves to read, the desks to write, the server racks to run commands. You see who
