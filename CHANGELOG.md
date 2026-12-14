@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.1
+
+- On the Marketplace page, the language selector, the license badge and the Pokédex sprites lead to their pages again.
+
 ## 1.13.0
 
 - The interface comes in Korean: pick **Korean** in **Language** (or leave it on the VS Code language). Pokémon names stay in English. Thanks to the contributor who translated it.
