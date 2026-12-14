@@ -19,6 +19,14 @@
   <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/lab-eevee.gif?v=4" alt="Eevee and its evolutions splitting into sub-agents and walking from workstation to workstation" width="860">
 </p>
 
+Here is a taste of the roster. See every available Pokémon in the [Pokédex](docs/POKEDEX.md):
+
+<p align="center">
+  <a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0133.gif" alt="Eevee"></a>
+  <a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0006.gif" alt="Charizard"></a>
+  <a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0716.gif" alt="Xerneas"></a>
+</p>
+
 Every agent session becomes a Pokémon. When it delegates, it splits into sub-agents that walk
 to the bookshelves to read, the desks to write, the server racks to run commands. You see who
 does what, and who waits for you, at a glance.
@@ -83,17 +91,6 @@ the **workbench** for other tools, the **help desk** when an agent waits for you
 **1025 species, levels and a Pokédex.** Pick any species, Alolan, Galarian, Hisuian or Paldean form, shiny or nickname per agent. Sub-agents come from the same evolution family, and Pokémon level up and evolve as they work.
 
 <img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/screenshots/picker.png?v=2" alt="The species picker">
-
-Here is a taste of the roster. See every available Pokémon in the [Pokédex](docs/POKEDEX.md):
-
-<p align="center">
-<a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0133.gif" alt="Eevee"></a>
-<a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0133s.gif" alt="Shiny Eevee"></a>
-<a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0006.gif" alt="Charizard"></a>
-<a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0006s.gif" alt="Shiny Charizard"></a>
-<a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0716.gif" alt="Xerneas"></a>
-<a href="docs/POKEDEX.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0716s.gif" alt="Shiny Xerneas"></a>
-</p>
 
 **Rearrange the lab.** Move, turn, add or remove furniture, paint the floor, share layouts as JSON.
 
