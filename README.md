@@ -1,7 +1,7 @@
 <h1 align="center">Poke Agents</h1>
 
 <p align="center">
-  <b>🇬🇧 English</b> · <a href="README.fr.md">🇫🇷 Français</a> · <a href="README.es.md">🇪🇸 Español</a> · <a href="README.de.md">🇩🇪 Deutsch</a> · <a href="README.pt-BR.md">🇧🇷 Português</a> · <a href="README.ja.md">🇯🇵 日本語</a> · <a href="README.ko.md">🇰🇷 한국어</a> · <a href="README.zh-CN.md">🇨🇳 简体中文</a>
+  <b>🇬🇧 English</b> · <a href="https://github.com/LeonardLeroy/poke-agents/blob/main/README.fr.md">🇫🇷 Français</a> · <a href="https://github.com/LeonardLeroy/poke-agents/blob/main/README.es.md">🇪🇸 Español</a> · <a href="https://github.com/LeonardLeroy/poke-agents/blob/main/README.de.md">🇩🇪 Deutsch</a> · <a href="https://github.com/LeonardLeroy/poke-agents/blob/main/README.pt-BR.md">🇧🇷 Português</a> · <a href="https://github.com/LeonardLeroy/poke-agents/blob/main/README.ja.md">🇯🇵 日本語</a> · <a href="https://github.com/LeonardLeroy/poke-agents/blob/main/README.ko.md">🇰🇷 한국어</a> · <a href="https://github.com/LeonardLeroy/poke-agents/blob/main/README.zh-CN.md">🇨🇳 简体中文</a>
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/LeonardLeroy/poke-agents/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/LeonardLeroy/poke-agents/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=LeonardLeroy.poke-agents"><img alt="VS Marketplace version" src="https://badgen.net/vs-marketplace/v/LeonardLeroy.poke-agents"></a>
-  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="https://github.com/LeonardLeroy/poke-agents/blob/main/LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <a href="https://discord.gg/rjkrThThhT"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20the%20lab-5865F2?logo=discord&logoColor=white"></a>
 </p>
 
@@ -22,9 +22,9 @@
 Here is a taste of the roster:
 
 <p align="center">
-  <a href="docs/pokedex/gen-1.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0133.gif" alt="Eevee"></a>
-  <a href="docs/pokedex/gen-1.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0006.gif" alt="Charizard"></a>
-  <a href="docs/pokedex/gen-6.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0716.gif" alt="Xerneas"></a>
+  <a href="https://github.com/LeonardLeroy/poke-agents/blob/main/docs/pokedex/gen-1.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0133.gif" alt="Eevee"></a>
+  <a href="https://github.com/LeonardLeroy/poke-agents/blob/main/docs/pokedex/gen-1.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0006.gif" alt="Charizard"></a>
+  <a href="https://github.com/LeonardLeroy/poke-agents/blob/main/docs/pokedex/gen-6.md"><img src="https://raw.githubusercontent.com/LeonardLeroy/poke-agents-sprites/main/pokedex/0716.gif" alt="Xerneas"></a>
 </p>
 
 See all 1025 Pokémon:
