@@ -135,10 +135,6 @@ PMD Sprite Collab 的每周镜像，即使原始来源消失，实验室也能�
 [good first issues](https://github.com/LeonardLeroy/poke-agents/labels/good%20first%20issue)。
 全部九个世代均已加入；后续计划请查看 [issues](https://github.com/LeonardLeroy/poke-agents/issues)。
 
-感谢所有帮助建造实验室的人：
-
-<a href="https://github.com/LeonardLeroy/poke-agents/graphs/contributors"><img src="https://contrib.rocks/image?repo=LeonardLeroy/poke-agents" alt="Contributors"></a>
-
 ## 法律声明
 
 本项目为非官方粉丝项目，与 Nintendo、Creatures Inc.、GAME FREAK inc. 或 The Pokémon Company

@@ -142,10 +142,6 @@ Idées, bugs et pull requests sont les bienvenus. Commencez par [CONTRIBUTING.md
 Les neuf générations sont là ; les [issues](https://github.com/LeonardLeroy/poke-agents/issues)
 listent la suite.
 
-Merci à toutes les personnes qui ont aidé à construire le labo :
-
-<a href="https://github.com/LeonardLeroy/poke-agents/graphs/contributors"><img src="https://contrib.rocks/image?repo=LeonardLeroy/poke-agents" alt="Contributors"></a>
-
 ## Mentions légales
 
 Projet de fan non officiel, sans lien avec Nintendo, Creatures Inc., GAME FREAK inc. ou
