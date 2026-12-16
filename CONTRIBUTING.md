@@ -1,6 +1,7 @@
 # Contributing
 
-Thanks for stopping by. Small pull requests are the easiest to review.
+Thanks for stopping by. Small pull requests are the easiest to review. Everyone who helped is on the
+[contributors page](CONTRIBUTORS.md).
 
 ## Set up
 
