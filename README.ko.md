@@ -151,10 +151,6 @@ PMD Sprite Collab의 데이터를 매주 미러링하는 저장소로, 원본을
 현재 포켓몬 1~9세대를 모두 지원하며, 앞으로의 개발 계획은 [이슈 목록](https://github.com/LeonardLeroy/poke-agents/issues)에서
 확인할 수 있습니다.
 
-연구소를 함께 만들어 준 모든 분께 감사드립니다.
-
-<a href="https://github.com/LeonardLeroy/poke-agents/graphs/contributors"><img src="https://contrib.rocks/image?repo=LeonardLeroy/poke-agents" alt="Contributors"></a>
-
 ## 법적 고지
 
 이 프로젝트는 비공식 팬 프로젝트이며 Nintendo, Creatures Inc., GAME FREAK inc., The Pokémon Company와
