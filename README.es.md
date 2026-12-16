@@ -145,6 +145,10 @@ Las ideas, los errores y las pull requests son bienvenidos. Empieza por
 Las nueve generaciones ya están; las
 [incidencias](https://github.com/LeonardLeroy/poke-agents/issues) muestran lo que está por venir.
 
+Gracias a todas las personas que ayudaron a construir el laboratorio:
+
+<a href="https://github.com/LeonardLeroy/poke-agents/graphs/contributors"><img src="https://contrib.rocks/image?repo=LeonardLeroy/poke-agents" alt="Contributors"></a>
+
 ## Aviso legal
 
 Proyecto de fans no oficial, sin relación con Nintendo, Creatures Inc., GAME FREAK inc. ni
