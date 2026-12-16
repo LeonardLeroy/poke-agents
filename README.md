@@ -160,6 +160,10 @@ Ideas, bugs and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBU
 All nine generations are in; the [issues](https://github.com/LeonardLeroy/poke-agents/issues) list
 what comes next.
 
+Thanks to everyone who helped build the lab:
+
+<a href="https://github.com/LeonardLeroy/poke-agents/graphs/contributors"><img src="https://contrib.rocks/image?repo=LeonardLeroy/poke-agents" alt="Contributors"></a>
+
 ## Legal
 
 Unofficial fan project, not affiliated with or endorsed by Nintendo, Creatures Inc.,

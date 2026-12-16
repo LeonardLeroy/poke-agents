@@ -139,6 +139,10 @@ PMD Sprite Collab を毎週ミラーリングしたもので、元のソース�
 全 9 世代に対応済みです。今後の予定は [issues](https://github.com/LeonardLeroy/poke-agents/issues) に
 まとめています。
 
+ラボづくりに協力してくれたみなさん、ありがとうございます。
+
+<a href="https://github.com/LeonardLeroy/poke-agents/graphs/contributors"><img src="https://contrib.rocks/image?repo=LeonardLeroy/poke-agents" alt="Contributors"></a>
+
 ## 法的事項
 
 本プロジェクトは非公式のファン プロジェクトであり、Nintendo、Creatures Inc.、GAME FREAK inc.、
