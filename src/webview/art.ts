@@ -1108,6 +1108,165 @@ export function bin(): HTMLCanvasElement {
   });
 }
 
+const TERRACOTTA = { o: C.ink, a: '#de8a5a', b: '#c0613a', c: '#a84f30', d: '#8e3f25', r: C.w5, s: C.w0 };
+
+/** A terracotta pot `w` wide, its rim at `y`. */
+function pot(p: Pix, x: number, y: number, w: number, h: number): void {
+  p.rect(x, y, w, 2, C.ink);
+  p.h(x + 1, y, w - 2, TERRACOTTA.r);
+  p.h(x + 1, y + 1, w - 2, TERRACOTTA.s);
+  p.rect(x + 1, y + 2, w - 2, h - 2, C.ink);
+  p.rect(x + 2, y + 2, w - 4, h - 3, TERRACOTTA.b);
+  p.v(x + 2, y + 2, h - 3, TERRACOTTA.a);
+  p.v(x + w - 3, y + 2, h - 3, TERRACOTTA.d);
+  p.h(x + 2, y + 4, w - 4, TERRACOTTA.c);
+}
+
+export function cactus(): HTMLCanvasElement {
+  return sprite(12, 22, (p) => {
+    p.map(0, 0, [
+      '....offo....',
+      '...ohggdo...',
+      '...ohsgdo...',
+      '...ohggdooo.',
+      '...ohggdohdo',
+      '...ohgsdohdo',
+      '.ooohggdohdo',
+      'ohdohggdgddo',
+      'ohdohgsgddo.',
+      'ohdohggdoo..',
+      'ogggggsdo...',
+      '.ooohggdo...',
+      '...ohgsdo...',
+      '...ohggdo...',
+      '...ohggdo...',
+    ], { o: C.ink, g: C.g3, h: C.g4, d: C.g2, s: C.g5, f: C.pk });
+    pot(p, 1, 14, 10, 8);
+  });
+}
+
+export function bookStack(): HTMLCanvasElement {
+  return sprite(14, 14, (p) => {
+    const books = [
+      [1, 12, C.r3, C.r2],
+      [0, 12, C.g3, C.g2],
+      [2, 11, C.b3, C.b2],
+      [1, 10, C.y3, C.y2],
+    ] as const;
+    books.forEach(([x, w, top, side], i) => {
+      const y = 10 - i * 3;
+      p.rect(x, y, w, 4, C.ink);
+      p.h(x + 1, y + 1, w - 2, top);
+      p.h(x + 1, y + 2, w - 2, side);
+      p.rect(x + w - 4, y + 2, 3, 1, C.pa2);
+    });
+    // a ribbon marks the page in the top book
+    p.v(4, 2, 3, C.r3);
+  });
+}
+
+export function beanbag(): HTMLCanvasElement {
+  return sprite(24, 18, (p) => {
+    p.ellipse(12, 6, 8, 4, C.ink);
+    p.ellipse(12, 11, 11, 6, C.ink);
+    p.ellipse(12, 6, 7, 3, C.r3);
+    p.ellipse(12, 11, 10, 5, C.r3);
+    // the dent where someone sat, the seams and the light on the top
+    p.ellipse(12, 10, 6, 2, C.r2);
+    p.h(3, 14, 18, C.r2);
+    p.h(5, 15, 14, C.r1);
+    p.ellipse(9, 4, 3, 1, C.r4);
+    p.px(5, 9, C.r4);
+    p.px(18, 7, C.r2);
+  });
+}
+
+export function easel(): HTMLCanvasElement {
+  return sprite(20, 34, (p) => {
+    p.line(10, 18, 10, 30, C.w1);
+    p.line(9, 4, 2, 33, C.w2);
+    p.line(10, 4, 3, 33, C.w3);
+    p.line(10, 4, 17, 33, C.w3);
+    p.line(11, 4, 18, 33, C.w2);
+    p.h(6, 27, 9, C.w2);
+    p.rect(8, 0, 4, 4, C.ink);
+    p.rect(9, 1, 2, 2, C.w3);
+    // the canvas: a hill under the sun
+    p.rect(2, 3, 16, 15, C.ink);
+    p.rect(3, 4, 14, 13, C.b4);
+    p.rect(13, 5, 3, 3, C.y3);
+    p.px(13, 5, C.b4);
+    p.ellipse(7, 16, 7, 4, C.g3);
+    p.ellipse(7, 14, 4, 1, C.g4);
+    p.rect(3, 16, 14, 1, C.g2);
+    p.rect(1, 18, 18, 2, C.ink);
+    p.h(2, 18, 16, C.w4);
+    p.px(15, 17, C.r3);
+    p.px(16, 17, C.b2);
+  });
+}
+
+export function guitar(): HTMLCanvasElement {
+  return sprite(14, 34, (p) => {
+    p.line(2, 33, 5, 28, C.m1);
+    p.line(11, 33, 8, 28, C.m1);
+    p.rect(5, 0, 4, 4, C.ink);
+    p.rect(6, 1, 2, 2, C.w1);
+    for (const y of [1, 3]) {
+      p.px(4, y, C.m5);
+      p.px(9, y, C.m5);
+    }
+    p.rect(5, 3, 4, 11, C.ink);
+    p.rect(6, 3, 2, 11, C.w1);
+    p.ellipse(7, 16, 5, 5, C.ink);
+    p.ellipse(7, 25, 6, 6, C.ink);
+    // a sunburst: dark on the edges, honey in the middle
+    p.ellipse(7, 16, 4, 4, C.w2);
+    p.ellipse(7, 25, 5, 5, C.w2);
+    p.ellipse(7, 16, 3, 3, C.w4);
+    p.ellipse(7, 25, 4, 4, C.w4);
+    p.ellipse(7, 25, 2, 3, C.w5);
+    p.ellipse(7, 16, 1, 2, C.w5);
+    p.v(7, 3, 25, C.pa1);
+    p.ellipse(7, 20, 2, 2, C.ink);
+    p.rect(4, 27, 7, 2, C.w0);
+    p.h(5, 27, 5, C.w1);
+    p.px(3, 24, C.w6);
+    p.px(3, 15, C.w6);
+  });
+}
+
+export function fan(): HTMLCanvasElement {
+  return sprite(16, 36, (p) => {
+    p.ellipse(8, 33, 6, 2, C.ink);
+    p.ellipse(8, 33, 5, 1, C.m3);
+    p.h(4, 33, 8, C.m4);
+    p.px(6, 33, C.r3);
+    p.px(9, 33, C.g4);
+    p.rect(6, 14, 4, 19, C.ink);
+    p.rect(7, 14, 2, 19, C.m4);
+    p.v(7, 14, 19, C.m5);
+    p.rect(5, 13, 6, 3, C.m2);
+    p.ellipse(8, 8, 7, 7, C.ink);
+    p.ellipse(8, 8, 6, 6, C.m4);
+    p.ellipse(8, 8, 5, 5, C.m1);
+  });
+}
+
+/** Three blades turning behind the grill, around `x, y`. */
+export function fanBlades(p: Pix, x: number, y: number, t: number): void {
+  const a = t / 90;
+  for (let i = 0; i < 3; i++) {
+    const b = a + (i * 2 * Math.PI) / 3;
+    p.line(x, y, x + Math.cos(b) * 4.5, y + Math.sin(b) * 4.5, C.b4);
+    p.line(x, y, x + Math.cos(b + 0.45) * 4, y + Math.sin(b + 0.45) * 4, C.b3);
+  }
+  p.h(x - 5, y, 11, C.m3);
+  p.v(x, y - 5, 11, C.m3);
+  p.rect(x - 1, y - 1, 3, 3, C.m5);
+  p.px(x, y, C.m2);
+}
+
 /** Anti-static mat under a group of desks. */
 export function deskMat(p: Pix, x: number, y: number, w: number, h: number): void {
   p.rect(x, y, w, h, C.t0);

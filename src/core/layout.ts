@@ -127,6 +127,12 @@ const kinds = {
   'coffee-corner': { name: 'Coffee corner', box: rect(0, 0, 32, 36), solid: rect(0, 20, 32, 16), slots: [], lights: [{ x: 17, y: 6, r: 10, rgb: '255, 110, 90', a: 0.35 }] },
   'water-cooler': { name: 'Water cooler', box: rect(0, 0, 14, 32), solid: rect(0, 16, 14, 16), slots: [] },
   bin: { name: 'Bin', deco: true, box: rect(0, 0, 10, 12), slots: [] },
+  cactus: { name: 'Cactus', deco: true, box: rect(0, 0, 12, 22), solid: rect(0, 16, 12, 6), slots: [] },
+  'book-stack': { name: 'Book stack', deco: true, box: rect(0, 0, 14, 14), slots: [] },
+  beanbag: { name: 'Beanbag', deco: true, box: rect(0, 0, 24, 18), solid: rect(0, 8, 24, 10), slots: [] },
+  easel: { name: 'Easel', deco: true, box: rect(0, 0, 20, 34), solid: rect(0, 26, 20, 8), slots: [] },
+  guitar: { name: 'Guitar', deco: true, box: rect(0, 0, 14, 34), solid: rect(0, 26, 14, 8), slots: [] },
+  fan: { name: 'Fan', deco: true, box: rect(0, 0, 16, 36), solid: rect(2, 30, 12, 6), slots: [] },
   'desk-mat': { name: 'Desk mat', deco: true, flat: true, box: rect(0, 0, 144, 124), slots: [] },
 } satisfies Record<string, Kind>;
 

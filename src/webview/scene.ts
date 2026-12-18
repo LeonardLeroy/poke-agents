@@ -163,6 +163,12 @@ const ART: Record<KindId, Art> = {
   'coffee-corner': { parts: () => [part(once('coffee-corner', art.coffeeCorner))], animate: (p, x, y, _n, t) => art.steam(p, x + 9, y, t) },
   'water-cooler': { parts: () => [part(once('water-cooler', art.waterCooler))], animate: (p, x, y, _n, t) => art.bubbles(p, x, y, t) },
   bin: { parts: () => [part(once('bin', art.bin), 0, 0, 'round')] },
+  cactus: { parts: () => [part(once('cactus', art.cactus), 0, 0, 'round')] },
+  'book-stack': { parts: () => [part(once('book-stack', art.bookStack), 0, 0, 'round')] },
+  beanbag: { parts: () => [part(once('beanbag', art.beanbag), 0, 0, 'round')] },
+  easel: { parts: () => [part(once('easel', art.easel))] },
+  guitar: { parts: () => [part(once('guitar', art.guitar), 0, 0, 'round')] },
+  fan: { parts: () => [part(once('fan', art.fan), 0, 0, 'round')], animate: (p, x, y, _n, t) => art.fanBlades(p, x + 8, y + 8, t) },
   'desk-mat': { decal: (p, x, y) => art.deskMat(p, x, y, 144, 124) },
 };
 
