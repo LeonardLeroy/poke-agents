@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.14.0
+
+- Six new decorations in the layout editor (✎): a cactus, a stack of books, a beanbag, an easel with a painting, a guitar and a pedestal fan whose blades turn. Every scene paints them in its own colors.
+- A big team no longer covers the lab with name tags: a sub-agent shows its name and level only under the mouse or when it is picked. Orchestrators keep theirs, and the team links still show who works with whom.
+- The Brazilian Portuguese README reads better thanks to a contributor, and a contributors page thanks everyone who helps.
+
 ## 1.13.1
 
 - On the Marketplace page, the language selector, the license badge and the Pokédex sprites lead to their pages again.
