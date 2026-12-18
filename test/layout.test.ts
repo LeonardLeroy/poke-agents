@@ -155,7 +155,7 @@ test('stored and imported layouts are sanitized', () => {
     items: [
       { kind: 'desk', x: 100.4, y: 120, flip: true },
       { kind: 'desk', x: 104, y: 124 },
-      { kind: 'sofa', x: 10, y: 40 },
+      { kind: 'spaceship', x: 10, y: 40 },
       { kind: '__proto__', x: 10, y: 40 },
       { kind: 'bin', x: '5', y: 40 },
       { kind: 'bin', x: Number.NaN, y: 40 },
