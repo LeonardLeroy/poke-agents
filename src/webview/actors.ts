@@ -454,8 +454,8 @@ export class Actors {
       // held up beside the bubble, or alone above the head on the way to work
       const item = this.config.bubbles ? this.held(a) : undefined;
       if (item) drawIcon(p, Math.round(a.look.x) + (icon ? 8 : -3), Math.round(a.look.y) - head - (icon ? 9 : 10) + bob, item);
-      // the focused team always shows its names; otherwise only orchestrators do, so a busy floor stays readable
-      const named = a.agent.sessionId === focus?.agent.sessionId || (a.agent.kind === 'orchestrator' && this.config.names);
+      // one name at a time, under the mouse or picked, so a big team never piles its tags up; orchestrators keep theirs
+      const named = a === hovered || a.id === this.selected || (a.agent.kind === 'orchestrator' && this.config.names);
       if (!named) continue;
       const tag = label(clip(this.config.overrides[a.id]?.nickname ?? a.agent.title, a.agent.kind === 'orchestrator' ? 24 : 18), a.team);
       const lv = this.config.evolution ? label(tr('Lv{level}', { level: a.agent.level }), C.pa3) : undefined;
