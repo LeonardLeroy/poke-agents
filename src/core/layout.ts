@@ -53,6 +53,8 @@ export interface Kind {
   activity?: Activity;
   /** Lies flat: walked over and drawn with the floor. */
   flat?: true;
+  /** Hangs on the wall: kept on it, clear of its windows, door and clock, drawn with it. */
+  wall?: true;
   /** What it covers from its origin: picked by the editor, kept in the room, flipped around its middle. */
   box: Rect;
   /** Blocked pixels from its origin; every tile they touch is solid. At least a tile away from its slots. */
@@ -134,6 +136,9 @@ const kinds = {
   guitar: { name: 'Guitar', deco: true, box: rect(0, 0, 14, 34), solid: rect(0, 26, 14, 8), slots: [] },
   fan: { name: 'Fan', deco: true, box: rect(0, 0, 16, 36), solid: rect(2, 30, 12, 6), slots: [] },
   'desk-mat': { name: 'Desk mat', deco: true, flat: true, box: rect(0, 0, 144, 124), slots: [] },
+  poster: { name: 'Poster', deco: true, wall: true, box: rect(0, 0, 14, 18), slots: [] },
+  painting: { name: 'Painting', deco: true, wall: true, box: rect(0, 0, 20, 15), slots: [] },
+  'wall-shelf': { name: 'Wall shelf', deco: true, wall: true, box: rect(0, 0, 26, 13), slots: [] },
 } satisfies Record<string, Kind>;
 
 export type KindId = keyof typeof kinds;
@@ -163,6 +168,19 @@ export interface Layout {
 export const WHITEBOARD: readonly Slot[] = [up(214, 46), up(234, 46)];
 export const DOOR: Slot = { x: 180, y: 40, face: DIR.down };
 const DOOR_TILE = rect(Math.floor(DOOR.x / TILE) * TILE, Math.floor(DOOR.y / TILE) * TILE, TILE, TILE);
+/** Where the windows and the clock hang, from the left of the wall. */
+export const WINDOWS = [112, 260] as const;
+export const CLOCK = [158, 11] as const;
+/** Wall pieces start below the trim along the ceiling. */
+const WALL_TOP = 4;
+/** What already hangs on the wall: the windows, the clock, the door, the whiteboard and the badge case. */
+export const FIXTURES: readonly Rect[] = [
+  ...WINDOWS.map((x) => rect(x - 6, 2, 44, 24)),
+  rect(CLOCK[0] - 7, CLOCK[1] - 7, 15, 15),
+  rect(168, 4, 24, 28),
+  rect(200, 4, 48, 24),
+  rect(398, 8, 26, 14),
+];
 
 /** Activities that need a workstation; finished agents leave. */
 export const WORK: readonly Activity[] = ['reading', 'writing', 'running', 'searching', 'browsing', 'planning', 'delegating', 'waiting', 'tooling', 'thinking', 'sleeping', 'idle'];
@@ -254,6 +272,7 @@ const within = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, 
 export function clampItem(item: Placed): Placed {
   const kind = KINDS[item.kind];
   const box = boxOf(item);
+  if (kind.wall) return { ...item, x: item.x + within(0, -box.x, W - box.x - box.w), y: item.y + within(0, WALL_TOP - box.y, FLOOR_Y - box.y - box.h) };
   let [x0, y0, x1, y1] = [box.x, box.y, box.x + box.w, box.y + box.h];
   // a Pokémon standing at a slot keeps half a tile of room around it
   for (const s of slotsOf(item)) [x0, y0, x1, y1] = [Math.min(x0, s.x - 8), Math.min(y0, s.y - 8), Math.max(x1, s.x + 8), Math.max(y1, s.y + 8)];
@@ -262,8 +281,12 @@ export function clampItem(item: Placed): Placed {
   return { ...item, x: item.x + within(0, -x0, W - x1), y: item.y + within(0, top, H - y1) };
 }
 
-/** Whether `items[i]` stands clear of the door and of every other piece's blocked pixels. */
+/** Whether `items[i]` stands clear of the door and of every other piece's blocked pixels; a wall piece, of the fixtures and other wall pieces. */
 export function fits(items: readonly Placed[], i: number): boolean {
+  if (KINDS[items[i]!.kind].wall) {
+    const box = boxOf(items[i]!);
+    return !FIXTURES.some((f) => overlap(box, f)) && items.every((other, j) => j === i || !KINDS[other.kind].wall || !overlap(box, boxOf(other)));
+  }
   const solid = footprint(items[i]!);
   if (!solid) return true;
   if (overlap(solid, DOOR_TILE)) return false;

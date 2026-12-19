@@ -1181,6 +1181,79 @@ export function beanbag(): HTMLCanvasElement {
   });
 }
 
+/** A poster taped to the wall: a rocket at night, a snowy peak or a lightning bolt. */
+export function poster(v: number): HTMLCanvasElement {
+  return sprite(14, 18, (p) => {
+    p.box(0, 1, 14, 17, [C.b1, C.b4, C.p2][v]!);
+    if (v === 0) {
+      for (const [x, y] of [[3, 4], [10, 3], [11, 9], [3, 11]] as const) p.px(x, y, C.white);
+      p.rect(6, 6, 2, 6, C.t4);
+      p.px(7, 7, C.b3);
+      p.h(6, 5, 2, C.r3);
+      p.px(5, 11, C.r3);
+      p.px(8, 11, C.r3);
+      p.h(6, 12, 2, C.y3);
+      p.px(6, 13, C.r4);
+    } else if (v === 1) {
+      for (let i = 0; i < 7; i++) p.h(7 - i, 7 + i, 2 * i + 1, i < 2 ? C.white : C.m3);
+      p.dither(2, 11, 10, 3, C.m2);
+      p.rect(10, 3, 2, 2, C.y3);
+      p.rect(1, 14, 12, 3, C.g3);
+    } else {
+      for (const dx of [0, 1]) {
+        p.line(8 + dx, 3, 5 + dx, 9, C.y3);
+        p.line(9 + dx, 9, 6 + dx, 15, C.y3);
+      }
+      p.h(5, 9, 6, C.y3);
+      p.px(10, 4, C.y4);
+    }
+    // tape on the top corners
+    p.rect(0, 0, 3, 2, C.pa1);
+    p.rect(11, 0, 3, 2, C.pa1);
+  });
+}
+
+/** A gilded frame around a sunset over the sea. */
+export function painting(): HTMLCanvasElement {
+  return sprite(20, 15, (p) => {
+    p.box(0, 0, 20, 15, C.y2, C.y0);
+    p.frame(1, 1, 18, 13, C.y3);
+    p.rect(2, 2, 16, 3, C.pk2);
+    p.rect(2, 5, 16, 3, C.r4);
+    p.ellipse(10, 8, 2, 2, C.y3);
+    p.rect(2, 9, 16, 4, C.b2);
+    p.h(3, 10, 4, C.b4);
+    p.h(13, 11, 3, C.b4);
+    for (const y of [9, 10, 11, 12]) p.px(10 + (y % 2), y, C.y3);
+  });
+}
+
+/** A plank on two brackets with books, a potted plant and a mug. */
+export function wallShelf(): HTMLCanvasElement {
+  return sprite(26, 13, (p) => {
+    p.rect(0, 9, 26, 2, C.w3);
+    p.h(0, 9, 26, C.w4);
+    p.h(0, 11, 26, C.w1);
+    for (const x of [3, 21]) {
+      p.v(x, 11, 2, C.m2);
+      p.px(x + 1, 11, C.m2);
+    }
+    for (const [x, y, c] of [[2, 2, C.r2], [4, 3, C.b2], [6, 1, C.g3], [8, 4, C.y2]] as const) {
+      p.rect(x, y, 2, 9 - y, c);
+      p.px(x, y, C.pa2);
+    }
+    p.rect(14, 6, 5, 3, C.r2);
+    p.h(14, 6, 5, C.r3);
+    p.ellipse(16, 4, 3, 2, C.g3);
+    p.px(15, 2, C.g4);
+    p.px(18, 3, C.g4);
+    p.rect(21, 5, 3, 4, C.t4);
+    p.v(21, 5, 4, C.t3);
+    p.px(24, 6, C.t3);
+    p.px(24, 7, C.t3);
+  });
+}
+
 export function easel(): HTMLCanvasElement {
   return sprite(20, 34, (p) => {
     p.line(10, 18, 10, 30, C.w1);

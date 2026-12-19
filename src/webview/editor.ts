@@ -36,6 +36,8 @@ const keyOf = (tool?: Tool) => tool && ('kind' in tool ? tool.kind : tool.materi
 /** Moves and new pieces snap to this many pixels. */
 const snap = (v: number) => Math.round(v / 4) * 4;
 const onFloor = (x: number, y: number) => x >= 0 && x < W && y >= FLOOR_TOP * TILE && y < H;
+/** Where a new piece of a kind can be put: anywhere in the room for a wall piece, which goes up the wall. */
+const canPut = (kind: KindId, x: number, y: number) => (KINDS[kind].wall ? x >= 0 && x < W && y >= 0 && y < H : onFloor(x, y));
 /** How many items of its kind come before `items[i]`, for its seeded art. */
 const nth = (items: readonly Placed[], i: number) => items.slice(0, i).filter((it) => it.kind === items[i]!.kind).length;
 const button = (text: string, title: string, run: () => void, cls = 'btn') => {
@@ -180,7 +182,7 @@ export class Editor {
       return true;
     }
     if (this.tool) {
-      if (!onFloor(x, y)) return false;
+      if (!canPut(this.tool.kind, x, y)) return false;
       const at = this.placed(this.tool.kind, x, y);
       const next = [...items, at];
       if (fits(next, items.length)) this.change({ ...this.draft!, items: next }, items.length);
@@ -216,7 +218,7 @@ export class Editor {
     this.drag = undefined;
     if (!drag?.moved) return;
     if (drag.ok) this.change({ ...this.draft!, items: this.draft!.items.map((it, i) => (i === drag.i ? drag.at : it)) }, drag.i);
-    else this.say(tr('No room there: it would stand on other furniture or in the doorway.'));
+    else this.say(tr(KINDS[drag.at.kind].wall ? 'No room there: something already hangs on the wall there.' : 'No room there: it would stand on other furniture or in the doorway.'));
   }
 
   /** The tile grid, blocked tiles and those out of reach, workstation spots, the selection and what the pointer would do. */
@@ -238,7 +240,7 @@ export class Editor {
     const tool = this.tool;
     let ghost: { at: Placed; ok: boolean; n: number } | undefined;
     if (this.drag?.moved) ghost = { ...this.drag, n: nth(items, this.drag.i) };
-    else if (tool && 'kind' in tool && onFloor(x, y)) {
+    else if (tool && 'kind' in tool && canPut(tool.kind, x, y)) {
       const at = this.placed(tool.kind, x, y);
       ghost = { at, ok: fits([...items, at], items.length), n: items.filter((it) => it.kind === tool.kind).length };
     }
