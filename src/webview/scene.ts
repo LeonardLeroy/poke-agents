@@ -2,6 +2,7 @@
 import type { Biome } from '../core/biome.ts';
 import {
   boxOf,
+  CLOCK,
   COLS,
   DEFAULT_LAYOUT,
   DOOR,
@@ -25,6 +26,7 @@ import {
   W,
   WARM,
   WHITEBOARD,
+  WINDOWS,
 } from '../core/layout.ts';
 import type { Season } from '../core/season.ts';
 import type { Weather } from '../core/weather.ts';
@@ -37,8 +39,6 @@ export { COLS, DIR, type Dir, H, type Light, ROWS, type Slot, TILE, W } from '..
 /** The textures of the wooden library side end here, those of the tiled lab side start. */
 const WOOD_END = 160;
 const FLOOR_Y = FLOOR_TOP * TILE;
-const WINDOWS = [112, 260] as const;
-const CLOCK = [158, 11] as const;
 const DOOR_AT = [168, 4] as const;
 
 export interface Piece {
@@ -170,6 +170,9 @@ const ART: Record<KindId, Art> = {
   guitar: { parts: () => [part(once('guitar', art.guitar), 0, 0, 'round')] },
   fan: { parts: () => [part(once('fan', art.fan), 0, 0, 'round')], animate: (p, x, y, _n, t) => art.fanBlades(p, x + 8, y + 8, t) },
   'desk-mat': { decal: (p, x, y) => art.deskMat(p, x, y, 144, 124) },
+  poster: { parts: (n) => [part(once(`poster${n % 3}`, () => art.poster(n % 3)))] },
+  painting: { parts: () => [part(once('painting', art.painting))] },
+  'wall-shelf': { parts: () => [part(once('wall-shelf', art.wallShelf))] },
 };
 
 /** How a biome looks: its backdrop, the colors its furniture is made of, and the few pieces it draws its own way. */
@@ -400,7 +403,7 @@ function furniture(layout: Layout, biome: Biome, season: Season): Piece[] {
     const sized = ({ sprite, x, y }: Part): Rect => ({ x, y, w: sprite.width, h: sprite.height });
     const [main, ...rest] = inSeason(item.kind, parts?.(n), season, `${biome}:${n}`) ?? [];
     list.push({
-      ...(main ? { sprite: main.sprite, shadow: main.shadow, ...place(sized(main)) } : { layer: 'floor' as const, ...place(rect ?? kind.box) }),
+      ...(kind.wall ? { layer: 'wall' as const, ...place(kind.box) } : main ? { sprite: main.sprite, shadow: main.shadow, ...place(sized(main)) } : { layer: 'floor' as const, ...place(rect ?? kind.box) }),
       name: kind.deco ? undefined : nameOf(biome, item.kind),
       activity: kind.activity,
       mirror,
@@ -485,6 +488,8 @@ function background(layout: Layout, pieces: readonly Piece[], biome: Biome, seas
     }
     look.wall(p);
     art.whiteboard(p, 200, 4, 5);
+    const ns = numbers(layout.items);
+    layout.items.forEach((item, i) => KINDS[item.kind].wall && drawItem(p, item, ns[i], biome));
     // the wall casts a soft shadow on the floor
     p.rect(0, 32, W, 2, 'rgba(10, 8, 24, 0.3)');
     p.h(0, 34, W, 'rgba(10, 8, 24, 0.14)');

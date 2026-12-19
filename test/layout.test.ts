@@ -139,6 +139,20 @@ test('items are kept in the room, flat ones and blocked tiles below the wall', (
   for (const item of DEFAULT_LAYOUT.items) assert.deepEqual(clampItem(item), item);
 });
 
+test('wall pieces stay on the wall, clear of its fixtures and of each other, and block nothing', () => {
+  assert.deepEqual(clampItem({ kind: 'poster', x: 40, y: 120 }), { kind: 'poster', x: 40, y: 14 }, 'pulled up from the floor');
+  assert.deepEqual(clampItem({ kind: 'poster', x: -9, y: -9 }), { kind: 'poster', x: 0, y: 4 }, 'below the ceiling trim');
+  assert.deepEqual(clampItem({ kind: 'wall-shelf', x: 900, y: 8, flip: true }), { kind: 'wall-shelf', x: 454, y: 8, flip: true });
+  assert.equal(fits([{ kind: 'poster', x: 40, y: 8 }], 0), true);
+  for (const x of [112, 154, 176, 220, 270, 404]) assert.equal(fits([{ kind: 'painting', x, y: 8 }], 0), false, `on a fixture at ${x}`);
+  assert.equal(fits([{ kind: 'poster', x: 40, y: 8 }, { kind: 'painting', x: 48, y: 10 }], 1), false, 'on another wall piece');
+  assert.equal(fits([{ kind: 'bookshelf', x: 32, y: 4 }, { kind: 'poster', x: 40, y: 8 }], 1), true, 'furniture stands in front of the wall');
+  assert.equal(fits([{ kind: 'poster', x: 40, y: 8 }, { kind: 'bookshelf', x: 32, y: 4 }], 1), true);
+  assert.deepEqual(survey(layout([{ kind: 'wall-shelf', x: 60, y: 8 }])).solid, survey(layout([])).solid);
+  const clean = cleanLayout(layout([{ kind: 'poster', x: 40, y: 200 }, { kind: 'painting', x: 210, y: 8 }]));
+  assert.deepEqual(clean?.items, [{ kind: 'poster', x: 40, y: 14 }], 'moved up, and dropped from the whiteboard');
+});
+
 test('stored and imported layouts are sanitized', () => {
   assert.deepEqual(cleanLayout(DEFAULT_LAYOUT), DEFAULT_LAYOUT);
   assert.deepEqual(cleanLayout(JSON.parse(JSON.stringify(DEFAULT_LAYOUT))), DEFAULT_LAYOUT);
