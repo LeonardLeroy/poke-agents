@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.0
+
+- Two decorations for the season in the layout editor (✎): a **Christmas tree** with baubles, a star and a blinking garland, and a brick **fireplace** with stockings and a burning fire. Both light the room around them.
+- **Wall decorations**: a poster, a framed painting and a wall shelf hang on the wall. Click anywhere in the room to put one up; it stays clear of the windows, the door, the clock and the whiteboard, and tall furniture stands in front of it.
+
 ## 1.14.0
 
 - Six new decorations in the layout editor (✎): a cactus, a stack of books, a beanbag, an easel with a painting, a guitar and a pedestal fan whose blades turn. Every scene paints them in its own colors.
