@@ -169,6 +169,8 @@ const ART: Record<KindId, Art> = {
   easel: { parts: () => [part(once('easel', art.easel))] },
   guitar: { parts: () => [part(once('guitar', art.guitar), 0, 0, 'round')] },
   fan: { parts: () => [part(once('fan', art.fan), 0, 0, 'round')], animate: (p, x, y, _n, t) => art.fanBlades(p, x + 8, y + 8, t) },
+  'christmas-tree': { parts: () => [part(once('christmas-tree', art.christmasTree), 0, 0, 'round')], animate: (p, x, y, _n, t) => art.treeLights(p, x, y, t) },
+  fireplace: { parts: () => [part(once('brick-fireplace', art.brickFireplace))], animate: (p, x, y, _n, t) => art.flame(p, x + 12, y + 35, 12, t) },
   'desk-mat': { decal: (p, x, y) => art.deskMat(p, x, y, 144, 124) },
   poster: { parts: (n) => [part(once(`poster${n % 3}`, () => art.poster(n % 3)))] },
   painting: { parts: () => [part(once('painting', art.painting))] },

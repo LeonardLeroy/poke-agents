@@ -1181,6 +1181,76 @@ export function beanbag(): HTMLCanvasElement {
   });
 }
 
+/** A potted fir with baubles, a garland and a star; `treeLights` blinks on it. */
+export function christmasTree(): HTMLCanvasElement {
+  return sprite(26, 44, (p) => {
+    p.rect(12, 32, 3, 4, C.w1);
+    pot(p, 7, 34, 13, 10);
+    // three tiers, the lowest first so each one overlaps the next
+    for (const [top, h, half] of [[19, 15, 12], [11, 14, 9], [4, 12, 6]] as const) {
+      for (let j = 0; j < h; j++) {
+        const hw = Math.round((half * j) / (h - 1));
+        p.h(13 - hw - 1, top + j, hw * 2 + 3, C.ink);
+        p.h(13 - hw, top + j, hw * 2 + 1, j > h - 3 ? C.g1 : C.g2);
+        p.h(13 - hw, top + j, Math.ceil(hw * 0.7), C.g3);
+      }
+      p.h(13 - half, top + h, half * 2 + 1, C.ink);
+    }
+    for (const [x, y, c, shine] of [[10, 13, C.r3, C.r4], [16, 21, C.b3, C.b4], [7, 23, C.y3, C.y4], [19, 31, C.r3, C.r4], [12, 29, C.p3, C.pk2], [5, 32, C.b3, C.b4]] as const) {
+      p.rect(x, y, 2, 2, c);
+      p.px(x, y, shine);
+    }
+    p.h(12, 1, 3, C.y3);
+    p.v(13, 0, 5, C.y3);
+    p.h(11, 2, 5, C.y3);
+    p.px(13, 2, C.y4);
+  });
+}
+
+const GARLAND = [[10, 10], [13, 11], [16, 12], [8, 18], [12, 19], [15, 18], [18, 20], [5, 28], [9, 27], [15, 26], [20, 27]] as const;
+/** The garland, one light in three off in turn. */
+export function treeLights(p: Pix, x: number, y: number, t: number): void {
+  const step = Math.floor(t / 600);
+  GARLAND.forEach(([dx, dy], i) => p.px(x + dx, y + dy, (i + step) % 3 ? [C.y4, C.r4, C.s5][i % 3]! : C.g1));
+}
+
+/** A brick hearth under a wooden mantel with two stockings and a candle, its fire drawn by `flame`. */
+export function brickFireplace(): HTMLCanvasElement {
+  return sprite(36, 40, (p) => {
+    const r = rng(12);
+    p.rect(2, 6, 32, 34, C.ink);
+    for (let y = 9, row = 0; y < 38; y += 4, row++) {
+      for (let x = row % 2 ? -1 : 3; x < 33; x += 8) {
+        const [left, right] = [Math.max(3, x), Math.min(33, x + 7)];
+        const c = pick(r, [C.r2, '#97382f', '#b5483a']);
+        p.rect(left, y, right - left, 3, c);
+        p.h(left, y, right - left, '#c9604c');
+      }
+    }
+    // the arched opening
+    p.rect(9, 20, 18, 18, C.ink);
+    p.ellipse(18, 20, 9, 3, C.ink);
+    p.rect(11, 35, 14, 2, C.w1);
+    p.h(12, 35, 12, C.w3);
+    p.rect(0, 37, 36, 3, C.ink);
+    p.h(1, 38, 34, C.m3);
+    // the mantel and what stands on it
+    p.rect(0, 5, 36, 4, C.ink);
+    p.rect(1, 6, 34, 2, C.w3);
+    p.h(1, 6, 34, C.w5);
+    p.rect(28, 1, 2, 4, C.pa3);
+    p.px(28, 0, C.y3);
+    p.rect(5, 3, 5, 2, C.g3);
+    p.px(6, 2, C.g4);
+    p.px(8, 2, C.r3);
+    for (const [x, c] of [[4, C.g3], [28, C.b3]] as const) {
+      p.rect(x, 9, 4, 2, C.white);
+      p.rect(x, 11, 3, 4, c);
+      p.rect(x, 14, 5, 2, c);
+    }
+  });
+}
+
 /** A poster taped to the wall: a rocket at night, a snowy peak or a lightning bolt. */
 export function poster(v: number): HTMLCanvasElement {
   return sprite(14, 18, (p) => {

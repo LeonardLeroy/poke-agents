@@ -135,6 +135,8 @@ const kinds = {
   easel: { name: 'Easel', deco: true, box: rect(0, 0, 20, 34), solid: rect(0, 26, 20, 8), slots: [] },
   guitar: { name: 'Guitar', deco: true, box: rect(0, 0, 14, 34), solid: rect(0, 26, 14, 8), slots: [] },
   fan: { name: 'Fan', deco: true, box: rect(0, 0, 16, 36), solid: rect(2, 30, 12, 6), slots: [] },
+  'christmas-tree': { name: 'Christmas tree', deco: true, box: rect(0, 0, 26, 44), solid: rect(4, 34, 18, 10), slots: [], lights: [{ x: 13, y: 22, r: 30, rgb: WARM, a: 0.35 }] },
+  fireplace: { name: 'Fireplace', deco: true, box: rect(0, 0, 36, 40), solid: rect(0, 26, 36, 14), slots: [], lights: [{ x: 18, y: 31, r: 52, rgb: WARM, a: 0.55 }] },
   'desk-mat': { name: 'Desk mat', deco: true, flat: true, box: rect(0, 0, 144, 124), slots: [] },
   poster: { name: 'Poster', deco: true, wall: true, box: rect(0, 0, 14, 18), slots: [] },
   painting: { name: 'Painting', deco: true, wall: true, box: rect(0, 0, 20, 15), slots: [] },
