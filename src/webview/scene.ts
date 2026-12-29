@@ -175,6 +175,7 @@ const ART: Record<KindId, Art> = {
   poster: { parts: (n) => [part(once(`poster${n % 3}`, () => art.poster(n % 3)))] },
   painting: { parts: () => [part(once('painting', art.painting))] },
   'wall-shelf': { parts: () => [part(once('wall-shelf', art.wallShelf))] },
+  'neon-sign': { parts: () => [part(once('neon-sign', art.neonSign))] },
 };
 
 /** How a biome looks: its backdrop, the colors its furniture is made of, and the few pieces it draws its own way. */

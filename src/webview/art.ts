@@ -1324,6 +1324,49 @@ export function wallShelf(): HTMLCanvasElement {
   });
 }
 
+/** A wall-mounted neon lightning bolt on a dark acrylic backing with a soft magenta halo. */
+export function neonSign(): HTMLCanvasElement {
+  return sprite(16, 20, (p) => {
+    p.map(
+      0,
+      0,
+      [
+        '..KKKKKKKKKKKK..',
+        '.KSMBBBBBBBBMSK.',
+        'KBBBBBGGGGGBBBBK',
+        'KBBBBGGNHNGBBBBK',
+        'KBBBGGNLWNGGBBBK',
+        'KBBGGNLWNGGBBBBK',
+        'KBBGNLWNGGBBBBBK',
+        'KBGGNLWNNGGGGGKK',
+        'KBGNLWWWWWWLNGBK',
+        'KBBGGNNNNLWWNGBK',
+        'KBBBBBBGNLWNGGBK',
+        'KBBBBBGNLWNGGBBK',
+        'KBBBBGNLWNGGBBBK',
+        'KBBBGNLWNGBBBBBK',
+        'KBBBGNWNGBBBBBBK',
+        'KBBBBGNGGBBBBBBK',
+        'KBBBBBGGGBBBBBBK',
+        '.KSMBBBBBBBBMSK.',
+        '..KKKKKKKKKKKK..',
+        '.......MM.......',
+      ],
+      {
+        K: C.ink,
+        B: C.p0,
+        G: C.p2,
+        H: C.p3,
+        N: C.pk,
+        L: C.pk2,
+        W: C.white,
+        M: C.m2,
+        S: C.m4,
+      },
+    );
+  });
+}
+
 export function easel(): HTMLCanvasElement {
   return sprite(20, 34, (p) => {
     p.line(10, 18, 10, 30, C.w1);
