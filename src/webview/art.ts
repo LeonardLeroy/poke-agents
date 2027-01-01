@@ -1367,6 +1367,34 @@ export function neonSign(): HTMLCanvasElement {
   });
 }
 
+/** An oval mirror in a thin metal frame with a soft diagonal glint across the glass. */
+export function wallMirror(): HTMLCanvasElement {
+  const w = 21;
+  const h = 25;
+  // glass width per row, from the top of the oval to the bottom
+  const inner = [0, 0, 5, 7, 9, 11, 11, 13, 13, 15, 15, 17, 17, 17, 15, 15, 13, 13, 11, 11, 9, 7, 5, 0, 0];
+  return sprite(w, h, (p) => {
+    inner.forEach((iw, y) => {
+      const ow = iw ? iw + 4 : y === 0 || y === h - 1 ? 3 : 7;
+      const x0 = (w - ow) >> 1;
+      for (let x = x0; x < x0 + ow; x++) {
+        if (x === x0 || x === x0 + ow - 1 || y === 0 || y === h - 1) {
+          p.px(x, y, C.ink);
+        } else if (!iw || x < x0 + 2 || x > x0 + ow - 3) {
+          p.px(x, y, y <= 10 ? C.m5 : y <= 14 ? C.m4 : C.m2);
+        } else {
+          const s = x + y;
+          let c: string = s >= 30 ? C.t3 : C.b4;
+          if (s === 16 && y >= 4 && y <= 7) c = C.m6;
+          if (s === 19 && y >= 8 && y <= 13) c = C.m6;
+          if (s === 20 && y >= 6 && y <= 15) c = y >= 9 && y <= 12 ? C.white : C.m6;
+          p.px(x, y, c);
+        }
+      }
+    });
+  });
+}
+
 export function easel(): HTMLCanvasElement {
   return sprite(20, 34, (p) => {
     p.line(10, 18, 10, 30, C.w1);
