@@ -154,6 +154,23 @@ test('wall pieces stay on the wall, clear of its fixtures and of each other, and
   assert.deepEqual(clean?.items, [{ kind: 'poster', x: 40, y: 14 }], 'moved up, and dropped from the whiteboard');
 });
 
+test('the wall mirror is a thin wall decoration, clamped and flipped on the wall', () => {
+  const kind = KINDS['wall-mirror'];
+  assert.equal(kind.deco, true);
+  assert.equal(kind.wall, true);
+  assert.equal(kind.solid, undefined, 'blocks nothing');
+  assert.deepEqual(kind.slots, []);
+  assert.ok(kind.box.h <= 26, 'no taller than about 26 pixels');
+  assert.deepEqual(clampItem({ kind: 'wall-mirror', x: 40, y: 120, flip: true }), { kind: 'wall-mirror', x: 40, y: 7, flip: true }, 'stays on the wall and keeps flip');
+  assert.deepEqual(clampItem({ kind: 'wall-mirror', x: -9, y: -9 }), { kind: 'wall-mirror', x: 0, y: 4 }, 'below the ceiling trim');
+  assert.deepEqual(clampItem({ kind: 'wall-mirror', x: 900, y: 120 }), { kind: 'wall-mirror', x: 459, y: 7 }, 'kept at the right edge');
+  assert.equal(fits([{ kind: 'wall-mirror', x: 40, y: 6 }], 0), true, 'hangs on free wall');
+  for (const x of [112, 154, 176, 220, 270, 404]) assert.equal(fits([{ kind: 'wall-mirror', x, y: 6 }], 0), false, `on a fixture at ${x}`);
+  assert.equal(fits([{ kind: 'poster', x: 40, y: 6 }, { kind: 'wall-mirror', x: 44, y: 6 }], 1), false, 'on another wall piece');
+  assert.deepEqual(survey(layout([{ kind: 'wall-mirror', x: 40, y: 6, flip: true }])).solid, survey(layout([])).solid);
+  assert.deepEqual(cleanLayout(layout([{ kind: 'wall-mirror', x: 40, y: 200, flip: true }]))?.items, [{ kind: 'wall-mirror', x: 40, y: 7, flip: true }]);
+});
+
 test('stored and imported layouts are sanitized', () => {
   assert.deepEqual(cleanLayout(DEFAULT_LAYOUT), DEFAULT_LAYOUT);
   assert.deepEqual(cleanLayout(JSON.parse(JSON.stringify(DEFAULT_LAYOUT))), DEFAULT_LAYOUT);

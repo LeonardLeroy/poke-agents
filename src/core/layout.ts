@@ -142,6 +142,7 @@ const kinds = {
   painting: { name: 'Painting', deco: true, wall: true, box: rect(0, 0, 20, 15), slots: [] },
   'wall-shelf': { name: 'Wall shelf', deco: true, wall: true, box: rect(0, 0, 26, 13), slots: [] },
   'neon-sign': { name: 'Neon sign', deco: true, wall: true, box: rect(0, 0, 16, 20), slots: [], lights: [{ x: 8, y: 10, r: 26, rgb: '255, 130, 210', a: 0.35 }] },
+  'wall-mirror': { name: 'Wall mirror', deco: true, wall: true, box: rect(0, 0, 21, 25), slots: [] },
 } satisfies Record<string, Kind>;
 
 export type KindId = keyof typeof kinds;
